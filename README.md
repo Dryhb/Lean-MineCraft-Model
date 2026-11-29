@@ -1,4 +1,4 @@
-# Ultimate_Model
+# Lean MineCraft Model (LMCM)
 
 A Lean 4 model of the parts of Minecraft (Java Edition 26.3) that matter for **flying machines**: pistons, sticky
 pistons, slime and honey, observers, redstone blocks and the tick order of the game. The model follows the game's
