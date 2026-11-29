@@ -1,0 +1,12 @@
+BEST ELW (0.1111, 'T', 9, 'd', 1, [[0], [0], [], [3], [3], [3], [], [], []])
+BEST ELLW (0.1111, 'T', 9, 'd', 1, [[0], [0], [], [4], [4], [4], [], [], []])
+BEST EL.W None
+BEST eL.W None
+BEST E.W/LLL None
+BEST EW/LL None
+BEST E.W/L.L None
+BEST ELe None
+BEST eLW None
+BEST LEW None
+BEST ELWL (0.1111, 'T', 9, 'd', 1, [[0], [0], [], [3], [3], [3], [], [], []])
+BEST E.WL/LLL. None

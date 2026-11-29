@@ -1,0 +1,44 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.6cm]{geometry}\usepackage{amsmath,amssymb}
+\pagestyle{empty}\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\begin{document}
+\begin{center}{\large\bfseries The $80/13$ b/s speed limit: from Myren's model to the Minecraft model (Lean status)}\end{center}
+
+\textbf{Statement.} A flying machine with push limit 12 and no 0-tick placement moves at most
+$\frac{12}{13}\cdot\frac{20}{3}=\frac{80}{13}\approx 6.15$ b/s, i.e.\ $13\,\|v\|_1\le 4T$ for displacement $v\in\mathbb Z^3$ per period $T$ (game ticks).
+
+\textbf{1. Myren model (abstract, PROVED in Lean: \texttt{UM.Myren.myren\_bound}).}
+A push trace: $C$ blocks with positions per tick and a finite list of actions (time, pusher, pushed list).
+Axioms: at most 12 pushed, no repetition, pusher not pushed; a block moves $\le$ (number of pushes on it) steps per tick ($\ell_1$);
+two actions sharing a block start $\ge 3$ ticks apart. Flying: a family of traces $F_K$, the $K$-th periodic for $K$ periods (sum of positions shifts by $C\,k\,v$).
+\emph{Proof.} Over $N=kT$ ticks let $S$ = pushed blocks, $P$ = actions. Displacement: $C k\|v\|_1\le S$; limit: $S\le 12P$;
+disjoint 3-tick occupations per block: $3(S+P)\le C(N+2)$. Hence $13 C k\|v\|\le 12(S+P)\le 4C(kT+2)$; let $k\to\infty$.
+
+\textbf{2. Minecraft model (\texttt{UM.Engine}, transcribed from Java 26.3).} Exact setBlock flags, neighbour-update stack, resolver with slime/honey and limit 12,
+moving block entities (3 ticks), observers, lamps, note blocks, tick order; world $\mathbb Z^3$, unbounded update limits; every write logged with its Java call site.
+\texttt{FlyingMachineNZT s T v}: finite non-empty state, after $T>0$ ticks (\texttt{ReachNZT}, no \texttt{finalTickPlace} write) the observable state equals the start translated by $v$
+(world, pending ticks with relative delays, events, block entities with relative times, ticker order). Target: \texttt{UM.SpeedBoundNZT}.
+
+\textbf{3. Transfer (identity-free form, arithmetic core PROVED: \texttt{UM.MyrenTick.bound}).}
+Real block = non-air, non-head cell (a moving cell counts as the block it carries). Given
+budget $E_v+E_s\le C T$, units $2(S+P)\le E_s$, events $S+P\le E_v$, limit $S\le 12P$, displacement $C\,D\le S$, $C>0$: then $13D\le 4T$.
+Each hypothesis is a bridge lemma about the engine over one period:
+\begin{itemize}\itemsep0pt
+\item[B1] real blocks are never created ($C$ constant over the period). \hfill open
+\item[B2] $\Phi_u=\sum_{\text{real}} u\cdot p$ grows per tick by at most the number of blocks pushed ($\Rightarrow C\|v\|_1\le S$). \hfill open
+\item[B3] every successful resolution pushes $\le 12$ blocks (\texttt{resolve\_le12}). \hfill \textbf{proved}
+\item[B4] blocks engaged at a tick start (moving / extended) and blocks pushed or pushing in it are distinct real blocks. \hfill open
+\item[B5] without 0-tick every pushed block and pusher stays engaged two further snapshots; the carry-out at the period end equals the carry-in
+(markers = BEs with progress 1, equal by the observable-state equality). \hfill open
+\item[B6] a non-empty flying machine has a real block. \hfill open
+\end{itemize}
+Infrastructure \textbf{proved}: \texttt{UM.Bridge.Pres} (any preorder preserved by all primitives is preserved by every engine function and by a game tick;
+first instances: log monotone, 0-tick count monotone). The period argument uses only the end-state equality, not the hash-dependent future (ASSUMPTIONS L1).
+
+\textbf{4. Refinements proved in the abstract model.} density $80d/(12d+1)$ ($d$ = piston fraction); with a power source $<80/13$ strictly;
+pusher busy $3+\beta_a$ per action: $(39q+b)\|v\|\le 12qT$ if mean $\beta\ge b/q$ (3-3-3-4 gt: $157\|v\|\le 48T$, $\approx 6.115$ b/s).
+
+\textbf{5. Remaining work.} B1, B2, B4, B5, B6 via the Pres framework (ghost push log, real-block count over a finite cell list); then
+\texttt{SpeedBoundNZT}. 0-tick version (\texttt{SpeedBound0}) open. Geometric improvement (shadow lemma, IDEAS.md idea 3) parked.
+Validation of the engine against the game: test bench in \texttt{testing/}. All Lean: no \texttt{sorry}, standard axioms only.
+\end{document}

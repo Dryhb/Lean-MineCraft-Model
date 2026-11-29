@@ -1,0 +1,25 @@
+name = "UM"
+defaultTargets = ["UM"]
+
+[[lean_lib]]
+name = "UM"
+
+[[lean_exe]]
+name = "umtest"
+root = "UM.TestMain"
+
+[[lean_exe]]
+name = "umcheck"
+root = "UM.Speed.Check"
+
+[[lean_exe]]
+name = "umsched"
+root = "UM.SchedMain"
+
+[[lean_exe]]
+name = "umsearch"
+root = "UM.SearchMain"
+
+[[lean_exe]]
+name = "umsearch3"
+root = "UM.SearchRS3"

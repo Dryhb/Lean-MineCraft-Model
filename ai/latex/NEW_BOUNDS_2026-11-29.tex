@@ -1,0 +1,150 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Pp}{\textbf{[P]}}
+\newcommand{\Hh}{\textbf{[H]}}
+\setlist{nosep}
+\title{New speed-bound results, 28--29 November 2026\\[2pt]
+\large proved in Lean on the Minecraft 26.3 piston-engine model}
+\author{Ultimate\_Model project}
+\date{29 November 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+This report collects the speed-bound results proved in the 28--29 November sessions. Every theorem marked \Pp{} is
+proved in Lean with no \code{sorry} and only the axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound}.
+\Hh{} marks a statement that is not proved: either a tracked hypothesis (stated in Lean as a named \code{Prop} and
+passed as an explicit argument) or an open question. Lean names are given so every claim can be checked.
+\end{abstract}
+
+\section{Definitions}
+\begin{definition}[valid flying machine]
+A state $s$ with \code{ValidFMI Inv3' s T v}: the structural invariants hold and $s$ is between ticks; $T>0$; finitely
+many non-air cells; at least one real block; after $T$ game ticks with no 0-tick placement (\code{ReachNZT}) the
+observable state equals the start state shifted by $v$ (\code{Obs.Eq}). Speed is $|v|_1/T$ blocks per game tick
+($20|v|_1/T$ b/s); Myren's bound (argument: \url{https://www.reddit.com/r/redstone/comments/n74fh3/comment/gxbe25t/?context=3}) is $13|v|_1 \le 4T$, i.e.\ $80/13\approx 6.15$ b/s (\code{speed\_bound}).
+\end{definition}
+\begin{definition}[counts]
+$C$ = real blocks (every non-air block that is not a piston head or a moving-piston shell; a moving cell counts with
+the block it carries). $n$ = pistons among them (normal or sticky), $m = C - n$ = non-piston real blocks
+(slime, honey, observers, redstone blocks, sandstone, \dots).
+\end{definition}
+\begin{definition}[rows, axis-only]
+$d$ is the travel direction. A \emph{row} is a line of cells parallel to $d$; $r$ = number of rows that contain a
+real block. A machine is \emph{axis-only} when every moved block (every new non-source moving block) moves along
+$d$'s axis in every tick (\code{AxisStep}, \code{ReachAx'}). \emph{Slime-free}: no slime or honey anywhere.
+\end{definition}
+\begin{definition}[density bound]
+$|v|_1 (C + 12n) \le 4nT$ (\code{densityBound3'}, proved earlier). Written with $m$: $|v|_1(13C - 12m) \le 4(C-m)T$;
+the relative gain over $80/13$ is $m/(13C - 12m)$.
+\end{definition}
+
+\section{Main results}
+\begin{center}
+\small\begin{tabularx}{\textwidth}{@{}lX>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+& statement & status, Lean name \\
+\midrule
+1 & any valid machine with $\ge m$ non-pistons: $|v|_1(13C - 12m) \le 4(C-m)T$ & \Pp{} \code{densityBound\_m} \\
+2 & slime-free axis-only: $|v|_1(C + 12n + 11r) \le 4nT$ & \Pp{} \code{slimeFreeDensBound} \\
+3 & slime-free axis-only, $\ge m$ non-pistons: $|v|_1(13C - 12m + 11r) \le 4(C-m)T$ & \Pp{} \code{slimeFreeDensBound\_m} \\
+4 & a machine with no piston (world and carried) does not move & \Pp{} \code{noPiston\_static} \\
+5 & a machine whose pistons all sit at one cell does not move: \textbf{a flying machine needs $\ge 2$ pistons} & \Pp{} \code{onePiston\_static} \\
+6 & axis-only: an extension that moves something faces $\pm d$; a sticky pull is quiet or faces along $d$'s axis & \Pp{} \code{ext\_facing\_pm}, \code{pull\_facing} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\small\begin{tabularx}{\textwidth}{@{}lX>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+& statement & status, Lean name \\
+\midrule
+7 & axis-only, slime allowed, a row with a real block and no piston: a neighbouring row holds slime/honey at the start, so $m\ge 2$ and $|v|_1(13C-24)\le 4(C-2)T$ & \Pp{} \code{pistonFreeRow\_final} \\
+8 & as 7, with $u$ piston-free rows: $m \ge \max(2,u)$, $|v|_1(13C - 12M) \le 4(C-M)T$, $M=\max(2,u)$ & \Pp{} \code{pistonFreeRows\_combined} \\
+9 & every moving machine has $m\ge 1$ (all-piston machines are static), so $|v|_1(13C-12)\le 4(C-1)T$ and $13|v|_1 < 4T$ & \Pp{} from \Hh{} \code{PistonOnlyStep}, \code{UnpoweredStep} (\code{strictBound3'\_tracked}) \\
+10 & slime-free axis-only moving machine: $|v|_1(13C - 12 + 11r) \le 4(C-1)T$ & \Pp{} from the same \Hh{} (\code{slimeFreeDens\_tracked}) \\
+11 & a horizontal one-row axis-only machine does not move (slime allowed) & \Pp{} from \Hh{} \code{OneRowBridge} (\code{oneRow\_static}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{How the proofs go}
+\paragraph{Density with non-pistons (1--3).} The class accounting of the density proof and the rear-row accounting
+of the slime-free proof use one move record per tick, so both apply at once: $C|v| \le S$, $n|v| \le S_n$,
+$3(S_n + P) \le nT$ and $S + 11Q \le 12P$ with $Q \ge r|v|$ single-block moves. Replacing pistons by non-pistons only
+lowers the bound (\code{dens\_mono}).
+
+\paragraph{No piston (4).} With no piston, block events change no cell and no block entity (only pistons act on
+events), and phases 1 and 3 never create a real cell. So over the period real cells only disappear; the end state
+is the start shifted by $v$; a finite set shifted into itself by $v\ne 0$ is empty (\code{fin\_shift}),
+contradicting ``$\ge 1$ real block''.
+
+\paragraph{One piston (5).} Engine invariant \code{InvOneP} (\code{ph1\_op}, \code{ph2\_op}, \code{ph3\_op}): if every
+piston of the world and of every block entity sits at $P_0$, this stays true, because a piston never pushes its own
+cell, so every pushed block is a non-piston. Then a piston at $P_0$ at the start gives one at $P_0+v$ at the end,
+so $v=0$; with no piston, result 4.
+
+\paragraph{Facing (6).} A non-empty move creates a fresh moving block whose direction is the piston's push direction
+(\code{mbCore\_fresh}); the axis-only condition fixes it to $d$'s axis.
+
+\paragraph{Piston-free rows (7, 8).} Entry rule (\code{entry\_resolve}, \code{entry\_row} \Pp): a block moved by a
+resolve and lying off the pusher's own line is on a line through a side neighbour of a slime/honey block (branching
+only starts at sticky blocks). Frozen rows (\code{frozenPh2}, \code{frozenTick} \Pp): a row with no piston and no
+sticky block in a neighbouring row gains no real cell during a tick, event by event (notes, moving blocks, recheck,
+extension, both retraction tails). If the start state had no sticky neighbour, the row could never gain a cell, but
+it is shifted onto itself by $v$, so it would be empty (\code{fin\_shift}). Hence a sticky block already exists in a
+neighbouring row at the start: two different non-pistons (the row's block and the slime). Several piston-free rows
+each contribute their own block (result 8). Counting lemmas: \code{counts\_const} (real and piston counts constant at
+every tick boundary), \code{many\_lift}.
+
+\paragraph{All-piston machines (9, 10), tracked.} With no source in the world, no piston is powered, no piston
+extends, and extended pistons only disappear; by periodicity none disappears, so nothing moves. The two engine facts
+used are the tracked hypotheses \code{PistonOnlyStep} (an all-piston state stays all-piston for a tick) and
+\code{UnpoweredStep} (such a tick creates no extended piston, and if no extended piston is lost, no real block moves).
+
+\paragraph{One row (11), tracked.} Rank argument \code{oneRow\_core} \Pp: the rearmost forward pusher needs power,
+so a block sits directly behind it (\code{oneRow\_power} \Pp); that block can be neither pushed (no pusher behind)
+nor pulled (the chain would pass through the non-sticky pusher); then the frontmost block can only be pushed. Event
+part \code{oneRow\_ray} \Pp{} (every moved block is on the piston's facing ray). Still \Hh{} in \code{OneRowBridge}:
+block order fixed over the period, pull chains sticky in between, off-row cells signal-free at push time.
+
+\section{Facts and counterexamples}
+\begin{itemize}
+\item \code{f\_qc\_self\_push} \Pp: a redstone block powers a piston by quasi-connectivity while sitting on the slime
+that piston pushes; the push drags the redstone block along (caterpillar mechanism).
+\item \code{f\_one\_rs\_fm} \Pp{} (world compared on a box; the full \code{ValidFMI} statement is not proved): a
+\emph{vertical} 3-piston flying machine whose only source is one redstone block, climbing 1 block every 9 game ticks
+with no 0-tick (confirmed in game, test case 30). So ``no fm with a single redstone block'' is false in general.
+\item Searches (evidence only, \Hh): no flying machine with exactly 2 pistons and 1 source with $\le 3$ slime in
+$4{\times}2{\times}2$, $3{\times}3{\times}2$, or $\le 4$ slime in $6{\times}2{\times}1$ (233\,M configurations); 3 pistons
++ 1 redstone block: 57 machines in $3{\times}3{\times}1$, all vertical.
+\end{itemize}
+
+\section{Open}
+\begin{itemize}
+\item the two hypotheses behind results 9--10, and \code{OneRowBridge} behind 11;
+\item the rear-row (backmost block) improvement with slime allowed: results 2, 3 and 10 use that the rearmost block
+of a row only moves by a pull that moves exactly one block (\code{PullOne}, slime-free). With slime, a pull or a
+sideways sticky drag can move a whole structure, so the $11r$ term is lost. Idea \Hh: count the minimum number of
+slime/honey blocks needed to attach the rear blocks to a moving structure (each rear block not moved alone needs a
+sticky neighbour), and charge either the single-block pulls or those slime blocks (non-pistons, raising $m$), to
+recover a row term for slime machines;
+\item the front block of the frontmost pusher (a non-piston, \code{front\_push\_first} \Pp) adds one more to $m$ in
+result 8 once lifted to the start state;
+\item horizontal flying machines with one redstone block; ``a 2-piston fm needs 2 sources'' (paused);
+\item counting unused pistons as non-pistons (``useless-piston tracking''), design saved in
+\code{ai/notes/TRACKING\_IDEAS.md}.
+\end{itemize}
+\end{document}

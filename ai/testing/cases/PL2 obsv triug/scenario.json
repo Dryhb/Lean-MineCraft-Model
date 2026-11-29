@@ -1,0 +1,14 @@
+{
+ "triggers": [
+  {
+   "x": 35,
+   "y": 8,
+   "z": 1,
+   "kind": "fire"
+  }
+ ],
+ "notes": "",
+ "name": "PL2 obsv triug",
+ "max_ticks": 300,
+ "auto_observers": false
+}

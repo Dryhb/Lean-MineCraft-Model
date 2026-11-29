@@ -1,0 +1,13 @@
+RS L2 g = 8 of 320 sets RS | 0,-2,0 E | 0,-1,-1 E | 0,-1,0 E | 0,-1,1 E | 0,0,-1 E | 0,0,1 E | 0,1,0 E | 1,0,0 E
+OBS-down-cond1 L2 g = 7 of 29 sets OBS:D:1:g | 0,0,-1 E | 0,0,1 E | 0,1,-1 E | 0,1,1 E | 0,2,0 E | 1,0,0 E | 1,1,0 E
+OBS-down-cond1 L2 p = 7 of 64 sets OBS:D:1:p | 0,-1,0 E | 0,0,-1 E | 0,0,1 E | 0,1,-1 E | 0,1,1 E | 0,2,0 E | 1,0,0 E | 1,1,0 E
+OBS-up-cond1 L2 g = 7 of 115 sets OBS:U:1:g | 0,-3,0 E | 0,-2,-1 E | 0,-2,0 E | 0,-2,1 E | 0,-1,-1 E | 0,-1,1 E | 1,-1,0 E
+OBS-up-cond1 p none
+OBS-north-cond1 L2 g = 7 of 115 sets OBS:N:1:g | 0,-2,1 E | 0,-1,0 E | 0,-1,1 E | 0,-1,2 E | 0,0,2 E | 0,1,1 E | 1,0,1 E
+OBS-north-cond1 p none
+OBS-south-cond1 L2 g = 7 of 115 sets OBS:S:1:g | 0,-2,-1 E | 0,-1,-2 E | 0,-1,-1 E | 0,-1,0 E | 0,0,-2 E | 0,1,-1 E | 1,0,-1 E
+OBS-south-cond1 p none
+OBS-west-cond1 L2 g = 8 of 320 sets OBS:W:1:g | 1,-2,0 E | 1,-1,-1 E | 1,-1,0 E | 1,-1,1 E | 1,0,-1 E | 1,0,1 E | 1,1,0 E | 2,0,0 E
+OBS-west-cond1 p none
+OBS-east-cond1 L2 g = 7 of 115 sets OBS:E:1:g | -1,-2,0 E | -1,-1,-1 E | -1,-1,0 E | -1,-1,1 E | -1,0,-1 E | -1,0,1 E | -1,1,0 E
+OBS-east-cond1 p none

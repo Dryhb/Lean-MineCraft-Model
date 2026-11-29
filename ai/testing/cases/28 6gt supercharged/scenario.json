@@ -1,0 +1,14 @@
+{
+ "triggers": [
+  {
+   "x": 0,
+   "y": 1,
+   "z": 3,
+   "kind": "update"
+  }
+ ],
+ "auto_observers": false,
+ "notes": "from watcher: 28s.litematic",
+ "name": "28 6gt supercharged",
+ "max_ticks": 100
+}

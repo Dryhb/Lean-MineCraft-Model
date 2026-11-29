@@ -1,0 +1,14 @@
+{
+ "triggers": [
+  {
+   "x": 36,
+   "y": 8,
+   "z": 1,
+   "kind": "update"
+  }
+ ],
+ "notes": "",
+ "name": "pl2",
+ "max_ticks": 300,
+ "auto_observers": false
+}

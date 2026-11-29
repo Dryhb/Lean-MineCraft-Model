@@ -1,0 +1,11 @@
+BEST E.W/LLL None
+BEST EW./LLW None
+BEST E.W/LLE None
+BEST EL.W/.LLL None
+BEST E.W/L.W None
+BEST W.E/LLL None
+BEST EW/LL None
+BEST E.W/LWL None
+BEST ELW/LL. (0.1111, 'T', 9, 'd', 1, [[(0, -1)], [(0, -1)], [], [(3, -1)], [(3, -1)], [(3, -1)], [], [], []])
+BEST E..W/LLLL None
+BEST EL.W/E... None

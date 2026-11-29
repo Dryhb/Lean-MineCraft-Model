@@ -1,0 +1,17 @@
+#!/bin/sh
+# Start the proof review deck (testing/review). Refreshes the cards first if any Lean source is newer than them,
+# so new or modified theorems show up (modified ones go back into the deck; answers are kept in testing/review/progress/).
+#   ./review_proofs            refresh if needed, then open the deck
+#   ./review_proofs --refresh  force a refresh (cards + Lean simulator frames)
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+PY="$ROOT/testing/.venv/bin/python"
+CARDS="$ROOT/testing/review/data/cards.json"
+if [ ! -x "$PY" ]; then
+  echo "missing venv: python3 -m venv testing/.venv && testing/.venv/bin/pip install pyside6 matplotlib" >&2; exit 1
+fi
+if [ "$1" = "--refresh" ] || [ ! -f "$CARDS" ] || [ -n "$(find "$ROOT/lean/UM" "$ROOT/testing/review/english.json" "$ROOT/testing/review/demos.json" \
+     -newer "$CARDS" \( -name '*.lean' -o -name '*.json' \) ! -name ReviewExport.lean -print -quit)" ]; then
+  echo "Lean sources changed: refreshing the review cards..."
+  python3 "$ROOT/testing/review/extract.py" --sim || echo "refresh failed, opening the previous cards" >&2
+fi
+cd "$ROOT/testing" && exec "$PY" review/review.py

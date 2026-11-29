@@ -1,0 +1,14 @@
+{
+ "triggers": [
+  {
+   "x": 2,
+   "y": 1,
+   "z": 0,
+   "kind": "update"
+  }
+ ],
+ "auto_observers": false,
+ "notes": "from watcher: 30s.litematic",
+ "name": "30 9gt 1rsblock upwards engine",
+ "max_ticks": 100
+}

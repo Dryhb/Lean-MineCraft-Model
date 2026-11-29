@@ -1,0 +1,14 @@
+{
+ "triggers": [
+  {
+   "x": 0,
+   "y": 1,
+   "z": 1,
+   "kind": "update"
+  }
+ ],
+ "auto_observers": false,
+ "notes": "from watcher: 31s.litematic",
+ "name": "31 vertical 1rs 2pistons",
+ "max_ticks": 100
+}

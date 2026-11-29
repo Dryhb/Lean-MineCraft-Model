@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{nosep}
+
+\title{Myren's speed limit for flying machines\\[2pt]
+\large proved in Lean on a faithful model of the Minecraft 26.3 piston engine}
+\author{Ultimate\_Model project}
+\date{27 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We state and prove, in Lean~4 (no \code{sorry}, only the standard axioms \code{propext},
+\code{Classical.choice}, \code{Quot.sound}), that every valid non-empty flying machine whose period
+contains no 0-tick placement moves at most $4/13$ blocks per game tick, i.e.\
+$\frac{12}{13}\cdot\frac{20}{3} = \frac{80}{13} \approx 6.154$ blocks per second (push limit 12).
+The statement is about the transcribed Java game code itself, not about an abstract push model:
+Myren's three informal assumptions (blocks only move when pushed; a push occupies its blocks
+for 3 ticks; at most 12 pushed blocks per push) are \emph{derived} from the engine.
+This document lists every hypothesis: those of the model relative to the game, and those of the theorem.
+\end{abstract}
+
+\section{The theorem}
+
+\begin{theorem}[\code{UM.Speed.speed\_bound}, file \code{lean/UM/Speed/Final.lean}]
+Let $s$ be a server state, $T$ a number of game ticks and $v\in\mathbb Z^3$ such that
+\begin{enumerate}[label=(H\arabic*)]
+\item $s$ is \emph{valid} (Section~\ref{sec:valid});
+\item $T>0$;
+\item $s$ has finitely many non-air cells;
+\item $s$ is \emph{non-empty}: it contains at least one \emph{real block} (Section~\ref{sec:real});
+\item running the game for $T$ ticks from $s$ stays in the model's scope at every tick and performs
+  \emph{no 0-tick placement} (Section~\ref{sec:nzt});
+\item the state reached after $T$ ticks equals $s$ translated by $v$, for the whole observable state
+  (Section~\ref{sec:obs}).
+\end{enumerate}
+Then
+\[
+13\,|v|_1 \;\le\; 4\,T ,
+\qquad\text{i.e.}\qquad \text{speed} = \frac{|v|_1}{T}\le \frac4{13}\ \text{blocks/tick} = \frac{80}{13}\ \text{b/s}.
+\]
+\end{theorem}
+
+In Lean: \code{speed\_bound : SpeedBoundI Inv''}, where
+\code{SpeedBoundI I := }$\forall\, s\,T\,v,$ \code{ValidFMI I s T v} $\to 13\cdot$\code{v.norm1}$\;\le 4\cdot T$
+(file \code{lean/UM/Speed/ReduceI.lean}). $|v|_1 = |v_x|+|v_y|+|v_z|$ is the $\ell^1$ (taxicab)
+displacement, so diagonal machines are covered with their taxicab speed.
+
+\section{Hypotheses of the model relative to the game}
+The model (\code{lean/UM/\{Basic,Block,State,Resolver,HashOrder,Engine,Tick,Flying\}.lean}) is a line-by-line
+transcription of the decompiled Minecraft Java Edition 26.3 server code (\code{src/}, references
+\code{[File:line]} in the Lean comments). Full list with code references: \code{ASSUMPTIONS.txt}.
+
+\subsection*{Configuration (fixed world settings)}
+\begin{itemize}
+\item[C1] Overworld; \textbf{the world is $\mathbb Z^3$}: no height limit, no world border (only matters at
+  the edges of the world). Not a debug world; normal tick rate (not frozen/sprinting).
+\item[C2] Game rules: \code{randomTickSpeed = 0}, no mob spawning, clear weather, no weather cycle,
+  redstone experiments OFF (vanilla default).
+\item[C3] \code{max-chained-neighbor-updates} taken as infinite.
+\item[C4] \textbf{All chunks the machine touches are loaded and entity-ticking}, the server is not paused.
+  (A real machine leaves the loaded area unless something keeps chunks loaded.)
+\item[C5] No fluids (no water, lava, waterlogging).
+\end{itemize}
+
+\subsection*{Environment (what the world contains)}
+\begin{itemize}
+\item[E1] Blocks: air, sandstone (solid representative), glass (transparent representative), cyan glazed
+  terracotta (push-only representative), redstone block, slime, honey, observer, note block, redstone lamp,
+  piston, sticky piston, piston head, moving piston. The dynamics never creates another block.
+\item[E2] No entities (players, mobs, items, falling blocks); entity pushing is not modelled (it does not change blocks).
+\item[E3] No player interaction during the run.
+\item[E4] Pure side effects ignored: sounds, particles, game events, packets, lighting, heightmaps, RNG for sounds.
+\item[E5] Analog-output / redstone-wire paths are unreachable with E1 and omitted.
+\end{itemize}
+
+\subsection*{Faithfully modelled (not assumptions)}
+\begin{itemize}
+\item Position dependence of \code{moveBlocks}: the \code{HashMap} iteration order of vacated cells
+  ($\code{Vec3i.hashCode}$, bucket spreading, capacity growth) is modelled exactly (\code{HashOrder.lean}).
+  Consequently a machine shifted by $v$ need \emph{not} behave identically; the theorem therefore uses a
+  \emph{single} period and never assumes translation invariance.
+\item Scheduled-tick order (priority, sub-tick counter), block-event queue (FIFO with de-duplication),
+  block-entity ticker list (registration order, slot rebinding), the three direction orders, quasi-connectivity,
+  the collecting neighbour updater, the full \code{PistonStructureResolver}.
+\item Simplifications of state that are exact: piston progress kept in halves $0,\frac12,1$ (exact in floats);
+  all block-state properties that can appear are kept.
+\end{itemize}
+
+\subsection*{Detected out-of-scope events (flag \code{St.oos})}
+A tick counts only if the flag stays clear. It is raised by: fuel exhaustion (the semantics allows any finite
+fuel, so this only excludes non-terminating updates), \code{HashMap} treeification (9 of the $\le 12$ vacated
+cells in one bucket at capacity 64), due block ticks with different trigger times (backlog/stale state),
+resolver fuel (cannot happen).
+
+\section{Hypotheses of the theorem}
+
+\subsection{Valid state (H1)}\label{sec:valid}
+\code{WFI Inv'' s} $=$ \code{Inv'' s} and the server is between ticks (\code{handling = false}).
+\code{Inv''} (\code{lean/UM/Speed/InvPresMv.lean}, \code{InvPres.lean}) is internal bookkeeping consistency:
+\begin{itemize}
+\item the block-entity map only points to existing entities; a live entity sits at its own position, on a
+  moving-piston cell, with progress $\le 2$ and old progress $\le$ progress, its cached state a moving piston; every live entity with a level is in the map;
+\item ticker wrappers point to existing entities and are registered at their position; the ticker list has
+  no duplicates and every mapped live entity has a ticker;
+\item the neighbour-update stack is empty, no pending tickers, not inside the block-entity phase;
+\item \code{movedOK}: no block entity carries a moving piston.
+\end{itemize}
+Every state built from plain blocks (no block entities, empty queues) is valid (\code{inv''\_of\_ofList}), and
+validity is preserved by every tick (\code{invSpecJM\_of}, \code{mvPhases}). It only rules out corrupted states
+that the game cannot produce; such a corrupted state is in fact a counterexample to the per-tick accounting
+(found during the proof), which is why validity is required.
+
+\subsection{Real blocks, non-empty (H4)}\label{sec:real}
+A cell is a \emph{real block} if it is not air, not a piston head, and not a moving piston, or if it is a moving
+piston whose live block entity carries a real block. Piston heads are part of their piston; a moving cell
+counts as the block it carries. ``Non-empty'' $=$ at least one real block (Myren's Assumption 1). Finiteness (H3)
+is of the non-air cells.
+
+\subsection{One period in scope, no 0-tick (H5)}\label{sec:nzt}
+\code{ReachNZT T s s'}: $T$ successive game ticks \code{serverTick} (block ticks, block events, block entities),
+each starting and ending with \code{oos = none}, and none of them logs a \emph{0-tick placement}: a non-source
+moving block entity finished early by \code{finalTick} so that its block lands instantly (sticky-piston block
+dropping, moving block overwritten). This is Myren's Assumption~3 made precise; the proof shows that
+0-ticks really break the accounting (numeric check on the test bench), so the hypothesis is needed for this proof.
+
+\subsection{Periodicity (H6)}\label{sec:obs}
+\code{Obs.Eq s'.obs (s.obs.shift v)}: the observable state after $T$ ticks equals the initial one translated
+by $v$: the world, pending scheduled ticks (relative delays, in order), the block-event queue, the live
+block entities (all fields, relative ages) in ticker order, the ticker and block-entity maps, the handling flag
+and the updater state. Absolute game time, sub-tick counters, object identities and the ghost log are ignored.
+
+\section{Proof outline}
+Write $C$ for the number of real blocks, $\Phi_u=\sum u\cdot p$ over real cells ($u$ the sign vector of $v$,
+so $u\cdot v=|v|_1$), and give each real cell a \emph{weight} $w\in\{0,1,2,3\}$: a moving cell whose
+block entity has progress $k$ has $w=3-k$; an extended piston whose first pushed block sits two cells in front
+(moving, extending, same direction, non-source, real) inherits that block's weight; all others have $w=0$.
+$D=\sum w$. Per tick, with $S$ pushed blocks in $P$ non-empty moves:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+phase & effect & file \\ \midrule
+block ticks & $C$ does not grow; $\Phi_u$, $D$ unchanged & \code{P1.lean}, \code{Quiet.lean}\\
+block events & $S\le 12P$; $\Phi_u$ grows $\le S$; $D$ grows $\ge 3(S+P)$ & \code{P2*.lean}, \code{Resolve.lean}\\
+block entities & every weight drops by $\le 1$: $D$ drops $\le C$ & \code{P3*.lean}\\ \bottomrule
+\end{tabular}
+\end{center}
+Over the period $C$, $D$ and $\Phi_u - C|v|_1$ return to their initial values (H6), so
+$C|v|_1\le S$ and $3(S+P)\le C\,T$; with $S\le 12P$ and $C>0$ (H4) this gives $13|v|_1\le 4T$
+(\code{Reduce.lean}, \code{ReduceI.lean}).
+
+The key engine facts behind the block-event row:
+\begin{itemize}
+\item the resolver pushes at most 12 distinct pushable blocks (never moving pistons, extended pistons or heads),
+  each of weight 0, which become moving cells of weight 3;
+\item update cascades (neighbour/shape updates) never create, move or lower the weight of a real block
+  (\code{Quiet.lean});
+\item a push briefly duplicates blocks, so \code{moveBlocks} is compared with a cascade-free \emph{shadow}
+  program \code{mbCore} (\code{P2Split}, \code{P2Erase*}, \code{P2Shadow});
+\item a piston with non-zero weight never makes a non-empty pull: its pushed block at $p+2f$ is still moving,
+  and the sticky retraction would finish it early, which is a 0-tick (\code{P2Ret*}).
+\end{itemize}
+
+\section{Verification}
+Command (memory-capped, one build):
+\begin{verbatim}
+cd lean && systemd-run --user --scope -p MemoryMax=16G -p MemorySwapMax=0 \
+    lake build UM.Speed.Final
+\end{verbatim}
+Clean rebuild of all \code{UM/Speed} modules (27 Nov 2026): builds successfully; output
+\code{'UM.Speed.speed\_bound' depends on axioms: [propext, Classical.choice, Quot.sound]};
+no \code{sorry}/\code{admit} and no \code{axiom} declaration in the project. Numeric falsification of the per-phase
+statements on all 24 test-bench cases (\code{umcheck}): no violation outside 0-tick ticks.
+
+\section{Limits and remarks}
+\begin{itemize}
+\item 0-tick machines are excluded (H5); whether $80/13$ holds with 0-ticks is open.
+\item The model is vanilla; the test instance has Lithium installed, which may differ.
+\item Push limit 12 is vanilla; the bound is tight for the abstract counting (13 pistons each pushing the other 12),
+  not necessarily realisable in 3D. Best known real machines reach 5 b/s.
+\item Refinements proved in the abstract Myren model (density $80d/(12d+1)$, power-source bound strictly below
+  $80/13$, observer-only $240/41$, $+x$-only $6.10$) are not yet ported to this model.
+\end{itemize}
+\end{document}

@@ -1,0 +1,1 @@
+python3: can't open file '/home/dryhb/Documents/MC/AI/Ultimate_Model/research/idea3b/rowopt2.py': [Errno 2] No such file or directory

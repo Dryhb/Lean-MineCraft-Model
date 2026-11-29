@@ -1,0 +1,14 @@
+{
+ "triggers": [
+  {
+   "x": 0,
+   "y": 1,
+   "z": 1,
+   "kind": "fire"
+  }
+ ],
+ "auto_observers": false,
+ "notes": "from watcher: 25s.litematic",
+ "name": "25 9GT ENGINE",
+ "max_ticks": 100
+}

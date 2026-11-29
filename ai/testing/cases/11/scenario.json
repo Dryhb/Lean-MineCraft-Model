@@ -1,0 +1,14 @@
+{
+ "name": "11",
+ "triggers": [
+  {
+   "x": 1,
+   "y": 0,
+   "z": 3,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 20,
+ "notes": "",
+ "auto_observers": false
+}

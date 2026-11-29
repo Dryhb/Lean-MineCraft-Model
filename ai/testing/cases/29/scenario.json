@@ -1,0 +1,14 @@
+{
+ "triggers": [
+  {
+   "x": 0,
+   "y": 0,
+   "z": 1,
+   "kind": "fire"
+  }
+ ],
+ "auto_observers": false,
+ "notes": "from watcher: 29s.litematic",
+ "name": "29",
+ "max_ticks": 20
+}

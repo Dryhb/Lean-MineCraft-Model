@@ -1,0 +1,1 @@
+{"moves": 208, "ext": 141, "pull": 67, "shadow": 0, "back_real": 7, "idle_ticks": 21, "lines": 641, "start_bad": 0, "idle_per_move": 0.101, "frac_back_real": 0.034}

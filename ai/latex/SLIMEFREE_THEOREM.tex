@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{nosep}
+\title{A speed limit for slime-free axis flying machines\\[2pt]
+\large proved in Lean on the Minecraft 26.3 piston-engine model}
+\author{Ultimate\_Model project}
+\date{28 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For flying machines without slime or honey whose blocks only move along the travel axis, we prove in Lean
+(\code{UM.Speed.slimeFreeBound}, no \code{sorry}, axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound})
+\[ |v|_1\,(13C + 11r) \;\le\; 4\,C\,T , \qquad\text{i.e.}\qquad
+   \text{speed} \le \frac{80}{13 + 11\,r/C}\ \text{blocks per second}, \]
+where $C$ is the number of blocks and $r$ the number of \emph{rows}. Myren's bound $80/13\approx 6.15$ b/s is the
+case $r/C\to 0$; every slime-free axis machine with many short rows is strictly slower.
+\end{abstract}
+
+\section{Rows (the new quantity)}
+Let $d$ be the direction of travel (one of $\pm x,\pm y,\pm z$). A \textbf{row} is a straight line of cells parallel
+to $d$. The machine occupies some rows; $r$ is the number of distinct rows that contain at least one real block
+of the start state. Equivalently: look at the machine from behind, along $d$; $r$ is the number of cells of its
+silhouette (its cross-section). So $C/r$ is the \emph{average row length} (blocks per row).
+\begin{itemize}
+\item a $1\times1$ line of 13 blocks moving along its length: $r = 1$, $C/r = 13$;
+\item a $2\times2$ cross-section, 4 blocks long ($C = 16$): $r = 4$, $C/r = 4$;
+\item a flat $5\times 1$ wall moving perpendicular to itself: $r = 5$, $C = 5$, $C/r = 1$.
+\end{itemize}
+In Lean (\code{UM/Speed/DefsR.lean}): \code{sameRow d p q} ($q$ on the line through $p$ parallel to $d$),
+\code{rearIn} (the real cell of smallest $d$-coordinate in its row), \code{rearCnt} $= r$ (number of rear cells, one per row),
+\code{rearSum} (sum of the $d$-coordinates of the rear cells).
+
+\section{Speed for some values of $r$}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+average row length $C/r$ & $r/C$ & bound (b/s) \\ \midrule
+1 (every block its own row) & 1 & 3.33\\
+2 & 1/2 & 4.32\\
+4 & 1/4 & 5.08\\
+8 & 1/8 & 5.57\\
+13 & 1/13 & 5.78\\
+20 & 1/20 & 5.90\\
+100 & 1/100 & 6.10\\
+$\infty$ (Myren) & 0 & 6.154\\ \bottomrule
+\end{tabular}
+\end{center}
+Formula: speed $\le 80/(13 + 11\,r/C)$ b/s (game ticks: $4/(13 + 11r/C)$ blocks per tick).
+
+\section{The theorem and its hypotheses}
+\begin{theorem}[\code{UM.Speed.slimeFreeBound}, \code{lean/UM/Speed/SlimeFreeFinal.lean}]
+If \code{ValidAx s T v d} then, for every duplicate-free list $L$ containing all non-air cells of $s$,
+$|v|_1(13\,C + 11\,r) \le 4\,C\,T$ with $C = \code{cnt}\ L$ and $r = \code{rearCnt}\ L\ d$.
+\end{theorem}
+\code{ValidAx s T v d} (DefsR.lean) means:
+\begin{enumerate}[label=(H\arabic*)]
+\item $s$ is valid: \code{WFI Inv3'} (the bookkeeping invariant of the density theorem: block-entity map, tickers,
+  live moving blocks not already finished, mapped moving blocks attached to the level; plain worlds qualify);
+\item $T > 0$; finitely many non-air cells; at least one real block;
+\item no slime/honey: \code{SlimeFreeS s} (no block, nor block carried by a moving piston, is slime or honey) and
+  \code{SlimeFreeBE s} (no block entity in the heap, even finished, carries slime/honey);
+\item the displacement is along the axis: $v = k\,d$ for some $k\in\mathbb N$;
+\item one period: \code{ReachAx d.axis T s s'} = $T$ game ticks, each in scope, without 0-tick placement, and at every
+  tick \emph{axis-only} (\code{AxisStep}: every block moved during the tick, i.e. every non-source moving block entity
+  created, moves along the axis of $d$) and slime-free (H3 at every tick state);
+\item periodicity: the observable state after $T$ ticks is $s$ shifted by $v$ (as in the 80/13 theorem).
+\end{enumerate}
+All modelling assumptions of the engine (world $\mathbb Z^3$, chunks loaded, block set incl.\ iron trapdoor, no entities,
+\ldots) are those of \code{SPEED\_THEOREM.pdf}. The slime-free condition at later ticks follows from (H3) at the start
+(invariant \code{QS}, InvSlimeA.lean); it is still stated as a hypothesis in this version.
+
+\section{Proof idea}
+\begin{itemize}
+\item \textbf{Rear blocks are only pulled.} The rear block of a row has nothing behind it. A push moves the straight line
+  in front of the pusher (\code{pushRay}: without slime there are no sticky branches), so every pushed block has a real
+  block behind it: a rear block is never pushed. It can only move by a pull, and without slime a pull moves exactly one
+  block (\code{pullOne}).
+\item \textbf{Rear positions.} The sum of rear positions rises by at most 1 per single-block move and never otherwise
+  (\code{RearLemmas.lean}); over the period it rises by exactly $r\,|v|_1$ (the machine is shifted by $v$). So at least
+  $Q \ge r|v|_1$ moves carry a single block.
+\item \textbf{Myren's accounting} (proved earlier): $3(S+P)\le C\,T$, $S \ge C|v|_1$, and with $Q$ moves of size 1 and
+  the others of size $\le 12$: $S \le 12(P-Q)+Q$. Together: $13 C|v|_1 + 11 Q \le 4CT$, and $Q \ge r|v|_1$.
+\end{itemize}
+Lean files (UM/Speed/): PullOne, PushRay, RearLemmas, DefsR, P2R* (block events with the rear count), P2RFresh,
+InvSlimeA/B (invariants), SlimeFreeA/T/B (ticks and period), SlimeFreeFinal.
+
+\section{Limits}
+\begin{itemize}
+\item Only slime-free machines whose moves are all along the travel axis.
+\item The gain vanishes for long rows ($C/r\to\infty$). A general improvement needs a lower bound on $r/C$ or a cost for
+  slime resets (case R1, open: next step is the dichotomy ``slime-free, or contains $\ge 1$ slime block'').
+\item As always: no 0-tick, one period, vanilla engine (the test instance has Lithium).
+\end{itemize}
+\end{document}

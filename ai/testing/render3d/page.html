@@ -1,0 +1,93 @@
+<!doctype html><html><head><meta charset="utf-8"><title>render3d</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#1e1e24}canvas{position:absolute;inset:0;width:100%;height:100%}
+#msg{position:absolute;left:6px;top:4px;color:#eee;font:12px monospace;white-space:pre;pointer-events:none;text-shadow:0 0 3px #000,0 0 2px #000}</style>
+<script src="vendor/gl-matrix-min.js"></script><script src="vendor/deepslate.umd.cjs"></script><script src="vendor/assets.js"></script>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script></head><body>
+<canvas id="c"></canvas><div id="msg"></div>
+<script>
+// Python owns all logic (frames, actions, tracking); this page renders a block list, outlines and the camera, and reports clicks.
+const {mat4, vec3, vec4} = glMatrix, D = deepslate, A = window.ASSETS;
+const OPAQUE = new Set(['sandstone','redstone_block','observer','note_block','cyan_glazed_terracotta','piston','sticky_piston','redstone_lamp'].map(n => 'minecraft:' + n));
+const TRANSL = new Set(['glass','slime_block','honey_block','moving_piston'].map(n => 'minecraft:' + n));
+const blocks = new Map(Object.entries(A.blocks).map(([k, v]) => [D.Identifier.create(k).toString(), {properties: v[0], default: v[1]}]));
+const defs = {}, models = {};
+for (const k in A.blockstates) defs[D.Identifier.create(k).toString()] = D.BlockDefinition.fromJson(A.blockstates[k]);
+for (const k in A.models) models[D.Identifier.create(k).toString()] = D.BlockModel.fromJson(A.models[k]);
+let atlas = D.TextureAtlas.empty();
+const res = {
+  getBlockDefinition: id => defs[id.toString()], getBlockModel: id => models[id.toString()],
+  getTextureUV: id => atlas.getTextureUV(id), getTextureAtlas: () => atlas.getTextureAtlas(), getPixelSize: () => atlas.getPixelSize(),
+  getBlockFlags: id => ({opaque: OPAQUE.has(id.toString()), semi_transparent: TRANSL.has(id.toString()), self_culling: true}),
+  getBlockProperties: id => (blocks.get(id.toString()) || {}).properties || null,
+  getDefaultBlockProperties: id => (blocks.get(id.toString()) || {}).default || null,
+};
+Object.values(models).forEach(m => m.flatten(res));
+const c = document.getElementById('c'), msg = document.getElementById('msg');
+let gl, R, bridge = null, org = [0,0,0], size = [1,1,1], cells = new Map(), outlines = [], mode = 'view', groundY = 0;
+let target = [0,0,0], goal = [0,0,0], cRot = [0.5, 0.6], cDist = 10, needs = false, anim = false;
+function init(img) {
+  const w = D.upperPowerOfTwo(img.width), h = D.upperPowerOfTwo(img.height), cv = document.createElement('canvas');
+  cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+  const map = {};
+  for (const id in A.uv) { const [u, v, du, dv] = A.uv[id]; map[D.Identifier.create(id).toString()] = [u / w, v / h, (u + du) / w, (v + dv) / h]; }
+  atlas = new D.TextureAtlas(cx.getImageData(0, 0, w, h), map);
+  gl = c.getContext('webgl', {preserveDrawingBuffer: true});
+  R = new D.StructureRenderer(gl, new D.Structure([1,1,1]), res);
+  if (window.QWebChannel && window.qt) new QWebChannel(qt.webChannelTransport, ch => { bridge = ch.objects.bridge; bridge.pageReady(); });
+  window.ready = true; render();
+}
+function parse(s) { const m = /^([\w:]+)(?:\[(.*)\])?$/.exec(s); const p = {};
+  if (m[2]) m[2].split(',').forEach(kv => { const [k, v] = kv.split('='); p[k] = v; });
+  return [m[1].includes(':') ? m[1] : 'minecraft:' + m[1], p]; }
+// blocks [[x,y,z,state]] in world coords; o = world coords of structure cell 0; sz = structure size
+window.setWorld = function(bl, o, sz) { org = o; size = sz; const s = new D.Structure(sz); cells = new Map();
+  for (const [x, y, z, st] of bl) { const [n, p] = parse(st); if (n === 'minecraft:air') continue; cells.set(x + ',' + y + ',' + z, st);
+    const q = [x - o[0], y - o[1], z - o[2]]; if (q.every((v, i) => v >= 0 && v < sz[i])) s.addBlock(q, n, p); }
+  R.setStructure(s); render(); };
+window.setOutlines = function(l) { outlines = l || []; render(); };
+window.setText = function(t) { msg.textContent = t; };
+window.setMode = function(m) { mode = m; };
+window.setGround = function(y) { groundY = y; };
+window.setTarget = function(p, instant) { goal = p.slice(); if (instant) target = p.slice(); render(); };
+window.setDist = function(d) { cDist = d; render(); };
+window.getCamera = function() { return [target, cRot, cDist]; };
+function view() { const m = mat4.create(); mat4.translate(m, m, [0, 0, -cDist]); mat4.rotateX(m, m, cRot[1]); mat4.rotateY(m, m, cRot[0]);
+  mat4.translate(m, m, [-(target[0] - org[0]), -(target[1] - org[1]), -(target[2] - org[2])]); return m; }
+function render() { if (needs || !R) return; needs = true; requestAnimationFrame(() => { needs = false;
+  if (c.width !== c.clientWidth || c.height !== c.clientHeight) { c.width = c.clientWidth; c.height = c.clientHeight; R.setViewport(0, 0, c.width, c.height); }
+  // smooth camera: move target toward goal
+  const d = goal.map((g, i) => g - target[i]); if (Math.hypot(...d) > 0.01) { target = target.map((t, i) => t + d[i] * 0.2); render(); } else target = goal.slice();
+  gl.clearColor(0.118, 0.118, 0.141, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);   // deepslate does not clear: without this frames stack up
+  const v = view(); R.drawGrid(v); R.drawStructure(v);
+  gl.disable(gl.DEPTH_TEST); for (const p of outlines) R.drawOutline(v, [p[0] - org[0], p[1] - org[1], p[2] - org[2]]); gl.enable(gl.DEPTH_TEST); }); }
+// ray through the pixel, in world coords: voxel DDA over known cells, else the ground plane y = groundY
+function ray(px, py) { const pv = mat4.create(), inv = mat4.create(); mat4.multiply(pv, R.projMatrix, view()); mat4.invert(inv, pv);
+  const nx = px / c.clientWidth * 2 - 1, ny = 1 - py / c.clientHeight * 2, un = z => { const v = vec4.fromValues(nx, ny, z, 1); vec4.transformMat4(v, v, inv); return [v[0] / v[3] + org[0], v[1] / v[3] + org[1], v[2] / v[3] + org[2]]; };
+  const a = un(-1), b = un(1), dir = b.map((x, i) => x - a[i]), L = Math.hypot(...dir); return [a, dir.map(x => x / L)]; }
+function cast(px, py) { const [o, d] = ray(px, py); let p = o.map(Math.floor), n = [0, 0, 0];
+  const st = d.map(x => x > 0 ? 1 : -1), tD = d.map(x => Math.abs(1 / (x || 1e-9))), tM = o.map((x, i) => (d[i] > 0 ? (p[i] + 1 - x) : (x - p[i])) * tD[i]);
+  for (let k = 0; k < 600; k++) { const key = p.join(','); if (cells.has(key)) return {hit: true, pos: p, n, state: cells.get(key), dir: d};
+    const i = tM[0] < tM[1] ? (tM[0] < tM[2] ? 0 : 2) : (tM[1] < tM[2] ? 1 : 2); p[i] += st[i]; tM[i] += tD[i]; n = [0, 0, 0]; n[i] = -st[i]; }
+  if (d[1] !== 0) { const t = (groundY - o[1]) / d[1]; if (t > 0) { const q = o.map((x, i) => x + d[i] * t); return {hit: false, pos: [Math.floor(q[0]), groundY - 1, Math.floor(q[2])], n: [0, 1, 0], state: '', dir: d}; } }
+  return null; }
+let drag = null, btn = 0, t0 = 0, moved = false;
+c.addEventListener('contextmenu', e => e.preventDefault());
+c.addEventListener('mousedown', e => { drag = [e.clientX, e.clientY]; btn = e.button; t0 = Date.now(); moved = false; if (e.button === 1) e.preventDefault(); });
+window.addEventListener('mouseup', e => { if (drag && !moved && Date.now() - t0 < 400) { const h = cast(e.clientX, e.clientY);
+    if (h) h.look = ray(c.clientWidth / 2, c.clientHeight / 2)[1];   // camera view direction (Minecraft placement uses the look direction)
+    if (bridge) bridge.clicked(e.button, h ? JSON.stringify(h) : '', e.screenX, e.screenY, (e.shiftKey ? 1 : 0) | (e.altKey ? 2 : 0)); }
+  drag = null; });
+window.addEventListener('mousemove', e => { if (!drag) return; const dx = (e.clientX - drag[0]) / 100, dy = (e.clientY - drag[1]) / 100;
+  if (Math.abs(e.clientX - drag[0]) + Math.abs(e.clientY - drag[1]) > 2) moved = true;
+  const orbit = mode === 'view' ? btn === 0 : (btn === 1 && !e.shiftKey), pan = mode === 'view' ? btn === 2 : (btn === 1 && e.shiftKey);
+  if (orbit) { cRot[0] += dx; cRot[1] = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cRot[1] + dy)); }
+  else if (pan) { const s = 0.25 * cDist, cy = Math.cos(cRot[0]), sy = Math.sin(cRot[0]);   // screen right / up in world
+    const r = [cy, 0, sy], u = [Math.sin(cRot[1]) * sy, Math.cos(cRot[1]), -Math.sin(cRot[1]) * cy];
+    goal = goal.map((g, i) => g - (r[i] * dx - u[i] * dy) * s); target = goal.slice(); if (bridge) bridge.panned(); }
+  if (orbit || pan) { drag = [e.clientX, e.clientY]; render(); } });
+c.addEventListener('wheel', e => { e.preventDefault();
+  if (mode === 'edit' && !e.ctrlKey) { if (bridge) bridge.wheel(e.deltaY > 0 ? 1 : -1); return; }
+  cDist = Math.max(1, Math.min(300, cDist * (e.deltaY > 0 ? 1.1 : 0.9))); render(); }, {passive: false});
+window.addEventListener('resize', render);
+const img = new Image(); img.onload = () => init(img); img.src = A.atlas;
+</script></body></html>

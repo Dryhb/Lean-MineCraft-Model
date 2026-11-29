@@ -1,0 +1,49 @@
+# --- not redistributable (Minecraft / Mojang material) ---
+# decompiled Minecraft 26.3 source (the Lean model cites it by file:line only)
+ai/src/
+# close paraphrases of the decompiled source with line references
+ai/notes/sources_*.txt
+ai/notes/SOURCES.txt
+# Mojang block models / textures fetched at setup by render3d/fetch_assets.py (Minecraft EULA)
+ai/testing/render3d/vendor/assets.js
+ai/testing/render3d/vendor/base.json
+
+# --- build outputs ---
+ai/lean/.lake/
+*.olean
+*.ilean
+ai/lean/UM/ReviewExport.lean
+
+# --- Python ---
+ai/testing/.venv/
+__pycache__/
+*.pyc
+
+# --- generated / local data ---
+# per-user proof review answers and generated review data (rebuilt by extract.py --sim)
+ai/testing/review/progress/
+ai/testing/review/data/
+# generated per-case outputs of the test bench
+ai/testing/cases/*/result.json
+ai/testing/cases/*/trace.json
+ai/testing/cases/*/trace.txt
+ai/testing/cases/*/stats.json
+ai/testing/cases/*/start.txt
+ai/testing/cases/*/end.txt
+ai/testing/cases/*/trigger.txt
+# raw search worker logs (summaries are kept in RESULTS.md files)
+ai/research/*/*.w*.txt
+
+# --- LaTeX intermediates ---
+*.aux
+*.log
+*.out
+*.toc
+
+# --- editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+# temporary compatibility link (old path of ai/testing)
+/testing

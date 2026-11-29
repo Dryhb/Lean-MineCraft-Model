@@ -1,0 +1,92 @@
+ASSUMPTIONS AND LOCALITY of the Ultimate_Model Lean model (Minecraft Java 26.3, decompiled in ./src)
+References: [File:line] = ./src/net/minecraft/... decompiled source. No tracked hypotheses: every item below is either
+(C) a CONFIGURATION choice (a fixed world setting, stated as data in the model), (E) an ENVIRONMENT exclusion (something
+the model world cannot contain), (P) PROVABLY IRRELEVANT for our block set (argument given), or (D) DETECTED: the model
+raises the flag `St.oos` ("out of scope") when it happens, so a theorem can only rely on runs where the flag stays clear.
+
+=== 0. Kinds of dependence ===
+Translation (position) dependent = behaviour changes if the whole machine is shifted by a vector.
+Direction dependent = behaviour changes if the machine is rotated/mirrored (fixed direction orders, quasi-connectivity up).
+Everything in the model is translation invariant EXCEPT items L1 and L2 below. Many things are direction dependent (sec. 3).
+
+=== 1. POSITION-DEPENDENT behaviour (absolute coordinates) -- all MODELLED, not assumed away ===
+L1 !!! deleteAfterMove HashMap order  [PistonBaseBlock:268, 321-332]
+   moveBlocks puts every pushed block's old position in a java.util.HashMap; the cells that are NOT re-filled are then
+   set to AIR (flags 82) and get shape updates in HASH ORDER, hash = Vec3i.hashCode = (y + 31 z) 31 + x (int, wraps)
+   [Vec3i:53], bucket = (h ^ (h >>> 16)) & (capacity-1), capacity 16 (grows only by the treeify rule, see D2).
+   Effects of the order: which observer's tick gets the smaller sub-tick number (=> which fires first), the order of
+   affectNeighborsAfterRemoval of moved observers, the order of the neighbour/shape cascades.
+   With a 1-block push it is harmless; with slime/honey (up to 12 blocks, several vacated cells) the order of updates
+   CAN DIFFER between two copies of the same machine at different positions. MODELLED exactly (UM/HashOrder.lean).
+   !! WARNING for flying-machine proofs: "same state shifted by v" does not automatically give "same behaviour";
+   a proof must either show the machine's vacated-cell updates commute (order independence), or work with the
+   actual hash order along the flight (it is NOT periodic in general because of the h>>>16 mixing).
+L2 world = Z^3, no height limits/border (user decision; differs from the game only at the world edge)
+   isPushable is false outside y in [minY,maxY] or outside the border, and pushing DOWN at minY / UP at maxY is
+   refused; setBlock outside the valid range does nothing; getBlockState there returns VOID_AIR; a block entity
+   outside the border never ticks (a block pushed through the border stays a moving_piston forever).
+   MODELLED with the vanilla overworld values in `Cfg` (minY -64, maxY 319, border [-29999984, 29999984) on x and z).
+   Only matters at the edges of the world.
+
+=== 2. Location-INDEPENDENT although the Java uses per-chunk / hashed containers (argued, so not modelled) ===
+P1 Scheduled ticks live in per-chunk containers merged by (priority, subTickOrder) [LevelTicks:100-172]. When all due
+   ticks have the same trigger time the merge equals one global queue sorted by (priority, subTickOrder) = what the
+   model does. Differing trigger times among due ticks can only come from a backlog (more than 65536 due ticks) or a
+   stale initial state: DETECTED (D3).
+P2 Hash sets used only for membership: scheduled-tick dedupe set [LevelChunkTicks:21,54], block-entity map and
+   ticker map per chunk [LevelChunk], ScheduledTick hash [ScheduledTick:22]. No iteration => order free.
+P3 Block-event queue is an ObjectLinkedOpenHashSet = insertion order + dedupe [ServerLevel:1266-1295]. Modelled as FIFO
+   list with "drop if equal event already queued".
+P4 Block-entity ticker list = registration order, global [Level:523-547, LevelChunk:721-741]. Modelled exactly
+   (including the "rebind an existing ticker slot at the same position" rule, which keeps the OLD slot).
+P5 LevelChunk.setBlockState "section was empty and new state is air" shortcut [LevelChunk:274-277] depends on the
+   16x16x16 section. With AIR as the only air block that can be stored (VOID_AIR only appears out of range) it gives
+   the same answer as the "identical state" check [LevelChunk:283]. Not modelled.
+
+=== 3. DIRECTION dependence (modelled exactly; warn: rotated/mirrored copies of a machine may behave differently) ===
+Three distinct direction orders, never unified [Direction:35-40, NeighborUpdater:18, BlockBehaviour:85]:
+  Direction.values()  D,U,N,S,W,E  (resolver branching order, piston signal scan, getDirectSignalTo)
+  UPDATE_ORDER        W,E,D,U,N,S  (neighbour updates)
+  UPDATE_SHAPE_ORDER  W,E,N,S,D,U  (shape updates, updateFromNeighbourShapes)
+Quasi-connectivity looks UP only [PistonBaseBlock:116-131]; note-block instrument looks at the block BELOW (and above).
+Resolver: sticky chain grows backwards, branches in Direction.values() order skipping the push axis.
+
+=== 4. CONFIGURATION (C): fixed settings, stated as data ===
+C1 Overworld, no height/border limits (L2). Not a debug world. Tick rate normal (not frozen/sprinting).
+C2 Gamerules: randomTickSpeed = 0 (no random ticks, no precipitation ice/snow), doMobSpawning = false,
+   doWeatherCycle false + clear weather (no lightning/fire), REDSTONE_EXPERIMENTS feature OFF (vanilla default:
+   Orientation = null everywhere, no RNG draw in ExperimentalRedstoneUtils, CollectingNeighborUpdater:153 dead).
+C3 max-chained-neighbor-updates = infinite (user decision) [CollectingNeighborUpdater:68-85].
+C4 All chunks the machine touches are loaded, entity-ticking, with tickets; the level's emptyTime stays < 300 and the
+   server is not paused (pause-when-empty) [ServerLevel:417-462, Level:541, LevelChunk:414-421, ServerLevel:1275].
+   !! WARNING: a real flying machine leaves the loaded area unless something keeps the chunks loaded. Outside this
+   setting, block entities stop (pistons freeze mid-move) while block ticks/events may still run.
+C5 Fluids: none in the world (no water/lava/waterlogging). Fluid tick phase is empty.
+
+=== 5. ENVIRONMENT (E): what the model world cannot contain ===
+E1 Blocks: only air, sandstone, glass, cyan glazed terracotta, redstone block, slime, honey, observer, note block, iron trapdoor (no waterlogging; neighborChanged toggles open+powered with flags 2 [TrapDoorBlock]),
+   redstone lamp, piston, sticky piston, piston head, moving piston. The dynamics
+   never creates any other block (provable: every write in the model is one of these).
+E2 No entities (players, mobs, items, falling blocks). Entity pushing by pistons, honey/slime entity effects, drops
+   (dropResources) are not modelled: they do not change blocks. NOTE: a real player is needed for C4 in practice.
+E3 No player interaction (placing, breaking, note tuning, using items).
+E4 Pure side effects ignored: sounds, particles, game events (no sculk sensors in E1), packets, lighting, heightmaps,
+   POI, RNG draws for sounds (Level.random is never read by any logic of E1 blocks).
+E5 Experimental/analog paths not reachable with E1: hasAnalogOutputSignal is false for all E1 blocks, so
+   updateNeighbourForOutputSignal / FullNeighborUpdate never run [Level:246-248]; no redstone wire (flag 128 path; updateIndirectNeighbourShapes is overridden only by redstone wire, so every
+   call to it [Level:253,255, PistonBaseBlock:329,331,344] is a no-op and is omitted);
+   no POPPED block in E1 (toDestroy stays empty), but the toDestroy code path is still transcribed.
+
+=== 6. DETECTED (D): the model sets St.oos (with a reason) and theorems must assume oos = none ===
+D1 Fuel exhaustion: the semantics is: a tick happens if SOME fuel suffices (UM.Flying.Step); no fixed big constant.
+D2 HashMap treeification in deleteAfterMove: a bucket reaching 9 entries at capacity 64 (needs 9 of <=12 pushed
+   positions in one hash bucket). Below 64 the model applies Java's rule "resize instead of treeify" exactly.
+D3 Due block ticks with different trigger times (mixed-trigger check).
+D4 Resolver fuel (cannot happen: depth <= 13; kept as a check).
+
+=== 7. Simplifications of STATE (provably harmless for E1, so not assumptions) ===
+S1 Block-state properties that no E1 logic reads are still kept when they can appear (note-block NOTE, piston-head SHORT,
+   glazed-terracotta FACING, moving-piston TYPE), so state equality is the game's.
+S2 PistonMovingBlockEntity progress is kept in halves (0, 1/2, 1): the game only ever adds 0.5 and clamps at 1.0,
+   exact in float arithmetic [PistonMovingBlockEntity:291-323].
+S3 Note-block INSTRUMENT is a full enum (head instruments can only come from the initial world).

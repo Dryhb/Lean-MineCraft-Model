@@ -1,0 +1,13 @@
+{
+ "name": "synthetic_push",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 0,
+   "z": 1,
+   "block": "redstone_block"
+  }
+ ],
+ "max_ticks": 10,
+ "notes": "synthetic: piston pushes one sandstone"
+}

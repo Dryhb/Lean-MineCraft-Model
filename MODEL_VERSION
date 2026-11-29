@@ -1,0 +1,4 @@
+model-v1.0  (Minecraft Java Edition 26.3; block set: air, sandstone, glass, glazed terracotta, redstone block, slime,
+honey, observer, note block, redstone lamp, piston, sticky piston, piston head, moving piston, iron trapdoor)
+Changing any model file (ai/lean/UM/{Basic,Block,State,Resolver,HashOrder,Engine,Tick,Flying}.lean) is a new model
+version: see CONTRIBUTING.md "Model changes". Planned: more immovable blocks (e.g. obsidian).

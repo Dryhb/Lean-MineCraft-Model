@@ -1,0 +1,14 @@
+{
+ "name": "10gt_e",
+ "triggers": [
+  {
+   "x": 3,
+   "y": 0,
+   "z": 0,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 200,
+ "notes": "",
+ "auto_observers": false
+}

@@ -1,0 +1,31 @@
+{
+ "name": "clockin",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 0,
+   "z": 5,
+   "kind": "fire"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 0,
+   "kind": "fire"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 1,
+   "kind": "fire"
+  }
+ ],
+ "auto_observers": false,
+ "max_ticks": 36,
+ "origin": [
+  -2,
+  0,
+  -2
+ ],
+ "notes": "sandbox: keys start=0 end=26"
+}

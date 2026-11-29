@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultimate_Model blueprint</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1f2328;--dim:#667;--line:#d8dce2;--P:#2e9e5b;--H:#d98b1e;--C:#4c6fd8}
+@media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#20242a;--fg:#e6e6e6;--dim:#9aa;--line:#353b44}}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:1050px;margin:0 auto;padding:24px 16px}
+h1{margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 18px}
+.legend span{display:inline-block;margin-right:14px}.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+.layer{margin:22px 0}.layer h2{font-size:15px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.node{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--P);border-radius:8px;padding:10px 12px;cursor:pointer}
+.node.H{border-left-color:var(--H)}.node.C{border-left-color:var(--C)}
+.node b{font-family:ui-monospace,monospace;font-size:13px}.node .st{float:right;font-size:12px;color:var(--dim)}
+.node .dep{font-size:12px;color:var(--dim);margin-top:4px}.node.hl{outline:2px solid var(--C)}
+.node .file{font-size:12px;color:var(--dim)}
+</style></head><body><main>
+<h1>Ultimate_Model blueprint</h1>
+<p class="sub">Speed bounds for Minecraft 26.3 flying machines, proved in Lean (model-v1.0). Click a node to highlight what it uses.
+Status: <b>[P]</b> proved (no sorry, standard axioms), <b>[H]</b> tracked hypothesis or open, <b>[C]</b> concrete model fact.</p>
+<div class="legend"><span><i class="dot" style="background:var(--P)"></i>[P] proved</span><span><i class="dot" style="background:var(--H)"></i>[H] hypothesis / open</span><span><i class="dot" style="background:var(--C)"></i>[C] concrete check</span></div>
+<div id="out"></div>
+<script>
+const N=[
+// layer, id, status, file, statement, depends
+[0,"speed_bound","P","Speed/Final","Myren: 13|v| ≤ 4T (80/13 b/s) for every valid machine without 0-ticks",[]],
+[0,"densityBound3'","P","Speed/DensK3J","|v|(C + 12n) ≤ 4nT (n pistons)",[]],
+[0,"slimeFreeBound","P","Speed/SlimeFreeFinal","slime-free axis-only: |v|(13C + 11r) ≤ 4CT (r rows)",[]],
+[0,"entry_resolve","P","Speed/Entry","moved blocks are on the push line or next to a sticky block",[]],
+[0,"counts_const","P","Speed/SideRows","real and piston counts constant at every tick boundary of a period",[]],
+[1,"densityBound_m","P","Speed/SlimeFreeDens","≥ m non-pistons: |v|(13C − 12m) ≤ 4(C − m)T",["densityBound3'"]],
+[1,"slimeFreeDensBound","P","Speed/SlimeFreeDens","slime-free axis-only: |v|(C + 12n + 11r) ≤ 4nT",["densityBound3'","slimeFreeBound"]],
+[1,"slimeFreeDensBound_m","P","Speed/SlimeFreeDens","slime-free axis-only: |v|(13C − 12m + 11r) ≤ 4(C − m)T",["slimeFreeDensBound"]],
+[1,"noPiston_static","P","Speed/NoPiston","a machine without pistons does not move",[]],
+[1,"onePiston_static","P","Speed/OneP","a flying machine needs ≥ 2 pistons (invariant InvOneP)",["noPiston_static"]],
+[1,"ext_facing_pm","P","Speed/Facing","axis-only: useful extensions face ±d; pull_facing for sticky pulls",[]],
+[1,"entry_row","P","Speed/Entry","a row without the pusher moves only through slime in a neighbouring row",["entry_resolve"]],
+[2,"frozenPh2","P","Speed/Lift2Ph2","a piston-free row with no sticky neighbour gains no block in a tick",["entry_row"]],
+[2,"pistonFreeRow_final","P","Speed/Lift2Ph2","piston-free row ⇒ m ≥ 2 ⇒ |v|(13C − 24) ≤ 4(C − 2)T",["frozenPh2","densityBound_m","counts_const"]],
+[2,"pistonFreeRows_combined","P","Speed/Combine","u piston-free rows ⇒ m ≥ max(2,u)",["pistonFreeRow_final"]],
+[3,"PistonOnlyStep","H","Speed/NonPiston","all-piston states stay all-piston for a tick",[]],
+[3,"UnpoweredStep","H","Speed/NonPiston","without power no piston extends; no lost extension ⇒ nothing moves",[]],
+[3,"strictBound3'_tracked","P","Speed/NonPiston","13|v| < 4T for every moving machine (from the two [H])",["PistonOnlyStep","UnpoweredStep","densityBound3'"]],
+[3,"OneRowBridge","H","Speed/OneRow","engine run of a one-row machine gives rank data",[]],
+[3,"oneRow_static","P","Speed/OneRow","horizontal one-row machines do not move (from OneRowBridge)",["OneRowBridge"]],
+[3,"front lift","H","—","front block of the frontmost pusher lifted to the start: +1 to m",["pistonFreeRows_combined"]],
+[3,"slime rear-row term","H","—","rear-row 11r term for machines with slime",["slimeFreeBound"]],
+[4,"f_qc_self_push","C","ModelFacts8","a redstone block can be dragged by the piston it powers (QC + slime)",[]],
+[4,"f_one_rs_fm","C","OneSourceFM","vertical fm with one redstone block, 1 block / 9 gt (box check)",["f_qc_self_push"]],
+];
+const L=["Base results","Combined bounds and static machines","Piston-free rows","Tracked hypotheses and open problems","Concrete facts"];
+const out=document.getElementById('out'), el={};
+L.forEach((t,i)=>{const s=document.createElement('section');s.className='layer';s.innerHTML='<h2>'+t+'</h2>';const g=document.createElement('div');g.className='grid';s.appendChild(g);out.appendChild(s);
+ N.filter(n=>n[0]===i).forEach(n=>{const d=document.createElement('div');d.className='node '+n[2];
+  d.innerHTML='<span class="st">['+n[2]+']</span><b>'+n[1]+'</b><div>'+n[4]+'</div><div class="file">ai/lean/UM/'+n[3]+'.lean</div>'+(n[5].length?'<div class="dep">uses: '+n[5].join(', ')+'</div>':'');
+  d.onclick=()=>{Object.values(el).forEach(x=>x.classList.remove('hl'));const seen=new Set();const go=id=>{if(seen.has(id))return;seen.add(id);if(el[id])el[id].classList.add('hl');(N.find(m=>m[1]===id)||[0,0,0,0,0,[]])[5].forEach(go)};go(n[1])};
+  el[n[1]]=d;g.appendChild(d)})});
+</script>
+<p class="sub">Full statements and hypotheses: docs/NEW_BOUNDS_2026-11-29.pdf, docs/BEST_BOUNDS.md.</p>
+</main></body></html>

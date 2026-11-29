@@ -1,0 +1,5 @@
+deepslate (c) Misode, MIT  - https://github.com/misode/deepslate
+gl-matrix (c) Brandon Jones, Colin MacKenzie IV, MIT
+vscode-nbt (c) Misode, MIT (design reference only; no code copied verbatim except the idea/ResourceManager structure, re-written in render3d/page.html)
+assets.js: block models/blockstates/textures are Mojang's Minecraft assets, repackaged by misode/mcmeta (code MIT; assets (c) Mojang, Minecraft EULA).
+  Downloaded at setup time for local viewing, not shipped/redistributed. vscode-nbt also downloads them at runtime to a cache rather than bundling.

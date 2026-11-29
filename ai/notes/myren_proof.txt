@@ -1,0 +1,98 @@
+# Main argument
+
+So let us postulate Assumption 1: "Every flying machine has at least one non-air block"
+
+Then let us continue with posulating assumptions:
+
+Assumption 2: "Whenever a block moves it is because a piston moved it."
+
+Assumption 3: "It takes 3 gticks for a piston to move a block"
+
+These three assumptions are enough to show that each flying machine can move at most one block every 3 gticks, which is 6.66666.... blocks per second.
+
+Also note that assumption 3 is wrong, since there is 0-tick block teleportation that can move a block instantly. So by introducing this assumption we restrict our attention to those flying machines whose speed does not rely 0-tick block dropping. But it still seems like a very fair assumption to make, for some reason.
+
+We can give a sligthly more refined upper bound of 6.15384... bps by taking the push limit into account.
+
+(In fact if you don't take push limit into account, then 6.6666... is the best possible bound you can get https://www.youtube.com/watch?v=FkitvfBbBxw )
+
+6.15384... bps is the speed of a flying machine that consists out of 13 pistons, and where each piston is pushing all of the other 12 pistons. Such a flying machine can of course not exist in the euclidean 3d minecraft space, but one can see that it is an optimal upper bound for flying machines with push limit 12.
+
+Let me spell out the argument in a bit more detail:
+
+Thm.: Flying machines can go at most 6.15384... bps.
+
+"""Proof""":
+
+Each flying machines has a cycle time A and a cycle distance B. We measure A in multiples of 3 gameticks, and B in blocks. This means that after every A/3 gameticks the flying machine will be in the same states as in the beginning, except moved in some direction by B blocks. We denote by C the amount of blocks in the flying machine. We assume that C > 0, so that the flying machine is not empty.
+
+We assume that whenever a block moves, it is due to a piston action. Each piston action has up to 12 pushed blocks and one pushing block. The pushing block may not be a pushed block at the same time.
+
+To complete one full cycle we need at least B * C/12 piston actions.
+
+So we also have at least B * C/12 blocks that are at some time during the cycle not being pushed.
+
+Let's introduce the notion of a "blocktime". By a "blocktime" I will mean a pair consisting of a block position and a 3 gtick timeframe. We will say that a blocktime is part of the flying machine if in the 3 gtick timeframe of the blocktime there is a block at the position of the blocktime and that block is part of the flying machine. The above argument says that during one cycle we have at least B * C/12 blocktimes corresponding to blocks that are not being pushed (because they are at the time themselves busy pushing other blocks) We can also see that during one cycle there must be at least B * C blocktimes corresponding to blocks that are being pushed.
+
+And the total amount of blocktimes in the flying machine during one cycle is exactly A * C, since during each of the 3-gtick timeframes of the cycle there are C blocks in the flying machine, and the amount of 3-gtick timeframes of the cycle is A.
+
+So putting all together we get A * C >= B * C + B * C/12 , which means A >= 13/12B. This then gives 20/3 * 12/13 = 6.15384... bps as an upper limit on flying machine speed. """qed"""
+
+Now to get an even better upper limit on flying machine speed one would have to take into account that flying machines exist in 3D euclidean space, but then the calculations get really complicated and intractable.
+
+So in summary: We know that the absolute max speed of flying machines is at least 5 bps and at most 6.15384... bps.
+
+If we want to improve those bounds we should mostly be working on lowering the 6.15384... bps bound.
+
+
+
+
+
+
+# other arguments
+There is a finite set of blockstates S.
+
+A block configuration is a function ℤ^4 → S.
+
+Any flying machine in minecraft gives rise to a block configuration, f: ℤ^4 → S defined by f(x,y,z,t) := "blockstate at coordinate (x,y,z) at time t"
+But of course not all block configurations are flying machines.
+
+We can put a topology on the space of all block configurations, by putting the discrete topology on ℤ^4 and S and then taking compact-open topology on Hom(ℤ^4,S).
+This is also equivalent to the product topology on a ℤ^4-fold product of S. By Tychonoffs theorem the space is compact.
+Convergence of block configurations is pointwise, i.e. a sequence of block cofigurations f_n converges against a block configuration f if and only if for each (x,y,z,t), the sequence f_n(x,y,z,t) is eventually constant and equal to f(x,y,z,t).
+Since the space of all block configurations is compact, every infinite sequence of block configurations will have a convergent subsequence.
+
+So for example if we have a sequence of flying machines whose speed converges against supremum speed, then we can take a convergent subsequence,
+and the limit of that subsequence will be a (possibly infinite) fastest "flying machine".
+This suggests that a fastest flying machine exists, at least if we allow for infinite flying machines
+
+
+
+
+
+
+# Additional notes
+You have to do math. Find some logical argument that shows that any flying machine existing in 3d space with 12 block push limit cannot possibly go faster than a certain speed.
+
+There has not been much work in this direction, so there currently isn't even any commonly accepted and completely precise definition of what a flying machine even is. Finding a good definition of what a flying machine is would be a starting point.
+
+After that we could maybe try writing a program that makes a list of all possible flying machines of a certain size and determines their speed. If that is too computationally expensive we have to hope for clever mathematical arguments.
+
+Anyway, these are all completely open problems, that might not even be stated clearly.
+
+
+
+
+
+# goals ? maybe
+
+Currently, many good slimestoners believe that the current fastest flying machine, which flies at 5.0 b/s, is the fastest possible. We're interested in establishing upper bounds for the speed of a flying machine. A trivial upper bound is 20/3 b/s, as this is the speed at which pistons push blocks. In the pinned reddit post, Myren leverages the push limit for a better upper bound of 12/13 * 20 / 3 b/s. A small modification of this argument tracking the density of "useful" pistons in the flying machine yields a speed limit of  80d / (12d + 1) b/s for flying machines having a density d of useful pistons. This can be leveraged to yield decent bounds on diagonal flying machines. 
+
+Currently, I am interested in the following:
+
+Improving the current upper bounds on the speed - this probably needs to begin leveraging the geometry of the situation
+Constructing a push limit 2 flying machine
+Showing that there actually must exist a fastest finite flying machine (ignoring world border)
+
+
+

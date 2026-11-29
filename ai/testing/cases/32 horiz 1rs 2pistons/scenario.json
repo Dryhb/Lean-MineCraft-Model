@@ -1,0 +1,14 @@
+{
+ "triggers": [
+  {
+   "x": 0,
+   "y": 0,
+   "z": 1,
+   "kind": "update"
+  }
+ ],
+ "auto_observers": false,
+ "notes": "from watcher: 32s.litematic",
+ "name": "32 horiz 1rs 2pistons",
+ "max_ticks": 100
+}
