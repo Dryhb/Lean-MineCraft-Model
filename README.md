@@ -4,6 +4,8 @@ A Lean 4 model of the parts of Minecraft (Java Edition 26.3) that matter for **f
 pistons, slime and honey, observers, redstone blocks and the tick order of the game. The model follows the game's
 code closely, so that facts about the game can be **proved** instead of tested.
 
+See progress at [this website]([url](https://dryhb.github.io/Lean-MineCraft-Model/)).
+
 **Current goal:** lower the proved upper bound on the speed of flying machines. [Myren's bound](https://www.reddit.com/r/redstone/comments/n74fh3/comment/gxbe25t/?context=3) (80/13 ≈ 6.15 blocks
 per second) is proved on the model; the newer results prove slower limits for large classes of machines.
 
@@ -44,3 +46,6 @@ Test bench: `python3 -m venv ai/testing/.venv && ai/testing/.venv/bin/pip instal
 In test bench gui, the simulations are not perfectly handled : running simulations may continue to run when the program is closed (close in your task manager).
 Simulations usually take 100% of your CPU ressources : carefull on long simulations.
 Every codeline is AI written and has not been reviewed so far, no guarantees are made on stabilty & outside effects...
+
+## Size
+Project.zip is 2.4 MB, 5.1MB uncompressed text files.
