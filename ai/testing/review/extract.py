@@ -4,7 +4,8 @@
   python3 testing/review/extract.py          # cards.json + defs.json (fast, pure Python)
   python3 testing/review/extract.py --sim    # also regenerate sims.json by running the Lean simulator
 
-data/cards.json : one card per theorem of lean/UM/ModelFacts*.lean (id = full Lean name)
+data/cards.json : one card per theorem of lean/UM/ModelFacts*.lean and of every *.lean under the folders listed in
+                  review/folders.json (added with the review's 'Add Lean folder...' button; id = full Lean name)
 data/defs.json  : ONE lookup table of every declaration of lean/UM (+ constructors, structure fields), with the
                   plain-English meanings of english.json merged in; cards only store keys into this table.
 data/sims.json  : simulator frames (trace.json format) for every closed world term used by a card, plus demos.json.
@@ -20,6 +21,7 @@ def _fact_files():
     fs = [f for f in os.listdir(os.path.join(LEAN, 'UM')) if re.fullmatch(r'ModelFacts\d*\.lean', f)]
     return sorted(fs, key=lambda f: int(re.sub(r'\D', '', f) or 1))
 FACT_FILES = _fact_files()
+FOLDERS = os.path.join(HERE, 'folders.json')     # {"lean_folders": ["/abs/dir", ...]}
 ROUND = {'ModelFacts.lean': '1 Round 1 (basic behaviour)', 'ModelFacts2.lean': '2 Round 2 (geometry)',
          'ModelFacts3.lean': '3 Round 3 (cones, K & L)', 'ModelFacts4.lean': '4 Conservation (fact 42)',
          'ModelFacts5.lean': '5 Lifetime & busy (26, 28)', 'ModelFacts6.lean': '6 Best 10 (speed bounds)',
@@ -31,6 +33,29 @@ DECL_RE = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable
 TOP_RE = re.compile(r"^(?:/--|/-!|/-|@\[|def |abbrev |theorem |lemma |structure |inductive |class |instance |opaque |axiom |"
                     r"private |protected |noncomputable |partial |namespace |end |section|open |set_option |#|mutual|variable|macro|syntax|local |attribute )")
 IDENT_RE = re.compile(r"[A-Za-z_α-ωΑ-Ω][A-Za-z0-9_'!?₀-₉α-ω]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
+
+
+def extra_dirs():
+    try: return [d for d in json.load(open(FOLDERS, encoding='utf-8')).get('lean_folders', []) if os.path.isdir(d)]
+    except (OSError, ValueError): return []
+
+
+def extra_files():
+    """[(path, label)]: every *.lean under the review/folders.json folders (not the lean/UM/ModelFacts files), label = folder name."""
+    main = {os.path.join(LEAN, 'UM', f) for f in FACT_FILES}
+    out, seen = [], set()
+    for root in extra_dirs():
+        for d, dirs, fs in os.walk(root):
+            dirs[:] = sorted(x for x in dirs if not x.startswith('.'))      # skips .lake and other hidden folders
+            for f in sorted(fs):
+                p = os.path.abspath(os.path.join(d, f))
+                if f.endswith('.lean') and f not in SKIP and p not in main and p not in seen:
+                    seen.add(p); out.append((p, os.path.basename(os.path.normpath(root))))
+    return out
+
+
+def rel_of(path):
+    return os.path.relpath(path, LEAN) if path.startswith(LEAN + os.sep) else os.path.abspath(path)
 
 
 def lean_files():
@@ -53,7 +78,7 @@ def clean_doc(d):
 def scan(path):
     """-> list of decls {name, kind, ns, line, end, doc, text, opens} of one file (namespace tracking, docstrings)."""
     L = open(path, encoding='utf-8').read().split('\n')
-    rel = os.path.relpath(path, LEAN)
+    rel = rel_of(path)
     ns, opens, decls, i = [], [], [], 0
     doc = None
     while i < len(L):
@@ -130,7 +155,7 @@ def auto_en(k):
 
 
 def build():
-    files = lean_files()
+    files = lean_files() + [p for p, _ in extra_files()]
     decls = []
     for f in files:
         decls += scan(f)
@@ -193,14 +218,17 @@ def build():
 
     # ---- cards
     cards = []
-    for f in FACT_FILES:
-        path = os.path.join(LEAN, 'UM', f)
+    srcs = [(os.path.join(LEAN, 'UM', f), ROUND.get(f, '%d %s' % (int(re.sub(r'\D', '', f) or 1), f[:-5]))) for f in FACT_FILES]
+    srcs += [(p, 'X ' + lab) for p, lab in extra_files()]      # extra folders: the same rules, folder = 'X <folder name>'
+    seen = set()
+    for path, base in srcs:
         for d in scan(path):
-            if d['kind'] not in ('theorem', 'lemma'): continue
+            if d['kind'] not in ('theorem', 'lemma') or d['name'] in seen: continue
+            seen.add(d['name'])
             short_name = d['name'].split('.')[-1]
             fact = bool(FACT_RE.match(short_name))
             cards.append({'id': d['name'], 'short': short_name, 'file': d['file'], 'line': d['line'],
-                          'folder': ROUND.get(f, '%d %s' % (int(re.sub(r'\D', '', f) or 1), f[:-5])) + ('' if fact else ' / helpers'),
+                          'folder': base + ('' if fact else ' / helpers'),
                           'hash': hashlib.sha1(re.sub(r'\s+', ' ', d['text']).strip().encode()).hexdigest()[:16], 'kind': 'fact' if fact else 'helper',
                           'doc': d['doc'], 'statement': signature(d['text'], 'theorem'), 'proof': d['text'],
                           'ns': d['ns'], 'opens': d['opens']})

@@ -30,6 +30,13 @@ def period(N):
         start = k + 1
         if d is not None and n - 1 - start >= 2 * p: return p, start, d, (n - 1 - start) / p
     return None
+def near_periods(t, top=3):
+    """no exact period: closest approximate repeats = [(p, d, differing blocks)] best first. Compares the last tick with tick
+    n-1-p under the best translation d (`vote`); differing = blocks of either tick left unmatched."""
+    T = t['ticks']; n = len(T); out = []
+    for p in range(1, n // 2 + 1):
+        a, b = T[n - 1 - p]['blocks'], T[n - 1]['blocks']; d, ov = vote(a, b); out.append((len(a) + len(b) - 2 * ov, p, d))
+    return [(p, d, diff) for diff, p, d in sorted(out)[:top]]
 def speed(t):
     """-> dict. first match: ticks/disp/bpt/bps/overlap (start vs first matching tick); match_period;
     periodic motion: period/start/pdisp/pbpt/pbps/cycles, ratio = pbps / (80/13 b/s)."""

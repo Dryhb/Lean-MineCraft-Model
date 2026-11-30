@@ -1,6 +1,6 @@
 """watcher.py: automatic trigger search for a machine schematic (no GUI).
 search(world) runs short Lean simulations (one umtest process per candidate trigger, in parallel, total wall budget) and ranks them:
-flying machine (periodic motion with displacement, faster = better) > things move (more block writes) > only state toggles > nothing.
+periodic (shortest non-zero period first, then flying machine, faster = better) > things move (more block writes) > only state toggles > nothing.
 Candidates: (a) every observer fires, (b) no observers: every piston/sticky piston gets a neighbour update, (c) nothing moved yet:
 every redstone block is removed (poke air). Triggers are tuples (kind, x, y, z), kind fire|update|air|redstone_block."""
 import os, sys, json, time, tempfile, subprocess
@@ -53,13 +53,14 @@ def metrics(tr):
             if e[0] == 'w':
                 ch += 1; last = f['t']
                 if e[4].partition('[')[0] != e[5].partition('[')[0]: moved = True
-    m = dict(flying=False, bps=0.0, period=None, disp=None, moved=moved, changes=ch, last_change=last)
+    m = dict(periodic=False, flying=False, bps=0.0, period=None, disp=None, moved=moved, changes=ch, last_change=last)
     r = period([speed.norm(f['blocks']) for f in tr['ticks']])
-    if r and any(r[2]):
-        m.update(flying=True, period=r[0], disp=r[2], bps=20 * sum(map(abs, r[2])) / r[0])
+    if r and (any(r[2]) or r[0] > 1):   # period 1 without displacement = the state just settled
+        m.update(periodic=True, period=r[0], disp=r[2])
+        if any(r[2]): m.update(flying=True, bps=20 * sum(map(abs, r[2])) / r[0])
     return m
 
-def rank(m): return (m['flying'], m['bps'], m['moved'], m['changes'])
+def rank(m): return (m['periodic'], -(m['period'] or 0), m['flying'], m['bps'], m['moved'], m['changes'])   # periodic first, shortest period first
 
 def simulate(start_txt, trig, ticks, d, name, timeout=60, procs=None):
     """one umtest run in dir d with trigger list `trig` (tuples, or none = world as is). -> (metrics, trace path). Raises on failure."""
@@ -119,6 +120,7 @@ def run_final(world, trig, d):
 
 def describe(m):
     if m['flying']: return 'flying machine %.2f b/s (period %d, disp %s)' % (m['bps'], m['period'], m['disp'])
+    if m['periodic']: return 'oscillates in place (period %d)' % m['period']
     if m['moved']: return 'moves (%d writes)' % m['changes']
     return 'state toggles only (%d writes)' % m['changes'] if m['changes'] else 'nothing moves'
 

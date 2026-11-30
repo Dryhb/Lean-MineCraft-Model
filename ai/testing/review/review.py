@@ -5,16 +5,17 @@ One card per Lean theorem of lean/UM/ModelFacts*.lean (data/cards.json, built by
 Answers: Approve / Flag (comes back at the end of the deck) / Refute. Saved at once, one file per answer type:
 progress/approved.json, progress/flagged.json, progress/refuted.json  ({lean name: {time, note, folder, file}}).
 progress/session.json keeps the deck (folders, mode, current card) so a closed session resumes where it stopped.
+review/folders.json lists extra Lean folders (button 'Add Lean folder...'); extract.py reads them.
 Left panel: the definitions used by the current card (from the shared table data/defs.json).
 """
 import os, sys, json, re, time, html, tempfile, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); TESTING = os.path.dirname(HERE)
-DATA = os.path.join(HERE, 'data'); PROG = os.path.join(HERE, 'progress')
+DATA = os.path.join(HERE, 'data'); PROG = os.path.join(HERE, 'progress'); FOLDERS = os.path.join(HERE, 'folders.json')
 sys.path.insert(0, TESTING); sys.path.insert(0, os.path.join(TESTING, 'tools'))
 from PySide6.QtCore import Qt, QSettings, QTimer, QEvent
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QKeySequence, QShortcut, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QPalette, QAction
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QPlainTextEdit,
-    QLineEdit, QComboBox, QSplitter, QScrollArea, QFrame, QToolButton, QMenu, QCheckBox, QProgressBar, QMessageBox, QSizePolicy, QToolTip)
+    QLineEdit, QComboBox, QSplitter, QScrollArea, QFrame, QToolButton, QMenu, QCheckBox, QProgressBar, QMessageBox, QSizePolicy, QToolTip, QFileDialog)
 
 STATUSES = ('approved', 'flagged', 'refuted')
 COLORS = {'approved': '#2e9e5b', 'flagged': '#d99a1e', 'refuted': '#d64545', None: '#8a8f98'}
@@ -153,8 +154,8 @@ def rich(doc):
 # ---------------------------------------------------------------- definition cards (left)
 
 class DefCard(QFrame):
-    def __init__(s, k, d):
-        super().__init__(); s.setObjectName('def'); s.key = k
+    def __init__(s, k, d, owner=None):
+        super().__init__(); s.setObjectName('def'); s.key = k; s.owner = owner
         v = QVBoxLayout(s); v.setContentsMargins(10, 8, 10, 8); v.setSpacing(4)
         h = QHBoxLayout(); t = QLabel('<b>%s</b>' % esc(k.replace('UM.', '', 1) if k.startswith('UM.') else k))
         t.setTextInteractionFlags(Qt.TextSelectableByMouse); t.setWordWrap(True); h.addWidget(t, 1)
@@ -175,6 +176,14 @@ class DefCard(QFrame):
             b.toggled.connect(lambda on: (src.setVisible(on), b.setArrowType(Qt.DownArrow if on else Qt.RightArrow)))
         elif d['file']:
             f = QLabel('%s:%d' % (d['file'], d['line'])); f.setObjectName('dim'); v.addWidget(f)
+        if owner is not None and d['sig'] and d['kind'] != 'concept':     # a Lean statement: right-click menu
+            s.setToolTip('right-click: show it in full in the main column'); s.installEventFilter(s)
+            for w in s.findChildren(QWidget): w.installEventFilter(s)
+    def eventFilter(s, obj, ev):
+        if ev.type() == QEvent.ContextMenu:
+            m = QMenu(s); a = QAction('Bring to main column', m); a.triggered.connect(lambda: s.owner.park(s.key)); m.addAction(a)
+            m.exec(ev.globalPos()); return True
+        return super().eventFilter(obj, ev)
     def flash(s, on):
         s.setProperty('hot', on); s.style().unpolish(s); s.style().polish(s)
 
@@ -194,7 +203,7 @@ class SimBox(QFrame):
             from render3d import view3d
             if view3d.available():
                 s.view = view3d.Viewer3D(frames=[{'t': 0, 'label': '', 'blocks': [], 'log': []}], title='review')
-                s.view.setWindowFlags(Qt.Widget); s.view.setMinimumHeight(430); s.view.setMinimumWidth(200)
+                s.view.setWindowFlags(Qt.Widget); s.view.setMinimumHeight(150); s.view.setMinimumWidth(200)
                 s.view.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred); v.addWidget(s.view)
         except Exception as e:     # no QtWebEngine: text fallback + external matplotlib viewer
             print('3D viewer unavailable:', e)
@@ -246,7 +255,7 @@ class Win(QMainWindow):
         s.folders = list(dict.fromkeys(c['folder'] for c in s.cards))
         s.store = Store({c['id']: c.get('hash') for c in s.cards}); s.sess = jload(os.path.join(PROG, 'session.json'), {})
         s.sel = set(s.sess.get('folders') or [f for f in s.folders if not f.endswith('helpers')])
-        s.mode = s.sess.get('mode', 'deck'); s.cur = None; s.undo = []; s.seen = set(); s.def_widgets = {}
+        s.mode = s.sess.get('mode', 'deck'); s.cur = None; s.undo = []; s.seen = set(); s.def_widgets = {}; s.parked = None
         dark = QApplication.palette().color(QPalette.Window).lightness() < 128
         s.dark = dark
         s.build(); s.style_(dark)
@@ -258,6 +267,8 @@ class Win(QMainWindow):
         bar = QHBoxLayout(); V.addLayout(bar)
         s.fbtn = QToolButton(); s.fbtn.setText('Folders'); s.fbtn.setPopupMode(QToolButton.InstantPopup); s.fmenu = QMenu(s); s.fbtn.setMenu(s.fmenu)
         s.fmenu.aboutToShow.connect(s.fill_menu); bar.addWidget(s.fbtn)
+        addf = QPushButton('Add Lean folder...'); addf.setToolTip('add a folder of Lean sources: every *.lean file with theorems becomes cards (review/folders.json)')
+        addf.clicked.connect(s.add_folder); bar.addWidget(addf)
         s.modec = QComboBox()
         for k, t in MODES: s.modec.addItem(t, k)
         s.modec.setCurrentIndex([k for k, _ in MODES].index(s.mode)); s.modec.currentIndexChanged.connect(s.set_mode); bar.addWidget(s.modec)
@@ -309,6 +320,7 @@ class Win(QMainWindow):
         cv.addWidget(ans); cv.addStretch(1)
         s.done = QLabel(); s.done.setAlignment(Qt.AlignCenter); s.done.setObjectName('title'); s.done.setWordWrap(True)
         s.right = QWidget(); rv = QVBoxLayout(s.right); rv.setContentsMargins(0, 0, 0, 0); rv.addWidget(s.cscroll); rv.addWidget(s.done); s.done.hide()
+        rv.addWidget(s.build_dview())
         sp.addWidget(s.right); sp.setStretchFactor(1, 1); sp.setSizes([370, 1100])
         QShortcut(QKeySequence('Ctrl+Z'), s, activated=s.do_undo)
         QShortcut(QKeySequence('Ctrl+Left'), s, activated=lambda: s.step(-1)); QShortcut(QKeySequence('Ctrl+Right'), s, activated=lambda: s.step(1))
@@ -354,6 +366,7 @@ class Win(QMainWindow):
             return [c for c in cs if st.status(c['id']) == 'refuted' and c['id'] not in s.seen]
         return cs
     def go(s, cid=None):
+        if s.parked is not None: s.update_counts(); return      # a definition is shown: the parked card stays as it is
         q = s.queue()
         if cid is None or cid not in [c['id'] for c in q]:
             cid = q[0]['id'] if q else None
@@ -366,19 +379,20 @@ class Win(QMainWindow):
             s.done.setText('✓\n' + msg + '\n\n(change folders or mode in the toolbar)'); s.done.show(); s.cscroll.hide(); s.clear_defs(); return
         s.done.hide(); s.cscroll.show(); s.show_card(s.by[cid])
     def step(s, d):
+        if s.parked is not None: return
         q = s.queue(); ids = [c['id'] for c in q]
         if not ids: return
         i = ids.index(s.cur) if s.cur in ids else 0
         s.go(ids[(i + d) % len(ids)])
     def jump_to(s, cid):
         if cid not in s.by: return
-        c = s.by[cid]
+        s.unpark(); c = s.by[cid]
         if c['folder'] not in s.sel: s.sel.add(c['folder'])
         if cid not in [x['id'] for x in s.queue()]:
             s.mode = 'all'; s.modec.blockSignals(True); s.modec.setCurrentIndex(3); s.modec.blockSignals(False)
         s.go(cid)
     def answer(s, st):
-        if not s.cur: return
+        if not s.cur or s.parked is not None: return
         c = s.by[s.cur]; old = s.store.put(c, st, s.notee.text().strip()); s.undo.append((c['id'], old, set(s.seen)))
         if s.mode == 'refuted': s.seen.add(c['id'])
         if s.mode == 'all':
@@ -387,7 +401,7 @@ class Win(QMainWindow):
             q = [x['id'] for x in s.queue() if x['id'] != c['id']]
             s.go(q[0] if q else c['id'] if c['id'] in [x['id'] for x in s.queue()] else None)
     def do_undo(s):
-        if not s.undo: return
+        if not s.undo or s.parked is not None: return
         cid, old, seen = s.undo.pop(); s.store.restore(cid, old); s.seen = seen; s.go(cid)
     def set_mode(s, i):
         s.mode = s.modec.itemData(i); s.seen = set(); s.go(s.cur)
@@ -415,6 +429,56 @@ class Win(QMainWindow):
     def closeEvent(s, e):
         s.save_sess(); QSettings('um', 'review').setValue('geom', s.saveGeometry()); super().closeEvent(e)
 
+    def resizeEvent(s, e):
+        super().resizeEvent(e); QTimer.singleShot(0, s.fit_sim)     # after the column has been laid out at the new size
+    def fit_sim(s):
+        """Height of the 3D view = what is left of the card column, so the whole column fits the window (min 150, max 430)."""
+        sim = getattr(s, 'sim', None)
+        if sim is None or sim.view is None or sim.isHidden() or s.cscroll.isHidden(): return
+        cw = s.cscroll.widget(); v = sim.view
+        v.setFixedHeight(150); cw.layout().invalidate(); cw.layout().activate()     # measure with the view at its minimum
+        need = cw.heightForWidth(s.cscroll.viewport().width()) if cw.hasHeightForWidth() else cw.sizeHint().height()
+        v.setFixedHeight(min(430, max(150, s.cscroll.viewport().height() - (need - 150))))
+    def build_dview(s):
+        s.dview = QWidget(); dv = QVBoxLayout(s.dview); dv.setContentsMargins(0, 0, 0, 0)
+        bar = QHBoxLayout(); s.dv_back = QPushButton(); s.dv_back.setToolTip('leave this definition: back to the parked proof (nothing is changed)')
+        s.dv_back.clicked.connect(s.unpark); bar.addWidget(s.dv_back); bar.addStretch(1); dv.addLayout(bar)
+        s.dv_scroll = QScrollArea(); s.dv_scroll.setWidgetResizable(True); s.dv_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        dw = QWidget(); s.dv_scroll.setWidget(dw); dl = QVBoxLayout(dw); dl.setContentsMargins(6, 0, 6, 6); dl.setSpacing(10)
+        head = QFrame(); head.setObjectName('card'); hv = QVBoxLayout(head); hv.setContentsMargins(16, 12, 16, 14)
+        s.dv_name = QLabel(); s.dv_name.setObjectName('title'); s.dv_name.setWordWrap(True); s.dv_name.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        s.dv_meta = QLabel(); s.dv_meta.setObjectName('dim')
+        s.dv_en = QLabel(); s.dv_en.setObjectName('english'); s.dv_en.setWordWrap(True); s.dv_en.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        s.dv_doc = QLabel(); s.dv_doc.setObjectName('dim'); s.dv_doc.setWordWrap(True)
+        for w in (s.dv_name, s.dv_meta, s.dv_en, s.dv_doc): hv.addWidget(w)
+        dl.addWidget(head)
+        s.dv_sig = Code(s, s.dark); s.dv_src = Code(s, s.dark)
+        for title, code in (('Statement', s.dv_sig), ('Full Lean source', s.dv_src)):
+            f = QFrame(); f.setObjectName('card'); fv = QVBoxLayout(f); fv.setContentsMargins(12, 10, 12, 12)
+            fv.addWidget(QLabel('<b>%s</b>' % title)); fv.addWidget(code); dl.addWidget(f)
+        dl.addStretch(1); dv.addWidget(s.dv_scroll, 1); s.dview.hide()
+        return s.dview
+    def park(s, k):
+        """Halt the reviewed card (its answers are untouched) and show definition k in full in the main column."""
+        if s.parked is None: s.parked = {'cid': s.cur}
+        d = s.defs[k]; s.done.hide(); s.cscroll.hide(); s.dview.show()
+        s.dv_back.setText('◀ Back to ' + (s.by[s.parked['cid']]['short'] if s.parked['cid'] else 'the deck'))
+        s.dv_name.setText(esc(k)); s.dv_meta.setText('%s  ·  %s:%d' % (d['kind'], d['file'], d['line']))
+        s.dv_en.setText(rich(d['en'] or d['doc']) if (d['en'] or d['doc']) else '<i>No plain-English entry.</i>')
+        s.dv_doc.setText(('Lean doc: ' + rich(d['doc'])) if d['en'] and d['doc'] and d['doc'] != d['en'] else '')
+        s.dv_doc.setVisible(bool(s.dv_doc.text()))
+        s.dv_sig.set(d['sig']); s.dv_src.set(d['source'] or d['sig']); s.dv_scroll.verticalScrollBar().setValue(0)
+    def unpark(s):
+        if s.parked is None: return
+        cid = s.parked['cid']; s.parked = None; s.dview.hide(); s.go(cid)
+    def add_folder(s):
+        d = QFileDialog.getExistingDirectory(s, 'Add a folder of Lean sources (every *.lean file with theorems is read)', HERE)
+        if not d: return
+        cfg = jload(FOLDERS, {}); fs = cfg.get('lean_folders', [])
+        if d not in fs: fs.append(d); jsave(FOLDERS, {'lean_folders': fs})
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'extract.py')], capture_output=True, text=True)
+        QMessageBox.information(s, 'Lean folder added', 'Saved in review/folders.json.\n\n' + (r.stdout.strip() or r.stderr.strip()[-600:]) +
+                                '\n\nReopen the review to see its cards (extract.py --sim makes their simulations).')
     # ---- card display
     def tok(s, w):
         if not w or not s.cur: return None
@@ -446,7 +510,7 @@ class Win(QMainWindow):
         else:
             s.prevans.setText(('Current answer: %s on %s%s' % (LABEL[st], e['time'], (' — “%s”' % e['note']) if e['note'] else '')) if e else '')
         s.show_defs(c)
-        s.cscroll.verticalScrollBar().setValue(0)
+        s.cscroll.verticalScrollBar().setValue(0); s.fit_sim()
     def toggle_proof(s, on):
         n = s.proof.toPlainText().count('\n') + 1
         s.proof.setVisible(on); s.stmt.setVisible(not on)
@@ -466,7 +530,7 @@ class Win(QMainWindow):
             if not keys: continue
             h = QLabel('<b>%s</b> (%d)' % (title, len(keys))); h.setObjectName('dim'); s.dlay.addWidget(h)
             for k in keys:
-                w = DefCard(k, s.defs[k]); s.def_widgets[k] = w; s.dlay.addWidget(w)
+                w = DefCard(k, s.defs[k], s); s.def_widgets[k] = w; s.dlay.addWidget(w)
         s.dlay.addStretch(1); s.filter_defs(s.dfilter.text()); s.dscroll.verticalScrollBar().setValue(0)
     def filter_defs(s, t):
         t = t.lower()

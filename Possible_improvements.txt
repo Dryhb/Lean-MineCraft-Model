@@ -1,16 +1,5 @@
-Improvements of gui : 
-block visu : 
- 1. tps setter [number entry from 0.1 to 1000 then max (max speed available)] for view when doing play btn
- 2. fast mode : disable textures, everything is a solid uniform block and b36 are transparent to improve rendering speed
- 3. coordinates entry to move viewpoint to that coords as center
+Improvements of gui :
+block visu :
+ 2. fast mode : implemented (flat colours, b36 transparent) but it does NOT reduce rendering work (same meshes/shader); needs a real speedup (skip texture sampling, simpler meshes) to be useful
 
-General gui testing : 
- a. adding new test, split a btn to add test and another to add+run
- b. add test, possibility of an optional text input to save metadata (credit, more details than 1 name ...) ==> saves a file in the test's folder than gets read when required + add details column in main tab
- c. 
-
-
-Proof reviewer : 
- A. main column too high, shrink the 3D a bit to fit height with scroll(off by the size of the bottom buttons only basically)
- B. On definitions/things on the left column, if lean statement then allow to right click > bring to main column so it halts the current reviewed proof and brings in full the statement now its left have more details
- C. 
+When testing over test-set, avoid the PL2 tests as they are long

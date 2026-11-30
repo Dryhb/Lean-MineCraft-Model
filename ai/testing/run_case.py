@@ -19,6 +19,22 @@ def shift(sc, sb):
     if sc.get('origin') and sb: return tuple(sc['origin'][i] - min(b[i] for b in sb) for i in range(3))
     return (0, 0, 0)
 
+def find_trigger(d, sc, sb):
+    """no end schematic and no trigger: the watcher's search picks the trigger giving the shortest non-zero period and stores it in scenario.json."""
+    import watcher
+    r = watcher.search({(b[0], b[1], b[2]): (b[3], b[4]) for b in sb}, budget=15)
+    if not r['best']: return sc
+    k, x, y, z = r['best'][0]; sc = dict(sc, triggers=[{'x': x, 'y': y, 'z': z, 'kind': k} if k in ('fire', 'update') else {'x': x, 'y': y, 'z': z, 'block': k}], auto_observers=False)
+    json.dump(sc, open(os.path.join(d, 'scenario.json'), 'w'), indent=1); return sc
+
+def period_verdict(d, res):
+    """no end.litematic: the verdict is the period finder's. valid = a machine repeats (period > 1 or displaced) from some tick on; else the closest repeats."""
+    tr = json.load(open(os.path.join(d, 'trace.json'))); sp = speed.speed(tr); res['trigger'] = tr.get('run'); res['match_ticks'] = []
+    if 'period' in sp and (any(sp['pdisp']) or sp['period'] > 1):
+        res.update(verdict='valid', message='period %d ticks from tick %d, displacement %s per period (%.3f b/s), %.1f cycles seen' % (sp['period'], sp['start'], sp['pdisp'], sp['pbps'], sp['cycles']))
+    elif 'period' in sp: res.update(verdict='nomatch', message='settles: the world stops changing from tick %d (no period)' % sp['start'])
+    else: res.update(verdict='nomatch', message='no exact period within %d ticks. Closest repeats (period, displacement, differing blocks): %s' % (len(tr['ticks']) - 1, speed.near_periods(tr)))
+
 def run(name):
     d = os.path.join(HERE, 'cases', name); w = lambda f, s: open(os.path.join(d, f), 'w').write(s)
     try: os.remove(os.path.join(d, 'trace.json'))
@@ -26,7 +42,9 @@ def run(name):
     t0 = time.time(); res = {'verdict': 'error', 'match_ticks': [], 'message': ''}; sc = {}
     try:
         sc = json.load(open(os.path.join(d, 'scenario.json')))
-        sb = litematic.read(os.path.join(d, 'start.litematic')); eb = litematic.read(os.path.join(d, 'end.litematic'))
+        sb = litematic.read(os.path.join(d, 'start.litematic')); has_end = os.path.exists(os.path.join(d, 'end.litematic'))   # no end: period finder
+        eb = litematic.read(os.path.join(d, 'end.litematic')) if has_end else sb
+        if not has_end and not sc.get('triggers'): sc = find_trigger(d, sc, sb)
         sh = shift(sc, sb)
         mv = lambda bl: [(b[0] + sh[0], b[1] + sh[1], b[2] + sh[2]) + tuple(b[3:]) for b in bl]
         w('start.txt', '\n'.join(decode.line(*b) for b in mv(sb)) + '\n')
@@ -51,6 +69,7 @@ def run(name):
             res.update(verdict='nomatch', message=p.stdout.split('RESULT nomatch', 1)[1].strip()[:2000])
         else:
             res['message'] = (p.stderr or p.stdout).strip()[-1000:]
+        if not has_end and os.path.exists(os.path.join(d, 'trace.json')): period_verdict(d, res); res['trigger'] = next((r['label'] for r in runs if r['label'].split(':')[0] == res['trigger']), res['trigger'])
         m = re.search(r'^SIMTIME (\d+) us', p.stdout, re.M)
         if m: res['sim'] = int(m[1]) / 1e6
     except decode.Unsupported as e: res['message'] = str(e); w('trace.txt', 'ERROR ' + str(e) + '\n')

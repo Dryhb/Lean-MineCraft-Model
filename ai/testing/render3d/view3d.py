@@ -21,7 +21,7 @@ def available():
 from PySide6.QtCore import Qt, QTimer, QUrl, QObject, Signal, Slot, QPoint
 from PySide6.QtGui import QCursor, QPainter, QColor, QPen, QKeySequence, QShortcut, QGuiApplication, QPolygonF
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QListWidget,
-    QListWidgetItem, QMenu, QSplitter, QCheckBox, QToolButton)
+    QListWidgetItem, QMenu, QSplitter, QCheckBox, QToolButton, QDoubleSpinBox, QSpinBox)
 
 def stname(st): return st.split('[', 1)[0]
 DV = {'east': (1, 0, 0), 'west': (-1, 0, 0), 'up': (0, 1, 0), 'down': (0, -1, 0), 'south': (0, 0, 1), 'north': (0, 0, -1)}
@@ -170,12 +170,19 @@ class Viewer3D(QMainWindow):
                           ('< action', 'previous action (Shift+Left)', lambda: s.action(-1)), ('action >', 'next action (Shift+Right)', lambda: s.action(1)),
                           ('tick >>', 'next tick (Right)', lambda: s.tick(1)), ('Play', 'play/pause ticks', s.play)):
             b = QPushButton(t); b.setToolTip(tip); b.clicked.connect(c); s.bar.addWidget(b)
+        s.tps = QDoubleSpinBox(); s.tps.setRange(0.1, 1000); s.tps.setDecimals(1); s.tps.setSuffix(' tps'); s.tps.setValue(4.0); s.tps.setToolTip('play speed: ticks per second (current default = old 250 ms timer)')
+        s.tpsmax = QCheckBox('max'); s.tpsmax.setToolTip('play as fast as possible (timer interval 0)'); s.bar.addWidget(s.tps); s.bar.addWidget(s.tpsmax)
         s.lab = QLabel(); s.lab.setTextInteractionFlags(Qt.TextSelectableByMouse); s.bar.addWidget(s.lab, 1)
         s.trig = QCheckBox('trigger'); s.trig.setChecked(True); s.trig.setToolTip('outline the trigger block'); s.trig.toggled.connect(s.show_)
         s.cmp = QCheckBox('compare to end'); s.cmp.setEnabled(s.target is not None); s.cmp.toggled.connect(s.show_)
         s.follow = QToolButton(); s.follow.setText('Follow machine'); s.follow.setCheckable(True); s.follow.setChecked(s.sc.n > 1)
         s.follow.setToolTip('camera centre = centre of the bounding box of all blocks within ticks t-2..t+2'); s.follow.toggled.connect(lambda on: (on and setattr(s, 'tracking', False), s.show_()))
-        for x in (s.trig, s.cmp, s.follow): s.bar.addWidget(x)
+        s.fast = QCheckBox('fast mode'); s.fast.setToolTip('no textures: flat colour per block type, moving_piston (b36) transparent')
+        s.fast.toggled.connect(lambda on: (s.js('setFast(%s)' % ('true' if on else 'false')), s.show_()))
+        s.xyz = [QSpinBox() for _ in 'xyz']
+        for b, n in zip(s.xyz, 'xyz'): b.setRange(-10**7, 10**7); b.setPrefix(n + ' '); b.setToolTip('world %s of the camera centre' % n)
+        gb = QPushButton('Go'); gb.setToolTip('move camera centre to x y z (turns off Follow machine)'); gb.clicked.connect(s.goto)
+        for x in (s.trig, s.cmp, s.follow, s.fast, *s.xyz, gb): s.bar.addWidget(x)
         s.tl = Timeline(); s.tl.seek.connect(lambda t: s.go(t, None)); v.addWidget(s.tl)
         s.side = QWidget(); sv = QVBoxLayout(s.side); s.side.setMinimumWidth(300)
         hd = QHBoxLayout(); hd.addWidget(QLabel('<b>Selected block</b>')); xb = QPushButton('x'); xb.setFixedWidth(24); xb.clicked.connect(s.unselect); hd.addWidget(xb); sv.addLayout(hd)
@@ -185,7 +192,7 @@ class Viewer3D(QMainWindow):
         s.ev = QListWidget(); s.ev.setWordWrap(True); s.ev.itemClicked.connect(lambda it: s.go(*it.data(Qt.UserRole))); sv.addWidget(s.ev, 1)
         s.split = QSplitter(); s.split.addWidget(s.side); s.split.addWidget(s.web); s.split.setStretchFactor(1, 1); s.side.hide(); v.addWidget(s.split, 1)
         s.bottom = QVBoxLayout(); v.addLayout(s.bottom)   # sandbox hotbar
-        s.timer = QTimer(s); s.timer.timeout.connect(lambda: s.tick(1))
+        s.timer = QTimer(s); s.timer.timeout.connect(lambda: s.tick(1)); s.set_tps(); s.tps.valueChanged.connect(s.set_tps); s.tpsmax.toggled.connect(s.set_tps)
         for k, c in (('Left', lambda: s.tick(-1)), ('Right', lambda: s.tick(1)), ('Shift+Left', lambda: s.action(-1)), ('Shift+Right', lambda: s.action(1))):
             QShortcut(QKeySequence(k), s, activated=c)
         s.resize(1150, 800); s.web.load(QUrl.fromLocalFile(os.path.join(HERE, 'page.html')))
@@ -202,11 +209,17 @@ class Viewer3D(QMainWindow):
         i = next((j for j, q in enumerate(ps) if q >= cur), len(ps) - 1)
         if ps[i] != cur and d < 0: i += 1
         s.go(*ps[max(0, min(len(ps) - 1, i + d))])
-    def play(s): s.timer.stop() if s.timer.isActive() else s.timer.start(250)
+    def play(s): s.timer.stop() if s.timer.isActive() else s.timer.start()
+    def set_tps(s, *_):
+        """timer interval from the tps box (or 0 = as fast as possible); takes effect immediately while playing (Qt restarts the period)."""
+        s.tps.setEnabled(not s.tpsmax.isChecked()); s.timer.setInterval(0 if s.tpsmax.isChecked() else int(round(1000 / s.tps.value())))
+    def goto(s):
+        """camera centre to the x y z entry (world coords, block centre); Follow machine and tracking off so it stays put."""
+        s.follow.setChecked(False); s.tracking = False; s.js('setTarget(%s,false)' % json.dumps([b.value() + .5 for b in s.xyz]))
     def set_frame(s, i): s.go(i, None)
     def set_highlight(s, p): s.hl = tuple(p) if p else None; s.show_()
 
-    def _on_ready(s): s._ready = True; s.show_()
+    def _on_ready(s): s._ready = True; s.js('setFast(%s)' % ('true' if s.fast.isChecked() else 'false')); s.show_()
     def js(s, code):
         if s._ready: s.web.page().runJavaScript(code)
 
