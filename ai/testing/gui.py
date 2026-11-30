@@ -55,14 +55,14 @@ def details(n):
     try: return open(P(n, 'details.txt')).read().strip()
     except OSError: return ''
 
-class Console(QPlainTextEdit):
-    """console-style status line: one line shown, wheel scrolls the history (latest message = bottom)."""
+class Console(QLineEdit):
+    """console-style status line: shows one message, wheel scrolls the history (latest = last); subtle outline."""
     def __init__(s):
-        super().__init__(); s.setReadOnly(True); s.setMaximumBlockCount(2000); s.setLineWrapMode(QPlainTextEdit.NoWrap); s.setFrameShape(QFrame.NoFrame)
-        s.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff); s.setFixedHeight(s.fontMetrics().lineSpacing() + 6); s.setToolTip('status history: scroll up for older messages')
-    def log(s, m):
-        s.appendPlainText(time.strftime('%H:%M:%S  ') + m); b = s.verticalScrollBar(); b.setValue(b.maximum())
-    def wheelEvent(s, e): b = s.verticalScrollBar(); b.setValue(b.value() + (-1 if e.angleDelta().y() > 0 else 1)); e.accept()
+        super().__init__(); s.setReadOnly(True); s.h = []; s.i = -1; s.setToolTip('status history: scroll the wheel for older messages')
+        s.setStyleSheet('QLineEdit { border: 1px solid palette(mid); border-radius: 3px; padding: 1px 4px; background: transparent; }')
+    def log(s, m): s.h = (s.h + [time.strftime('%H:%M:%S  ') + m])[-2000:]; s.go(len(s.h) - 1)
+    def go(s, i): s.i = max(0, min(len(s.h) - 1, i)); s.setText(s.h[s.i] if s.h else ''); s.setCursorPosition(0)
+    def wheelEvent(s, e): s.go(s.i + (-1 if e.angleDelta().y() > 0 else 1)); e.accept()
 
 class Item(QTableWidgetItem):
     """Table cell sorted naturally ('2' < '10')."""

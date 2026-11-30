@@ -29,7 +29,7 @@ def find_trigger(d, sc, sb):
 
 def period_verdict(d, res):
     """no end.litematic: the verdict is the period finder's. valid = a machine repeats (period > 1 or displaced) from some tick on; else the closest repeats."""
-    tr = json.load(open(os.path.join(d, 'trace.json'))); sp = speed.speed(tr); res['trigger'] = tr.get('run'); res['match_ticks'] = []
+    tr = json.load(open(os.path.join(d, 'trace.json'))); sp = res['_sp'] = speed.speed(tr); res['trigger'] = tr.get('run'); res['match_ticks'] = []
     if 'period' in sp and (any(sp['pdisp']) or sp['period'] > 1):
         res.update(verdict='valid', message='period %d ticks from tick %d, displacement %s per period (%.3f b/s), %.1f cycles seen' % (sp['period'], sp['start'], sp['pdisp'], sp['pbps'], sp['cycles']))
     elif 'period' in sp: res.update(verdict='nomatch', message='settles: the world stops changing from tick %d (no period)' % sp['start'])
@@ -75,7 +75,7 @@ def run(name):
     except decode.Unsupported as e: res['message'] = str(e); w('trace.txt', 'ERROR ' + str(e) + '\n')
     except Exception as e: res['message'] = '%s: %s' % (type(e).__name__, e)
     res['wall'] = round(time.time() - t0, 3); res['timestamp'] = time.strftime('%Y-%m-%d %H:%M:%S')
-    json.dump(res, open(os.path.join(d, 'result.json'), 'w'), indent=1)
+    json.dump({k: v for k, v in res.items() if k != '_sp'}, open(os.path.join(d, 'result.json'), 'w'), indent=1)
     json.dump(stats(d, res, sc), open(os.path.join(d, 'stats.json'), 'w'), indent=1)
     return res
 
@@ -85,8 +85,10 @@ def stats(d, res, sc):
     o = dict(case=os.path.basename(d), verdict=res['verdict'], timestamp=res['timestamp'], trigger=res.get('trigger'), runs=runs, max_ticks=mt,
              sim_ticks=tk, wall_s=w, sim_s=sm, wall_tps=round(tk / w, 1) if w and tk else None, sim_tps=round(tk / sm) if sm and tk else None,
              first_match=(res.get('match_ticks') or [None])[0], n_matches=len(res.get('match_ticks') or []))
-    try: sp = speed.speed(json.load(open(os.path.join(d, 'trace.json'))))
-    except Exception: sp = {}
+    sp = res.pop('_sp', None)   # already computed by period_verdict (no end schematic)
+    if sp is None:
+        try: sp = speed.speed(json.load(open(os.path.join(d, 'trace.json'))))
+        except Exception: sp = {}
     o['match_period'] = sp.get('match_period'); o['match_disp'] = sp.get('disp')
     if 'period' in sp:
         moving = any(sp['pdisp'])
