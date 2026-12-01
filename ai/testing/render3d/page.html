@@ -30,7 +30,7 @@ function init(img) {
   cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
   const map = {};
   for (const id in A.uv) { const [u, v, du, dv] = A.uv[id]; map[D.Identifier.create(id).toString()] = [u / w, v / h, (u + du) / w, (v + dv) / h]; }
-  atlas = new D.TextureAtlas(cx.getImageData(0, 0, w, h), map);
+  atlas = realAtlas = new D.TextureAtlas(cx.getImageData(0, 0, w, h), map);
   gl = c.getContext('webgl', {preserveDrawingBuffer: true});
   R = new D.StructureRenderer(gl, new D.Structure([1,1,1]), res);
   if (window.QWebChannel && window.qt) new QWebChannel(qt.webChannelTransport, ch => { bridge = ch.objects.bridge; bridge.pageReady(); });
@@ -44,6 +44,16 @@ window.setWorld = function(bl, o, sz) { org = o; size = sz; const s = new D.Stru
   for (const [x, y, z, st] of bl) { const [n, p] = parse(st); if (n === 'minecraft:air') continue; cells.set(x + ',' + y + ',' + z, st);
     const q = [x - o[0], y - o[1], z - o[2]]; if (q.every((v, i) => v >= 0 && v < sz[i])) s.addBlock(q, n, p); }
   R.setStructure(s); render(); };
+// fast mode: atlas of one flat 4x4 cell per block type (hash colour; moving_piston semi-transparent), same models and mesh path
+function makeFlat() { const ids = Object.keys(A.uv), W = 16, cs = 4, cw = W * cs, ch = D.upperPowerOfTwo(Math.max(1, Math.ceil(ids.length / W)) * cs), cv = document.createElement('canvas'), map = {};
+  cv.width = cw; cv.height = ch; const cx = cv.getContext('2d');
+  ids.forEach((id, i) => { const x = i % W * cs, y = Math.floor(i / W) * cs, hue = [...id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 360, 0);
+    cx.fillStyle = id.includes('moving_piston') ? `hsla(${hue},60%,55%,0.45)` : `hsl(${hue},55%,50%)`; cx.fillRect(x, y, cs, cs);
+    map[D.Identifier.create(id).toString()] = [x / cw, y / ch, (x + cs) / cw, (y + cs) / ch]; });
+  return new D.TextureAtlas(cx.getImageData(0, 0, cw, ch), map); }
+let realAtlas = null, flatAtlas = null;
+window.setFast = function(on) { atlas = on ? (flatAtlas = flatAtlas || makeFlat()) : realAtlas;
+  if (gl) { R = new D.StructureRenderer(gl, new D.Structure([1,1,1]), res); R.setViewport(0, 0, c.width || 1, c.height || 1); } render(); };
 window.setOutlines = function(l) { outlines = l || []; render(); };
 window.setText = function(t) { msg.textContent = t; };
 window.setMode = function(m) { mode = m; };

@@ -4,7 +4,7 @@ Compare the Lean engine (`lean/UM`) against real-game schematics (Litematica `.l
 
 ## Case = folder `cases/<name>/`
 - `start.litematic`: world before the trigger. Block states only, no pending updates/ticks/events.
-- `end.litematic`: world observed later in the game. Compared to the Lean world up to translation
+- `end.litematic` (OPTIONAL: without it the period finder decides, see below): world observed later in the game. Compared to the Lean world up to translation
   (both normalized to their min corner), air ignored. The game's tick count is NOT given to Lean.
 - `scenario.json`: `{name, triggers:[] (optional manual pokes), max_ticks, origin:[x,y,z] (optional), notes}`.
   `origin` = world coords of the start litematic's min corner; run_case.py shifts start, end and triggers so the Lean world sits at
@@ -86,3 +86,16 @@ observer note_block redstone_lamp piston sticky_piston piston_head.
   Chosen run rerun with 100 ticks if still changing at tick 19-20; viewer opens and plays. No candidate: right click a block in the viewer.
 - Select rows (multi) > `Add to test bench`: case = file as start + `<name minus s>e.litematic` next to it as end (else asked), trigger and ticks found by the watcher. `Add files...` loads files already in the folder.
 - Window shrinks to ~260x210: left button bar scrolls vertically, wide tabs (Textures, Watcher) scroll.
+
+## Period finder (no end schematic needed)
+A case without `end.litematic` is judged by `tools/speed.py`: the smallest non-zero period p such that, from some tick on, tick k+p equals
+tick k translated by one constant vector (a start-up transient is allowed, >= 2 periods of evidence). `valid` = such a period exists
+(period > 1 or displaced; "settles" is not valid), message = period, start tick, displacement, b/s. Otherwise `nomatch` with the closest
+approximate repeats (`speed.near_periods`: period, displacement, differing blocks). With no trigger given, `run_case.find_trigger` asks the watcher
+search for the trigger with the shortest period and stores it in `scenario.json`; the watcher ranks triggers the same way (periodic, shortest period first).
+Add / Edit test / batch (`<n>s.litematic` alone) / watcher "Add to test bench" accept a missing end file.
+
+## GUI notes
+- Add / Edit test: `Add` and `Add + run` are separate buttons; optional "Details" text (credit, source, ...) is saved as `details.txt` in the case
+  folder and shown in the `details` column of the Tests tab (tooltip = full text, also at the top of the detail pane).
+- The bottom-left status is a console: one line shown, mouse wheel scrolls the history; a progress bar shows `done / total cases` during runs.

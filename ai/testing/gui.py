@@ -7,7 +7,7 @@ from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings, QEvent, QRect
 from PySide6.QtGui import QColor, QFontDatabase, QShortcut, QKeySequence, QGuiApplication
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QTableWidget, QTableWidgetItem,
     QPlainTextEdit, QDialog, QFormLayout, QLineEdit, QSpinBox, QFileDialog, QMessageBox, QAbstractItemView, QSplitter, QCheckBox, QLabel, QTabWidget, QStyledItemDelegate,
-    QListWidget, QComboBox, QFrame, QScrollArea, QInputDialog)
+    QListWidget, QComboBox, QFrame, QScrollArea, QInputDialog, QProgressBar)
 import run_case, viewer, litematic, watcher
 from render3d import view3d, textures
 HAS3D = view3d.available()
@@ -50,6 +50,20 @@ def copy_cells(tb):
     for r, c in ix: rows.setdefault(r, []).append(tb.item(r, c).text() if tb.item(r, c) else '')
     QGuiApplication.clipboard().setText('\n'.join('\t'.join(v) for _, v in sorted(rows.items())))
 
+def details(n):
+    """optional free text of case n (credit, source, ...): details.txt in the case folder."""
+    try: return open(P(n, 'details.txt')).read().strip()
+    except OSError: return ''
+
+class Console(QLineEdit):
+    """console-style status line: shows one message, wheel scrolls the history (latest = last); subtle outline."""
+    def __init__(s):
+        super().__init__(); s.setReadOnly(True); s.h = []; s.i = -1; s.setToolTip('status history: scroll the wheel for older messages')
+        s.setStyleSheet('QLineEdit { border: 1px solid palette(mid); border-radius: 3px; padding: 1px 4px; background: transparent; }')
+    def log(s, m): s.h = (s.h + [time.strftime('%H:%M:%S  ') + m])[-2000:]; s.go(len(s.h) - 1)
+    def go(s, i): s.i = max(0, min(len(s.h) - 1, i)); s.setText(s.h[s.i] if s.h else ''); s.setCursorPosition(0)
+    def wheelEvent(s, e): s.go(s.i + (-1 if e.angleDelta().y() > 0 else 1)); e.accept()
+
 class Item(QTableWidgetItem):
     """Table cell sorted naturally ('2' < '10')."""
     def __lt__(s, o): return natkey(s.text()) < natkey(o.text())
@@ -69,9 +83,15 @@ class Add(QDialog):
         super().__init__(p); s.setWindowTitle('Edit test - ' + n if n else 'Add test'); f = QFormLayout(s); s.name = QLineEdit(n or ''); s.mx = QSpinBox(); s.mx.setRange(1, 100000)
         s.mx.setValue(scenario(n).get('max_ticks', 20) if n else 20); f.addRow('Name', s.name); s.f = {}
         for k in ('start', 'end'):
-            e = QLineEdit(P(n, k + '.litematic') if n else ''); b = QPushButton('Browse'); r = QHBoxLayout(); r.addWidget(e); r.addWidget(b); f.addRow(k + ' .litematic', r); s.f[k] = e
+            e = QLineEdit(P(n, k + '.litematic') if n and os.path.exists(P(n, k + '.litematic')) else ''); b = QPushButton('Browse')
+            if k == 'end': e.setPlaceholderText('optional: empty = the period finder decides')
+            r = QHBoxLayout(); r.addWidget(e); r.addWidget(b); f.addRow(k + ' .litematic', r); s.f[k] = e
             b.clicked.connect(lambda _=0, e=e, k=k: s.pick(e, k))
-        f.addRow('Max ticks', s.mx); ok = QPushButton('Save + run' if n else 'Add + run'); ok.clicked.connect(s.accept); f.addRow(ok); s.resize(650, 10); selectable(s)
+        f.addRow('Max ticks', s.mx); s.det = QPlainTextEdit(details(n) if n else ''); s.det.setPlaceholderText('optional: credit, source, more details...'); s.det.setFixedHeight(70); f.addRow('Details', s.det)
+        s.run = False; r = QHBoxLayout()
+        for t, go in (('Save' if n else 'Add', False), ('Save + run' if n else 'Add + run', True)): b = QPushButton(t); b.clicked.connect(lambda _=0, go=go: s.finish(go)); r.addWidget(b)
+        f.addRow(r); s.resize(650, 10); selectable(s)
+    def finish(s, go): s.run = go; s.accept()
 
     def pick(s, e, k):
         p = QFileDialog.getOpenFileName(s, k + ' .litematic', e.text() or lastdir(), 'Litematic (*.litematic)')[0]
@@ -83,9 +103,9 @@ class Batch(QDialog):
         for f in files:
             m = re.fullmatch(r'(\d+)([se])\.litematic', os.path.basename(f), re.I)
             if m: g.setdefault(int(m[1]), {}).setdefault(m[2].lower(), []).append(f)
-        s.pairs = {n: (d['s'][0], d['e'][0]) for n, d in sorted(g.items()) if len(d.get('s', [])) == len(d.get('e', [])) == 1}
+        s.pairs = {n: (d['s'][0], d['e'][0] if d.get('e') else None) for n, d in sorted(g.items()) if len(d.get('s', [])) == 1 and len(d.get('e', [])) <= 1}
         un = [f for n, d in g.items() if n not in s.pairs for l in d.values() for f in l] + [f for f in files if not re.fullmatch(r'\d+[se]\.litematic', os.path.basename(f), re.I)]
-        t = QPlainTextEdit('Pairs (%d):\n' % len(s.pairs) + '\n'.join('  %d: %s + %s' % (n, os.path.basename(a), os.path.basename(b)) for n, (a, b) in s.pairs.items())
+        t = QPlainTextEdit('Pairs (%d):\n' % len(s.pairs) + '\n'.join('  %d: %s + %s' % (n, os.path.basename(a), os.path.basename(b) if b else '(no end: period finder)') for n, (a, b) in s.pairs.items())
                            + '\n\nUnpaired / ignored (%d):\n' % len(un) + '\n'.join('  ' + os.path.basename(f) for f in un)); t.setReadOnly(True); v.addWidget(t)
         f = QFormLayout(); s.pre = QLineEdit(); s.mx = QSpinBox(); s.mx.setRange(1, 100000); s.mx.setValue(20); s.run = QCheckBox('Run after creating'); s.run.setChecked(True)
         f.addRow('Name prefix', s.pre); f.addRow('Max ticks', s.mx); f.addRow(s.run); v.addLayout(f); ok = QPushButton('Create %d cases' % len(s.pairs)); ok.clicked.connect(s.accept); v.addWidget(ok); s.resize(550, 450); selectable(s)
@@ -128,9 +148,11 @@ class Trig(QDialog):
 
 def lastdir(): return QSettings('um', 'testbench').value('dir', '')
 def setdir(p): QSettings('um', 'testbench').setValue('dir', os.path.dirname(p))
-def mkcase(n, a, b, mx, sc=None):
-    """Create case n from litematics a, b; `sc` = scenario fields to keep (edit)."""
-    os.makedirs(P(n, '')); shutil.copy(a, P(n, 'start.litematic')); shutil.copy(b, P(n, 'end.litematic'))
+def mkcase(n, a, b, mx, sc=None, text=''):
+    """Create case n from litematics a, b (b None = no end, the period finder decides); `sc` = scenario fields to keep (edit); `text` = details.txt."""
+    os.makedirs(P(n, '')); shutil.copy(a, P(n, 'start.litematic'))
+    if b: shutil.copy(b, P(n, 'end.litematic'))
+    if text.strip(): open(P(n, 'details.txt'), 'w').write(text.strip() + '\n')
     sc = dict(sc or {'triggers': [], 'notes': ''}, name=n, max_ticks=mx)
     json.dump(sc, open(P(n, 'scenario.json'), 'w'), indent=1)
 
@@ -347,16 +369,14 @@ class WatcherTab(QWidget):
     def add_files(s):
         for p in QFileDialog.getOpenFileNames(s, 'Add schematics', s.dir.text(), 'Litematic (*.litematic)')[0]: s.add(p)
     def to_bench(s):
-        """selected rows with a trigger -> cases: start = the file, end = <name minus trailing s>e.litematic next to it (else asked)."""
+        """selected rows with a trigger -> cases: start = the file, end = <name minus trailing s>e.litematic next to it (none = period finder)."""
         new = []
         for i in sorted({ix.row() for ix in s.tb.selectedIndexes()}):
             p = s.rows[i]; e = s.ent[p]; b = os.path.basename(p)
             if not e.get('trig'): s.cell(p, 2, 'no trigger yet: not added'); continue
             stem = re.sub(r's?\.litematic$', '', b, flags=re.I); end = os.path.join(os.path.dirname(p), stem + 'e.litematic')
-            if not os.path.exists(end):
-                end = QFileDialog.getOpenFileName(s, 'End schematic for ' + b, os.path.dirname(p), 'Litematic (*.litematic)')[0]
-                if not end: s.cell(p, 2, 'no end file: not added'); continue
-            n, ok = QInputDialog.getText(s, 'Add to test bench', 'Case name for %s (end: %s):' % (b, os.path.basename(end)), text=stem)
+            if not os.path.exists(end): end = None   # no end schematic: the period finder decides
+            n, ok = QInputDialog.getText(s, 'Add to test bench', 'Case name for %s (end: %s):' % (b, os.path.basename(end) if end else 'none, period finder'), text=stem)
             n = n.strip()
             if not ok or not n: continue
             if os.path.exists(P(n, '')): QMessageBox.critical(s, 'Add to test bench', 'case "%s" exists' % n); continue
@@ -395,7 +415,7 @@ class Win(QMainWindow):
                 cb.setToolTip('deepslate renderer (render3d/); off or unavailable = matplotlib' + ('' if HAS3D else '. Unavailable: run render3d/fetch_assets.py'))
                 cb.toggled.connect(lambda on: QSettings('um', 'testbench').setValue('tex3d', 'true' if on else 'false'))
         bar.addStretch(); sa.setFixedWidth(side.sizeHint().width() + 18)
-        s.tb = QTableWidget(0, 5); s.tb.setHorizontalHeaderLabels(['case', 'verdict', 'trigger', 'match ticks', 'last run'])
+        s.tb = QTableWidget(0, 6); s.tb.setHorizontalHeaderLabels(['case', 'verdict', 'trigger', 'match ticks', 'last run', 'details'])
         s.tb.setSelectionBehavior(QAbstractItemView.SelectRows); s.tb.setEditTriggers(QAbstractItemView.NoEditTriggers); s.tb.horizontalHeader().setStretchLastSection(True)
         s.tb.setSortingEnabled(True); s.tb.sortByColumn(0, Qt.AscendingOrder)   # click a header: sort, click again: reverse
         s.tb.itemSelectionChanged.connect(s.detail); s.txt = QPlainTextEdit(); s.txt.setReadOnly(True); s.txt.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
@@ -404,11 +424,12 @@ class Win(QMainWindow):
         s.tx = TexTab(); s.wt = WatcherTab(); s.wt.added = lambda ns: (s.refresh(), s.bg(ns)); s.pages = {'Tests': s.split, 'Statistics': s.st, 'Textures': scroll(s.tx), 'Watcher': scroll(s.wt)}; [s.tab(t) for t in s.pages]; s.tabs.setCurrentIndex(0)
         QShortcut(QKeySequence('Ctrl+Tab'), s, activated=lambda: s.tabs.setCurrentIndex((s.tabs.currentIndex() + 1) % max(1, s.tabs.count())))
         QShortcut(QKeySequence('Ctrl+Shift+Tab'), s, activated=lambda: s.tabs.setCurrentIndex((s.tabs.currentIndex() - 1) % max(1, s.tabs.count())))
-        s.t = QTimer(s); s.t.timeout.connect(s.poll); s.t.start(1000); s.statusBar(); s.tb.doubleClicked.connect(lambda _: s.view('trace.json'))
+        s.t = QTimer(s); s.t.timeout.connect(s.poll); s.t.start(1000); s.con = Console(); s.statusBar().addWidget(s.con, 1); s.pb = QProgressBar(); s.pb.setFixedWidth(170); s.pb.setFormat('%v / %m cases'); s.pb.hide(); s.statusBar().addPermanentWidget(s.pb); s.tb.doubleClicked.connect(lambda _: s.view('trace.json'))
         for k, c in (('Del', s.remove), ('F2', s.edit), ('F5', lambda: s.bg(s.sel()))): QShortcut(QKeySequence(k), s, activated=c)
         for tb in (s.tb, s.st.tb): QShortcut(QKeySequence.Copy, tb, activated=lambda tb=tb: copy_cells(tb), context=Qt.WidgetShortcut)
         s.refresh(); selectable(s)
 
+    def log(s, m, _ms=0): s.con.log(m)
     def closeEvent(s, e): s.wt.shutdown(); super().closeEvent(e)
     def tab(s, t):
         """show (reopen if closed) tab t"""
@@ -435,10 +456,11 @@ class Win(QMainWindow):
         s.tb.setSortingEnabled(False); s.tb.clearSelection(); s.tb.setRowCount(len(names))
         for i, n in enumerate(names):
             r = result(n); v = r.get('verdict', '')
-            for j, t in enumerate((n, v or '-', r.get('trigger') or '', str(r.get('match_ticks', ''))[:50], r.get('timestamp', ''))):
+            for j, t in enumerate((n, v or '-', r.get('trigger') or '', str(r.get('match_ticks', ''))[:50], r.get('timestamp', ''), details(n).replace('\n', ' ')[:100])):
                 it = Item(t)
                 if v in COL: it.setBackground(QColor(COL[v])); it.setForeground(QColor('black'))
                 s.tb.setItem(i, j, it)
+            s.tb.item(i, 5).setToolTip(details(n))
         s.tb.setSortingEnabled(True)
         for i in range(s.tb.rowCount()):
             if s.tb.item(i, 0).text() in keep: s.tb.selectRow(i)
@@ -447,7 +469,7 @@ class Win(QMainWindow):
     def detail(s):
         sel = s.sel()
         if not sel: s.txt.setPlainText(''); return
-        n = sel[0]; r = result(n); o = ['%s: %s  trigger=%s  ticks=%s' % (n, r.get('verdict'), r.get('trigger'), r.get('match_ticks'))]
+        n = sel[0]; r = result(n); o = ['%s: %s  trigger=%s  ticks=%s' % (n, r.get('verdict'), r.get('trigger'), r.get('match_ticks'))] + (['details: ' + details(n)] if details(n) else [])
         for x in r.get('runs', []):
             o.append('%s %-22s matched=%s best_tick=%s diff=%s%s' % ('*' if x['match_ticks'] else ' ', x['label'], x['match_ticks'], x['best_tick'], x['score'], ' oos=' + x['oos'] if x['oos'] else ''))
         o.append(r.get('message', ''))
@@ -457,20 +479,26 @@ class Win(QMainWindow):
 
     def bg(s, names):
         if not names or (s.wk and s.wk.isRunning()): return
-        s.left = len(names); s.wk = Worker(names)
-        s.wk.done.connect(lambda n: (setattr(s, 'left', s.left - 1), s.statusBar().showMessage('done: %s (%d left)' % (n, s.left))))   # table: poll() picks up the new files
-        s.wk.fail.connect(lambda e: QMessageBox.critical(s, 'Build', e)); s.wk.finished.connect(lambda: (s.poll(), s.statusBar().showMessage('run finished', 5000)))
-        s.statusBar().showMessage('running %d case(s), %d in parallel...' % (len(names), PAR)); s.wk.start()
+        s.left = s.total = len(names); s.ran = list(names); s.t0 = time.time(); s.wk = Worker(names)
+        s.wk.done.connect(s.on_done); s.wk.fail.connect(lambda e: (s.pb.hide(), QMessageBox.critical(s, 'Build', e))); s.wk.finished.connect(s.on_finished)   # table: poll() picks up the new files
+        s.pb.setRange(0, s.total); s.pb.setValue(0); s.pb.show(); s.log('running %d case(s), up to %d at once' % (s.total, min(PAR, s.total))); s.wk.start()
+    def on_done(s, n):
+        s.left -= 1; s.pb.setValue(s.total - s.left); r = result(n); s.log('done: %s -> %s (%d left)%s' % (n, r.get('verdict') or '?', s.left, ' ' + r['message'][:90] if r.get('message') and r.get('verdict') != 'valid' else ''))
+    def on_finished(s):
+        s.poll(); s.pb.hide(); v = {}
+        for n in s.ran: k = result(n).get('verdict') or 'no result'; v[k] = v.get(k, 0) + 1
+        s.log('run finished: %d case(s) in %.1f s (%s)' % (s.total, time.time() - s.t0, ', '.join('%d %s' % (c, k) for k, c in sorted(v.items()))))
 
     def add(s):
         d = Add(s)
         if not d.exec(): return
-        n = d.name.text().strip(); a, b = d.f['start'].text(), d.f['end'].text()
+        n = d.name.text().strip(); a, b = d.f['start'].text(), d.f['end'].text().strip() or None
         try:
             if not n or os.path.exists(P(n, '')): raise ValueError('name empty or exists')
-            mkcase(n, a, b, d.mx.value())
+            mkcase(n, a, b, d.mx.value(), text=d.det.toPlainText())
         except Exception as e: QMessageBox.critical(s, 'Add test', str(e)); return
-        s.refresh(); s.bg([n])
+        s.refresh(); s.log('added case %s%s' % (n, '' if b else ' (no end schematic: period finder)'))
+        if d.run: s.bg([n])
 
     def edit(s):
         """Edit = the Add window prefilled; on accept the old case is replaced by the new one (other scenario fields kept)."""
@@ -482,10 +510,11 @@ class Win(QMainWindow):
         try:
             if not n or (n != o and os.path.exists(P(n, ''))): raise ValueError('name empty or exists')
             shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
-            a, b = (shutil.copy(d.f[k].text(), os.path.join(tmp, k + '.litematic')) for k in ('start', 'end'))   # copy first: sources may be in the old folder
-            sc = scenario(o); shutil.rmtree(P(o, '')); mkcase(n, a, b, d.mx.value(), sc); shutil.rmtree(tmp)
+            a, b = (shutil.copy(d.f[k].text(), os.path.join(tmp, k + '.litematic')) if d.f[k].text().strip() else None for k in ('start', 'end'))   # copy first: sources may be in the old folder
+            sc = scenario(o); shutil.rmtree(P(o, '')); mkcase(n, a, b, d.mx.value(), sc, d.det.toPlainText()); shutil.rmtree(tmp)
         except Exception as e: QMessageBox.critical(s, 'Edit test', str(e)); return
-        s.refresh(); s.bg([n])
+        s.refresh(); s.log('saved case %s' % n)
+        if d.run: s.bg([n])
 
     def batch(s):
         fs = QFileDialog.getOpenFileNames(s, 'Add test batch: <n>s / <n>e .litematic', lastdir(), 'Litematic (*.litematic)')[0]
@@ -497,12 +526,12 @@ class Win(QMainWindow):
             nm = d.pre.text() + str(n)
             if os.path.exists(P(nm, '')): skip.append(nm)
             else: mkcase(nm, a, b, d.mx.value()); new.append(nm)
-        s.refresh(); s.statusBar().showMessage('created %d, skipped existing: %s' % (len(new), ', '.join(skip) or '-'), 8000)
+        s.refresh(); s.log('created %d, skipped existing: %s' % (len(new), ', '.join(skip) or '-'))
         if d.run.isChecked(): s.bg(new)
 
     def remove(s):
         for n in s.sel():
-            if QMessageBox.question(s, 'Remove', 'Delete case "%s" and its folder?' % n) == QMessageBox.Yes: shutil.rmtree(P(n, '')); s.statusBar().showMessage('removed ' + n, 5000)
+            if QMessageBox.question(s, 'Remove', 'Delete case "%s" and its folder?' % n) == QMessageBox.Yes: shutil.rmtree(P(n, '')); s.log('removed ' + n)
         s.refresh()
 
     def trig(s):
@@ -517,7 +546,7 @@ class Win(QMainWindow):
         if not p: return
         rows = [r for r in (stats(n) for n in s.sel() or s.all()) if r]; keys = list(dict.fromkeys(k for r in rows for k in r))
         with open(p, 'w', newline='') as fh: w = csv.DictWriter(fh, keys); w.writeheader(); w.writerows(rows)
-        s.statusBar().showMessage('exported %d rows to %s' % (len(rows), p), 8000)
+        s.log('exported %d rows to %s' % (len(rows), p))
 
     def view(s, f):
         sel = s.sel()

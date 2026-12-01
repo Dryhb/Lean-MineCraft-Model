@@ -30,6 +30,25 @@ def period(N):
         start = k + 1
         if d is not None and n - 1 - start >= 2 * p: return p, start, d, (n - 1 - start) / p
     return None
+def near_periods(t, top=3):
+    """no exact period: closest approximate repeats = [(p, d, differing blocks)] best first. Compares the last tick with tick
+    n-1-p under the best translation d (`vote`); differing = blocks of either tick left unmatched."""
+    T = t['ticks']; n = len(T); last = norm(T[-1]['blocks'])[1]
+    cheap = sorted((len(norm(T[n - 1 - p]['blocks'])[1] ^ last), p) for p in range(1, n // 2 + 1))[:top]   # cheap ranking (bounding-box alignment), then exact `vote` for the best few
+    out = []
+    for _, p in cheap:
+        a, b = T[n - 1 - p]['blocks'], T[n - 1]['blocks']; d, ov = vote(a, b); out.append((len(a) + len(b) - 2 * ov, p, d))
+    return [(p, d, diff) for diff, p, d in sorted(out)]
+def tail_period(t):
+    """fallback when `period` lacks 2 full periods of evidence: the last tick exactly repeats an earlier one under a translation d
+    (best `vote`), i.e. >= 1 full period seen. -> (p, start, d, cycles) like `period`, or None."""
+    r = near_periods(t, 1)
+    if not r or r[0][2]: return None
+    p, d, _ = r[0]; T = t['ticks']; n = len(T)
+    if not (any(d) or p > 1): return None
+    fz = lambda bl, dx=0, dy=0, dz=0: frozenset((b[0] + dx, b[1] + dy, b[2] + dz, b[3]) for b in bl); k = n - 1 - p
+    while k >= 0 and fz(T[k]['blocks'], *d) == fz(T[k + p]['blocks']): k -= 1
+    return p, k + 1, d, (n - 1 - (k + 1)) / p
 def speed(t):
     """-> dict. first match: ticks/disp/bpt/bps/overlap (start vs first matching tick); match_period;
     periodic motion: period/start/pdisp/pbpt/pbps/cycles, ratio = pbps / (80/13 b/s)."""
@@ -40,7 +59,7 @@ def speed(t):
         o.update(ticks=m[0], disp=d, bpt=L / m[0], bps=20 * L / m[0], overlap='%d/%d' % (ov, max(len(a), len(b))))
         mp = match_period(m)
         if mp: o['match_period'] = mp
-    r = period(N)
+    r = period(N) or tail_period(t)
     if r:
         p, st, d, cy = r; L = sum(map(abs, d))
         o.update(period=p, start=st, pdisp=d, pbpt=L / p, pbps=20 * L / p, cycles=round(cy, 1), ratio=20 * L / p / FAST)
