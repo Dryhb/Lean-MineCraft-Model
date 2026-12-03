@@ -4,11 +4,15 @@ import os, sys, json, shutil, re, csv, time
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); CASES = os.path.join(HERE, 'cases'); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'tools'))
 from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings, QEvent, QRect, QObject, Slot
-from PySide6.QtGui import QColor, QFontDatabase, QShortcut, QKeySequence, QGuiApplication
+from PySide6.QtGui import QColor, QFontDatabase, QShortcut, QKeySequence, QGuiApplication, QAction
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QTableWidget, QTableWidgetItem,
     QPlainTextEdit, QDialog, QFormLayout, QLineEdit, QSpinBox, QFileDialog, QMessageBox, QAbstractItemView, QSplitter, QCheckBox, QLabel, QTabWidget, QStyledItemDelegate,
     QListWidget, QComboBox, QFrame, QScrollArea, QInputDialog, QProgressBar)
 import run_case, viewer, litematic, watcher
+sys.path.insert(0, os.path.join(HERE, 'bruteforce')); from resultstab import ResultsTab   # read-only browser of a brute-force results db (Problem config)
+from extracttab import ExtractTab   # brute-force candidates -> small shareable file
+from managetab import ManageTab   # start / watch / stop brute-force searches
+from problemtab import ProblemTab   # define brute-force Problems and Runs (problem.toml editor)
 from render3d import view3d, textures
 HAS3D = view3d.available()
 def use3d(): return HAS3D and QSettings('um', 'testbench').value('tex3d', 'true') == 'true'
@@ -393,44 +397,77 @@ def scroll(w):
     """page inside a scroll area, so the window can shrink below the page's minimum size."""
     sa = QScrollArea(); sa.setWidget(w); sa.setWidgetResizable(True); sa.setFrameShape(QFrame.NoFrame); return sa
 
+HELP_TABS = {   # Others > Help > Tabs (2 lines max per tab)
+    'Tests': 'Test cases (cases/<name>): verdict of the Lean engine vs the Minecraft end schematic.\nSelect + F5 runs, double-click opens the trace in the 3D viewer.',
+    'Statistics': 'Per-case statistics (stats.json) with bars; Others > Export statistics writes them as CSV.',
+    'Textures': 'Texture packs for the textured 3D viewer: add, order, rebuild.',
+    'Watcher': 'Watches a folder of litematics, finds their trigger and adds them as test cases.',
+    'BF problems': 'Define brute-force Problems and Runs (alphabet, geometry, constant blocks, trigger, win, records, prunes, engine), saved as problem.toml.\nLive validation, preview / sample simulation of any state, Launch hands the run to BF manage.',
+    'BF manage': 'Start / stop a brute-force search of a Problem (problem.toml [launcher]) with memory/CPU caps; console with progress bar and y/n answers.\nDatabase files, sizes, per-run breakdown, status, backup copy.',
+    'BF results': 'Read-only browser of a Problem\'s results db (problem.toml): runs vs config, death-time histogram, queries.\nDouble-click replays a state in 3D, right-click adds it as a test.',
+    'BF extract': 'Pick candidates of a finished brute force (all flying machines + N random others per run) and export them\nwith fully built states (Problem config) to a small JSON to share; reopen such files to replay/add as tests.'}
+HELP_USE = ('Menus: Alt + underlined letter, then the item letter. Tabs menu: go to / reopen any tab, Ctrl+W closes, Ctrl+Tab cycles.\n'
+            'Add a test from start (+ optional end) .litematic, then Run tests > Run selected (F5); verdicts update live.\n'
+            'Viewers open the start/end schematic or the simulated trace of the selected case; in the 3D view, pick a block to set the trigger.\n'
+            'The bottom line is the log (mouse wheel scrolls the history); Ctrl+C copies selected table cells.\n'
+            'Brute force: BF problems defines it, BF manage starts the search (pinhole/pinhole.py), BF results browses them, BF extract exports shareable candidates.')
+
 class Win(QMainWindow):
     def __init__(s):
         super().__init__(); s.setWindowTitle('UM test bench'); s.resize(1150, 680); s.setMinimumSize(320, 220); s.wk = None; s.views = []; s.stamp = {}; s.left = 0
-        w = QWidget(); s.setCentralWidget(w); h = QHBoxLayout(w); h.setContentsMargins(4, 4, 4, 4)
-        side = QWidget(); bar = QVBoxLayout(side); bar.setContentsMargins(0, 0, 0, 0)
-        sa = QScrollArea(); sa.setWidget(side); sa.setWidgetResizable(True); sa.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); sa.setFrameShape(QFrame.NoFrame)
-        sa.setFixedWidth(side.sizeHint().width() + 18); h.addWidget(sa)   # buttons scroll when the window is short
-        groups = (('Add tests', (('Add test', s.add), ('Add test batch', s.batch), ('Sandbox...', s.sandbox))),
-                  ('Modify tests', (('Edit test', s.edit), ('Remove', s.remove))),
-                  ('Run tests', (('Run selected', lambda: s.bg(s.sel())), ('Run all', lambda: s.bg(s.all())), ('Trigger...', s.trig))),
-                  ('Viewers', (('View start', lambda: s.view('start.litematic')), ('View end', lambda: s.view('end.litematic')), ('View trace', lambda: s.view('trace.json')))),
-                  ('Others', (('Tests tab', lambda: s.tab('Tests')), ('Statistics tab', lambda: s.tab('Statistics')), ('Textures tab', lambda: s.tab('Textures')), ('Watcher tab', lambda: s.tab('Watcher')),
-                              ('Export statistics', s.export))))
-        for i, (g, bs) in enumerate(groups):
-            if i: ln = QFrame(); ln.setFrameShape(QFrame.HLine); ln.setFrameShadow(QFrame.Sunken); bar.addWidget(ln)
-            bar.addWidget(QLabel('<b>%s</b>' % g))
-            for t, c in bs: b = QPushButton(t); b.clicked.connect(c); bar.addWidget(b)
-            if g == 'Viewers':
-                cb = QCheckBox('Textured 3D'); cb.setChecked(use3d()); cb.setEnabled(HAS3D); bar.addWidget(cb)
-                cb.setToolTip('deepslate renderer (render3d/); off or unavailable = matplotlib' + ('' if HAS3D else '. Unavailable: run render3d/fetch_assets.py'))
-                cb.toggled.connect(lambda on: QSettings('um', 'testbench').setValue('tex3d', 'true' if on else 'false'))
-        bar.addStretch(); sa.setFixedWidth(side.sizeHint().width() + 18)
         s.tb = QTableWidget(0, 6); s.tb.setHorizontalHeaderLabels(['case', 'verdict', 'trigger', 'match ticks', 'last run', 'details'])
         s.tb.setSelectionBehavior(QAbstractItemView.SelectRows); s.tb.setEditTriggers(QAbstractItemView.NoEditTriggers); s.tb.horizontalHeader().setStretchLastSection(True)
         s.tb.setSortingEnabled(True); s.tb.sortByColumn(0, Qt.AscendingOrder)   # click a header: sort, click again: reverse
         s.tb.itemSelectionChanged.connect(s.detail); s.txt = QPlainTextEdit(); s.txt.setReadOnly(True); s.txt.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
         s.split = QSplitter(Qt.Vertical); s.split.addWidget(s.tb); s.split.addWidget(s.txt); s.st = StatsTab()
-        s.tabs = QTabWidget(); s.tabs.setMovable(True); h.addWidget(s.tabs, 1); s.tabs.tabBar().installEventFilter(s)   # drag to reorder, middle click closes
-        s.tx = TexTab(); s.wt = WatcherTab(); s.wt.added = lambda ns: (s.refresh(), s.bg(ns)); s.pages = {'Tests': s.split, 'Statistics': s.st, 'Textures': scroll(s.tx), 'Watcher': scroll(s.wt)}; [s.tab(t) for t in s.pages]; s.tabs.setCurrentIndex(0)
+        s.tabs = QTabWidget(); s.tabs.setMovable(True); s.setCentralWidget(s.tabs); s.tabs.tabBar().installEventFilter(s)   # drag to reorder, middle click closes
+        s.tx = TexTab(); s.ph = ResultsTab(s.show_trace, s.log, s.add_state_test); s.ex = ExtractTab(s.show_trace, s.log, s.add_state_test); s.bm = ManageTab(s.log); s.bp = ProblemTab(s.show_trace, s.log, s.bf_launch, s.add_state_test); s.wt = WatcherTab(); s.wt.added = lambda ns: (s.refresh(), s.bg(ns)); s.pages = {'Tests': s.split, 'Statistics': s.st, 'Textures': scroll(s.tx), 'Watcher': scroll(s.wt), 'BF problems': s.bp, 'BF manage': s.bm, 'BF results': s.ph, 'BF extract': s.ex}; [s.tab(t) for t in s.pages]; s.tabs.setCurrentIndex(0)
         QShortcut(QKeySequence('Ctrl+Tab'), s, activated=lambda: s.tabs.setCurrentIndex((s.tabs.currentIndex() + 1) % max(1, s.tabs.count())))
         QShortcut(QKeySequence('Ctrl+Shift+Tab'), s, activated=lambda: s.tabs.setCurrentIndex((s.tabs.currentIndex() - 1) % max(1, s.tabs.count())))
         s.t = QTimer(s); s.t.timeout.connect(s.poll); s.t.start(1000); s.con = Console(); s.statusBar().addWidget(s.con, 1); s.pb = QProgressBar(); s.pb.setFixedWidth(170); s.pb.setFormat('%v / %m cases'); s.pb.hide(); s.statusBar().addPermanentWidget(s.pb); s.tb.doubleClicked.connect(lambda _: s.view('trace.json'))
-        for k, c in (('Del', s.remove), ('F2', s.edit), ('F5', lambda: s.bg(s.sel()))): QShortcut(QKeySequence(k), s, activated=c)
+        s.menus()
+        s.bp.on_dirty = lambda d: s.tabs.setTabText(s.tabs.indexOf(s.bp), 'BF problems *' if d else 'BF problems') if s.tabs.indexOf(s.bp) >= 0 else None
+        import ui
+        for t in (s.ph, s.ex, s.bm, s.bp): ui.apply_tips(t)   # hover help on abbreviations / confusing terms of the brute-force tabs
         for tb in (s.tb, s.st.tb): QShortcut(QKeySequence.Copy, tb, activated=lambda tb=tb: copy_cells(tb), context=Qt.WidgetShortcut)
         s.refresh(); selectable(s)
 
+    def menus(s):
+        """menu bar (Alt+underlined letter opens a menu, then the underlined letter of an item); was the left button panel."""
+        mb = s.menuBar()
+        def act(m, t, c, key=None):
+            a = QAction(t, s); a.triggered.connect(lambda _=False: c()); m.addAction(a)
+            if key: a.setShortcut(QKeySequence(key))
+            return a
+        for g, items in (('&Add tests', (('&Add test...', s.add, 'Ctrl+N'), ('Add test &batch...', s.batch, None), ('&Sandbox...', s.sandbox, None))),
+                         ('&Modify tests', (('&Edit test...', s.edit, 'F2'), ('&Remove', s.remove, 'Del'))),
+                         ('&Run tests', (('Run &selected', lambda: s.bg(s.sel()), 'F5'), ('Run &all', lambda: s.bg(s.all()), 'Shift+F5'), ('&Trigger...', s.trig, None))),
+                         ('&Viewers', (('View &start', lambda: s.view('start.litematic'), None), ('View &end', lambda: s.view('end.litematic'), None), ('View &trace', lambda: s.view('trace.json'), None)))):
+            m = mb.addMenu(g)
+            for t, c, k in items: act(m, t, c, k)
+        m.addSeparator(); a = QAction('Te&xtured 3D', s, checkable=True); a.setChecked(use3d()); a.setEnabled(HAS3D); m.addAction(a)
+        a.setToolTip('deepslate renderer (render3d/); off or unavailable = matplotlib' + ('' if HAS3D else '. Unavailable: run render3d/fetch_assets.py')); m.setToolTipsVisible(True)
+        a.toggled.connect(lambda on: QSettings('um', 'testbench').setValue('tex3d', 'true' if on else 'false'))
+        s.tm = mb.addMenu('&Tabs'); s.tm.aboutToShow.connect(s.fill_tabs); s.fill_tabs()
+        m = mb.addMenu('&Others'); act(m, '&Export statistics...', s.export); m.addSeparator(); h = m.addMenu('&Help')
+        act(h, '&Tabs', lambda: s.help('Tabs', '\n\n'.join('%s\n%s' % kv for kv in HELP_TABS.items()))); act(h, '&Using the GUI', lambda: s.help('Using the GUI', HELP_USE))
+
+    def fill_tabs(s):
+        """Close tab, then every tab: click = go to it (reopened if closed). Ctrl+W closes, Ctrl+(Shift+)Tab cycles."""
+        m = s.tm; m.clear(); a = QAction('&Close tab', m); a.setShortcut(QKeySequence('Ctrl+W')); a.triggered.connect(lambda _=False: s.tabs.count() and s.tabs.removeTab(s.tabs.currentIndex())); m.addAction(a); m.addSeparator()
+        for t in s.pages:
+            a = QAction('&' + t, m, checkable=True); a.setChecked(s.tabs.indexOf(s.pages[t]) >= 0); a.triggered.connect(lambda _=False, t=t: s.tab(t)); m.addAction(a)
+
+    def help(s, title, text):
+        b = QMessageBox(s); b.setWindowTitle('Help: ' + title); b.setText(text); b.setTextInteractionFlags(Qt.TextSelectableByMouse); b.exec()
+
     def log(s, m, _ms=0): s.con.log(m)
-    def closeEvent(s, e): s.wt.shutdown(); super().closeEvent(e)
+    def closeEvent(s, e):
+        if not s.bp.ask_close(): return e.ignore()   # unsaved problem edits: Save / Discard / Cancel
+        if s.bm.running():
+            if QMessageBox.question(s, 'Close', 'A brute-force search runs from the BF manage tab.\nStop it (Ctrl-C: it saves and pauses, Start resumes it) and close?') != QMessageBox.Yes: return e.ignore()
+            s.bm.shutdown()
+        s.wt.shutdown(); super().closeEvent(e)
     def tab(s, t):
         """show (reopen if closed) tab t"""
         w = s.pages[t]; i = s.tabs.indexOf(w)
@@ -547,6 +584,30 @@ class Win(QMainWindow):
         rows = [r for r in (stats(n) for n in s.sel() or s.all()) if r]; keys = list(dict.fromkeys(k for r in rows for k in r))
         with open(p, 'w', newline='') as fh: w = csv.DictWriter(fh, keys); w.writeheader(); w.writerows(rows)
         s.log('exported %d rows to %s' % (len(rows), p))
+
+    def add_state_test(s, name, blocks, origin, mx, text, trig=None):
+        """brute-force state -> test case: blocks [(x,y,z,name,props)] relative to `origin` (world coords), trig = scenario trigger relative to it
+        (default: 1 gt redstone pulse under the origin; problems.scenario_trigger), no end (period finder). False if the case exists."""
+        if os.path.exists(P(name, '')): return False
+        import tempfile
+        tmp = os.path.join(tempfile.mkdtemp(), 's.litematic'); litematic.write(tmp, blocks)
+        mkcase(name, tmp, None, mx, {'triggers': [trig or {'x': 0, 'y': -1, 'z': 0, 'kind': 'pulse'}], 'auto_observers': False, 'origin': list(origin), 'notes': ''}, text)
+        s.refresh(); s.log('added test ' + name); return True
+
+    def bf_launch(s, path, run):
+        """BF problems > Launch run: open the problem in BF manage with --start-run = run (the user still presses Start)."""
+        s.tab('BF manage'); bm = s.bm; i = bm.pc.findData(path)
+        if i < 0: bm.pc.addItem(path, path); i = bm.pc.count() - 1
+        import problems as P
+        try: drv = 'script' if P.run_driver(P.load(path), run) == 'pinhole' else 'bfdriver'   # the run's engine says which program runs it
+        except Exception: drv = None
+        bm.pc.setCurrentIndex(i); bm.load(path, drv)
+        if '--start-run' in bm.opts: bm.opts['--start-run'][1].setValue(run)
+        bm.apply_run(run)   # options with a run field (e.g. --tmax <- win.tmax)
+        s.log('BF problems: run %s ready in BF manage (press Start)' % run)
+
+    def show_trace(s, path):
+        w = mkview(path); s.views.append(w); w.show()
 
     def view(s, f):
         sel = s.sel()

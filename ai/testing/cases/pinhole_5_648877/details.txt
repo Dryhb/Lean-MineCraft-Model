@@ -1,0 +1,1 @@
+pin-hole brute force run 5, index 648877, tower (bottom first, above S1) ou.pu.ou.ou.ou.od.ou.pu.od.ou: FLYING MACHINE p=76

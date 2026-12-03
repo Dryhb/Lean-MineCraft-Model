@@ -25,13 +25,13 @@ GUI `Trigger...`: list of start blocks (observers, pistons first) with a live 3D
 Install once: `python3 -m venv testing/.venv && testing/.venv/bin/pip install pyside6 matplotlib litemapy`
 (the stdlib NBT reader in `tools/` is what is actually used; litemapy is optional).
 - `python3 testing/run_case.py <name>`: decode, `lake exe umtest` (cwd `lean/`), writes `result.json`, `trace.json`.
-- Tabs (drag to reorder, Ctrl+Tab / Ctrl+Shift+Tab, middle click closes, reopen from Others): Tests, Statistics.
+- Tabs (drag to reorder, Ctrl+Tab / Ctrl+Shift+Tab, middle click or Ctrl+W closes, `Tabs` menu goes to / reopens any tab): Tests, Statistics, Textures, Watcher, BF problems, BF manage, BF results, BF extract.
   Statistics tab = all `stats.json` (written by run_case after every run, trusted source; CSV export of the same rows):
   motion (periodic / settles / oscillates / none), speed b/s and bar vs 80/13, period, disp/period, periodic-from tick, cycles,
   first match, match period (matching ticks repeat), sim tk/s (Lean `SIMTIME`, pure simulation) vs wall tk/s (incl. process start).
-- GUI layout (left panel): Add tests (Add, Add batch) | Modify tests (Edit = Add window prefilled: name, files, max ticks; replaces the old case,
-  keeps triggers/notes; F2) | Run tests (Run selected F5, Run all, Trigger...) | Viewers (start/end/trace, `Textured 3D` toggle) | Others
-  (Statistics, Export statistics = CSV of selected or all). Table sorts by clicking a header (again = reverse; natural order for names).
+- GUI layout (menu bar; Alt + underlined letter opens a menu): Add tests (Add Ctrl+N, Add batch, Sandbox) | Modify tests (Edit = Add window prefilled: name, files, max ticks; replaces the old case,
+  keeps triggers/notes; F2; Remove Del) | Run tests (Run selected F5, Run all Shift+F5, Trigger...) | Viewers (start/end/trace, `Textured 3D` toggle) | Tabs (Close tab, every tab) | Others
+  (Export statistics = CSV of selected or all; Help > Tabs / Using the GUI). Table sorts by clicking a header (again = reverse; natural order for names).
   Runs: `lake build umtest` once, then up to 10 cases in parallel; inside a case the trigger runs are parallel Lean Tasks.
 - trace.json ticks also carry `log`: the ghost log of that tick in execution order = every action: `["w",x,y,z,old,new,site]` write,
   `["s",x,y,z,type,trigger,prio,accepted]` scheduled tick, `["e",x,y,z,type,b0,b1,accepted]` block event,
@@ -85,7 +85,7 @@ observer note_block redstone_lamp piston sticky_piston piston_head.
   else (nothing moved) remove each redstone block. Rank: flying machine (by b/s) > moves (by block changes) > nothing.
   Chosen run rerun with 100 ticks if still changing at tick 19-20; viewer opens and plays. No candidate: right click a block in the viewer.
 - Select rows (multi) > `Add to test bench`: case = file as start + `<name minus s>e.litematic` next to it as end (else asked), trigger and ticks found by the watcher. `Add files...` loads files already in the folder.
-- Window shrinks to ~260x210: left button bar scrolls vertically, wide tabs (Textures, Watcher) scroll.
+- Window shrinks to ~320x220: wide tabs (Textures, Watcher) scroll.
 
 ## Period finder (no end schematic needed)
 A case without `end.litematic` is judged by `tools/speed.py`: the smallest non-zero period p such that, from some tick on, tick k+p equals
@@ -99,3 +99,66 @@ Add / Edit test / batch (`<n>s.litematic` alone) / watcher "Add to test bench" a
 - Add / Edit test: `Add` and `Add + run` are separate buttons; optional "Details" text (credit, source, ...) is saved as `details.txt` in the case
   folder and shown in the `details` column of the Tests tab (tooltip = full text, also at the top of the detail pane).
 - The bottom-left status is a console: one line shown, mouse wheel scrolls the history; a progress bar shows `done / total cases` during runs.
+
+## BF results tab
+`Tabs > BF results` (`bruteforce/resultstab.py`, was the "Pinhole DB" tab): read-only browser of a Problem's results database. Pick the problem
+(`bruteforce/problem/<name>/problem.toml`; db = its `[results].db`, or "Other db..."); the search can keep running. Everything problem-specific comes from
+the config: outcome codes, tower decoding (geometry + alphabet), fully built states (constant blocks + tower), trigger, tmax.
+Top: per-run summary (progress, simulated, dead, max/mean gt, flying, loops, undecided, att/s, blocks, config vs db) and the gt histogram of the selected runs.
+Bottom: query by run, outcome, gt range, "tower contains" (block codes, comma = all of), sort (longest gt first, height, index), max rows; presets
+Longest dead / Flying machines / Loops. The table keeps the query's order until a header is clicked.
+Double-click a row: the state is rebuilt, replayed with `umtest` (own process, nice 10, temp folder; `pulse x y z` trigger line = redstone block for 1 gt)
+for gt+1 ticks (loop 100, flying t0+2 periods, undecided tmax) and shown in the 3D viewer. Right-click: add as test `<problem folder>_<run>_<index>`,
+replay, copy tower names. Triggers: pulse / fire / update / poke (`problems.trigger_line`).
+
+## BF problems tab (define Problems and Runs)
+`Tabs > BF problems` (`bruteforce/problemtab.py`, logic in `bruteforce/problems.py`): editor of `bruteforce/problem/<name>/problem.toml` (um-bf-problem/1).
+- Left: problem (New / Copy = new folder, Delete = move to `problem/.trash/`, Folder), navigation Problem / Defaults / Alphabets / Prunes / Launcher / Runs,
+  Add run (extends + depends on the last run) / Copy / Remove (refused while other runs extend or depend on it) / up / down, Save / Revert.
+- Problem: name, title, description, results db, outcome codes. Alphabets: sets of code -> block state (the model's block set only, picker on
+  double-click, red = not in the model). Prunes: name, status P/H, text. Launcher: generation script and the option form of BF manage.
+- Defaults and Runs share one page: alphabet set, blocks (checked + order = digit order), `new` (must_extend; "auto" = blocks whose state is in no
+  dependency), geometry (column start/dir or explicit cells, encoding varlen/fixed base k, lmax), origin, placement, constant blocks (table, picker,
+  import a litematic or a test case's start.litematic with an origin offset), trigger (pulse / fire / update / poke), win (flying / dead >= min gt /
+  custom hook), records, prunes + note, simulator engine. In a run every field is inherited (greyed, from Defaults or the `extends` run) or
+  overridden (checkbox). Summary: inherited from, raw space, slots, run hash (identity of the results), whether the engine can run it.
+- Bottom: live validation (errors / warnings / info; double-click jumps to the run). Preview: decode any index (Show state), View 3D (constant +
+  state + trigger block), Simulate (one `umtest` run, trace in the 3D viewer), Launch run (engine check, then BF manage with --start-run).
+- Engines (`problems.ENGINES`): `umbrute` implemented (pin-hole column only; its check lists what it cannot run), `lean-generic`, `gpu`, `external`
+  planned (hooks: a `check` that reports "not implemented"). Save writes plain TOML (hand comments lost, previous file kept as `problem.toml.bak`;
+  saving the pinhole file asks first); the written text must read back identically or nothing is saved.
+
+Feature status (working / partial / placeholder), upgrades of 2026-12-03 (undo/redo, diff, import/export run, runs overview, results link,
+estimates, codes -> index, layout view, add as test, launcher run fields): `bruteforce/BF_PROBLEMS_FEATURES.md`. Hover help on abbreviations
+in all BF tabs comes from `bruteforce/ui.py` (GLOSSARY).
+
+Unsaved edits are autosaved to `.problem.toml.autosave` (restore offered on open after a crash); `BF problems *` marks unsaved edits.
+
+## Generic brute-force driver (any Problem, any simulator language)
+`bruteforce/bfdriver.py --problem bruteforce/problem/<name>/problem.toml` runs the config's runs (enumeration, `new`, prunes in `bruteforce/prunes.py`,
+batches, resume, same db / console as pinhole.py) with a worker program speaking `bruteforce/WORKER_PROTOCOL.md` (JSON lines on stdin/stdout).
+Engines: `mock` (fake outcomes, pipeline tests), `lean-generic` (real Lean via one `umtest` per state, slow prototype), `external` / `gpu`
+(`model.command` = the worker's argv). Win `dead` / `custom` (hooks in `bruteforce/hooks/`) and record `trace` are applied by the driver.
+BF manage picks it with its "driver" selector (Launch run in BF problems chooses automatically from the run's engine).
+
+## BF manage tab (start / watch / stop a brute-force search)
+`Tabs > BF manage`. Reads the problem's `[launcher]` (in `bruteforce/problem/<name>/problem.toml`): generation script, its options (the form is built from
+them: start run, workers, batch seconds, estimate seconds, tmax, y0, lmax-b, no-s1-prune, -y), progress / prompt regexes, default caps.
+- Database panel (read-only): path, size of db + WAL/SHM, last change, free disk; per-run breakdown (raw total, done, %, simulated, pruned, flying,
+  notable rows, CPU h, wall h, att/s/worker, stored bytes; refreshed every 5 s while running); `Status` (script `--status` in the console),
+  `Backup copy...` (SQLite backup API: consistent while the search writes), `Other db...` (a new name = new db), `Open folder`.
+- Launch: memory cap (systemd-run MemoryMax, no swap), CPU quota, nice; the full command is shown. Start warns if the script already runs
+  elsewhere (e.g. a terminal: two writers on one db collide). Stop = Ctrl-C (the script saves the batches in flight and pauses; Start resumes);
+  Kill = SIGKILL (last resort). Closing the GUI while a search runs asks, then stops it the same way.
+- Console: script output; the `\r` progress line drives the progress bar + text (rate, ETA); a question (`Start run N? [y ...`) enables
+  the y / n buttons, any other input goes through the stdin line. Searches started in a terminal are not shown (only the db panel sees them).
+
+## BF extract tab (brute-force candidates -> shareable file)
+`Tabs > BF extract`. Problem configs live in `bruteforce/problem/<name>/problem.toml` (format `um-bf-problem/1`: defaults, alphabets, prunes, `[[run]]`
+with `extends`/`depends`; documented in the file). The tab loads a problem, opens its results db read-only (`[results].db`, or "Other db...") and checks each
+run's config against the db's `runs.params` (column "config vs db"; mismatching runs are unticked). Tick runs, choose the outcomes kept in full
+(flying by default; undecided, out of scope, dead >= 240) and N random others per run (uniform over simulated, non-flying indices; seeded), Preview, Export.
+The export (`problem/<name>/extracts/*.json`, format `um-bf-extract/1`, one candidate per line) holds the resolved run configs, prune list with status,
+and per candidate: run, index, tower, outcome, gt, info, replay length and the fully built state (constant blocks + tower, `"x,y,z block[props]"`
+relative to the run origin). "Open extract..." reads such a file without the db: double-click replays (`umtest`), right-click adds as tests
+(`<problem folder>_<run>_<index>`). Logic is Qt-free in `bruteforce/problems.py`.

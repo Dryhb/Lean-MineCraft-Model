@@ -1,0 +1,19 @@
+{
+ "triggers": [
+  {
+   "x": 0,
+   "y": -1,
+   "z": 0,
+   "kind": "pulse"
+  }
+ ],
+ "auto_observers": false,
+ "origin": [
+  0,
+  64,
+  0
+ ],
+ "notes": "",
+ "name": "pinhole_6_266566",
+ "max_ticks": 100
+}

@@ -22,7 +22,7 @@ def block(name, p):
 def line(x, y, z, name, p):
     n, ps = block(name, p); return ('%d %d %d %s %s' % (x, y, z, n, ps)).rstrip()
 
-KINDS = ('fire', 'update')   # fire = observer at x y z fires; update = neighbour update delivered to the block at x y z
+KINDS = ('fire', 'update', 'pulse')   # fire = observer at x y z fires; update = neighbour update delivered to the block at x y z; pulse = redstone block at x y z for 1 gt
 
 def parse_trigger(t):
     """t: dict(x,y,z,block) / dict(x,y,z,kind) or [x,y,z,'block[props]'/'name k=v'/kind] -> trigger.txt line.

@@ -1,0 +1,208 @@
+# Brute-force Problem config (format "um-bf-problem/1").
+# One file per Problem. Written by hand from what pinhole.py / BruteMain.lean hardcode today:
+# the search does NOT read this file yet; it documents the runs so results can be rebuilt (extract tab, sharing).
+#
+# Resolution of a run = [defaults] <- run it `extends` (recursively) <- the run's own keys (tables merged key by key).
+# Keys ending in "_note" belong to their run only (not inherited through `extends`).
+# Coordinates are [x, y, z] RELATIVE to `origin` (world coords = origin + rel). Block states are Minecraft ids with
+# properties: "observer[facing=down]"; unspecified properties = default (unpowered, unextended).
+
+[problem]
+name = "pinhole1-vertical"
+title = "Pin-hole-1 vertical flying machine (Proof_projects.txt, part 3)"
+description = """Column x=z=0: P0 (piston up) at the origin, S1 (sticky piston down) above it, a tower of blocks above S1.
+Trigger: a redstone block under P0 for 1 gt. Winning condition: the state repeats shifted (flying machine)."""
+format = "um-bf-problem/1"
+
+[results]
+db = "../../../pinhole/pinhole.sqlite3"      # relative to this file; SQLite written by pinhole.py
+run_key = "run"                              # DB table `runs`.run == [[run]].id
+# DB byte per raw index (table `chunks`, zlib): outcome codes
+codes = { dead = "0..239 (= gt until dead)", dead_long = 240, flying = 250, loop_in_place = 251, undecided = 252, out_of_scope = 253, pruned = 255 }
+special = ["period p", "start tick t0", "velocity v=dx,dy,dz", "0-tick count zt"]   # `special.info` of flying machines
+
+[defaults]
+origin = [0, 64, 0]                          # P0 at world y = 64 (= pinhole.py --y0; matters for the model's HashMap order)
+model = { engine = "umbrute", source = "ai/lean/UM/BruteMain.lean", simulator = "Lean core (UM.Tick serverTick)", version = "unrecorded" }
+placement = "silent"                         # blocks placed as listed, no initial block updates / observer pulses
+constant = [
+  { at = [0, 0, 0], block = "piston[facing=up]" },          # P0
+  { at = [0, 1, 0], block = "sticky_piston[facing=down]" }, # S1
+]
+trigger = { kind = "pulse", block = "redstone_block", at = [0, -1, 0], placed_before_tick = 1, removed_after_tick = 1 }
+win = { kind = "flying", detect = "state repeats shifted (exact snapshot, hash prefilter)", also = ["dead", "loop_in_place", "undecided", "out_of_scope"], tmax = 400 }
+
+[defaults.geometry]
+kind = "column"
+start = [0, 2, 0]                            # digit i of the tower goes to start + i*dir
+dir = [0, 1, 0]
+encoding = "varlen-base-k"                   # raw index = sum(k^l, l < L) + sum(d[i] * k^i): length 1..lmax, little endian
+trailing_air = false                         # a tower never ends with air (it would be the shorter tower)
+
+[alphabets.A]                                # code -> block state; digit = position in `alphabet` of the run
+od = "observer[facing=down]"
+ou = "observer[facing=up]"
+nb = "note_block"
+gl = "glass"
+la = "redstone_lamp"
+ss = "sandstone"
+
+[alphabets.B]
+od = "observer[facing=down]"
+ou = "observer[facing=up]"
+pu = "piston[facing=up]"
+ai = "air"
+pd = "piston[facing=down]"
+rs = "redstone_block"
+nb = "note_block"
+
+[prunes]                                     # status: P = proved in Lean, H = unproved necessary condition
+opt1 = { status = "H", text = "air gaps: an air digit must be bridged (series B)" }
+opt2 = { status = "H", text = "push limit (chain <= 12) and reachability of the moving part" }
+s1_requeue = { status = "H", text = "series A: P0 must be re-powered: d0 = ou, or d0 in {nb,la,ss} and d1 = ou (0 violations on ~140k pruned towers, umbrute `C`)" }
+
+# ---- series A: tower over solid blocks, max height 11 (push limit) ----
+[[run]]
+id = 1
+alphabet_set = "A"
+alphabet = ["od", "ou"]
+new = ["od", "ou"]                           # a tower must contain one of these (skips towers of earlier runs)
+depends = []
+lmax = 11
+prune = ["opt1", "opt2"]                     # runs 1-3 ran before s1_requeue existed
+
+[[run]]
+id = 2
+extends = 1
+alphabet = ["od", "ou", "nb", "gl"]
+new = ["nb", "gl"]
+depends = [1]
+
+[[run]]
+id = 3
+extends = 2
+alphabet = ["od", "ou", "nb", "gl", "la"]
+new = ["la"]
+depends = [2]
+prune = ["opt1", "opt2", "s1_requeue"]
+prune_note = "mixed: resumed with the new umbrute mid-run, s1_requeue applies to most chunks (pruned share 14% in the first quarter of the index range, ~70% after); DB runs.params of run 3 does not record it"
+
+[[run]]
+id = 4
+extends = 3
+alphabet = ["od", "ou", "nb", "gl", "la", "ss"]
+new = ["ss"]
+depends = [3]
+prune = ["opt1", "opt2", "s1_requeue"]
+
+# ---- series B: tower with pistons and air, height cap 12 (a choice: pistons break the push-limit bound) ----
+[[run]]
+id = 5
+alphabet_set = "B"
+alphabet = ["od", "ou", "pu", "ai"]
+new = ["pu", "ai"]
+depends = [1]
+lmax = 12
+prune = ["opt1", "opt2"]
+
+[[run]]
+id = 6
+extends = 5
+alphabet = ["od", "ou", "pu", "ai", "pd"]
+new = ["pd"]
+depends = [5]
+
+[[run]]
+id = 7
+extends = 6
+alphabet = ["od", "ou", "pu", "ai", "pd", "rs"]
+new = ["rs"]
+depends = [6]
+
+[[run]]
+id = 8
+extends = 7
+alphabet = ["od", "ou", "pu", "ai", "pd", "rs", "nb"]
+new = ["nb"]
+depends = [7]
+
+# ---- launcher: how the GUI's "BF manage" tab starts the search (the generation script and its options) ----
+[launcher]
+script = "../../../pinhole/pinhole.py"       # relative to this file; run with the GUI's python, unbuffered (-u)
+db_flag = "--db"                             # the tab passes [results].db with this flag
+status = ["--status"]                        # args that print the database state and exit
+progress = '\[[#-]+\]\s+(?P<pct>[\d.]+)%\s+(?P<text>.*)'   # regex of the progress line (redrawn with \r)
+prompt = '\? \[y'                            # regex of a question waiting for y/n on stdin
+default_mem_gb = 6                           # memory cap (systemd MemoryMax) proposed by the tab
+default_nice = 10
+
+[[launcher.option]]
+flag = "--start-run"
+type = "int"
+default = 0
+min = 0
+max = 8
+omit = 0                                     # value that means "do not pass the flag"
+help = "first run (0 = first incomplete run)"
+
+[[launcher.option]]
+flag = "--workers"
+type = "int"
+default = "cpus-2"
+min = 1
+max = 256
+help = "parallel umbrute workers (each ~tens of MB)"
+
+[[launcher.option]]
+flag = "--chunk-sec"
+type = "float"
+default = 0.5
+min = 0.05
+max = 60
+help = "batch size: target seconds per batch = max work lost by a crash"
+
+[[launcher.option]]
+flag = "--est-sec"
+type = "float"
+default = 6.0
+min = 0.5
+max = 600
+help = "seconds all workers spend measuring the next run for the estimate"
+
+[[launcher.option]]
+flag = "--tmax"
+from = "win.tmax"                            # BF manage fills the option from the launched run's config
+type = "int"
+default = 400
+min = 1
+max = 100000
+help = "gt before an attempt counts as undecided (must match the db's runs)"
+
+[[launcher.option]]
+flag = "--y0"
+from = "origin.1"                            # BF manage fills the option from the launched run's config
+type = "int"
+default = 64
+min = -64
+max = 319
+help = "world y of P0 (must match the db's runs)"
+
+[[launcher.option]]
+flag = "--lmax-b"
+type = "int"
+default = 12
+min = 1
+max = 40
+help = "max tower height in runs 5-8 (must match the db's runs)"
+
+[[launcher.option]]
+flag = "--no-s1-prune"
+type = "bool"
+default = false
+help = "series A: also simulate the towers pruned by s1_requeue"
+
+[[launcher.option]]
+flag = "-y"
+type = "bool"
+default = false
+help = "accept every run without asking"

@@ -210,7 +210,7 @@ theorem serverTickPhased_run (n : Nat) (s : St) : ((serverTickPhased n).run s).2
   all_goals simp_all
 
 def simulate (label : String) (init trig : List (Pos × BS)) (fires bumps : List Pos) (fp : Option Pos)
-    (target : List (Pos × BS)) (m : Nat) : Run := Id.run do
+    (target : List (Pos × BS)) (m : Nat) (pulse : List Pos := []) : Run := Id.run do
   let mut s := (do for (p, b) in trig do poke 100000 p b
                    for p in fires do scheduleTick p .observer 2
                    for p in bumps do bump 100000 p : M Unit).run (St.ofList init) |>.2
@@ -224,6 +224,7 @@ def simulate (label : String) (init trig : List (Pos × BS)) (fires bumps : List
     let (marks, s') := (serverTickPhased 100000).run s
     let tl := logJs s' marks.head!.1 marks
     s := s'
+    if t == 0 then s := ((do for p in pulse do poke 100000 p .air : M Unit).run s).2   -- `pulse`: the poked block lasts 1 gt
     let (c1, s1, w) := scanBox cache s box
     cache := c1; s := s1
     box := if w.isEmpty then box else boxOf w
@@ -243,6 +244,7 @@ def main (args : List String) : IO UInt32 := do
   let mut fires : List Pos := []
   let mut bumps : List Pos := []
   let mut auto := true
+  let mut pulse : List Pos := []
   for l in (← IO.FS.lines tf) do
     let l := l.trimAscii.toString
     if l.isEmpty || l.startsWith "#" then continue
@@ -250,6 +252,10 @@ def main (args : List String) : IO UInt32 := do
       match parseLine r.toString with
       | .ok v => trig := trig ++ [v]
       | .error e => IO.eprintln s!"ERROR {e}"; return 2
+    else if let some r := l.dropPrefix? "pulse " then   -- `pulse x y z`: redstone block placed before tick 1, removed after it
+      match (r.toString.splitOn " ").filterMap (·.toInt?) with
+      | [x, y, z] => trig := trig ++ [(⟨x, y, z⟩, .redstoneBlock)]; pulse := pulse ++ [⟨x, y, z⟩]
+      | _ => IO.eprintln s!"ERROR bad trigger {l}"; return 2
     else if l == "noauto" then auto := false
     else if let some (r, upd) := (l.dropPrefix? "fire ").map (·, false) <|> (l.dropPrefix? "update ").map (·, true) then
       match (r.toString.splitOn " ").filterMap (·.toInt?) with
@@ -262,7 +268,7 @@ def main (args : List String) : IO UInt32 := do
   let t0 ← IO.monoNanosNow
   let mut tasks : List (Task Run) := []
   if !trig.isEmpty || !fires.isEmpty || !bumps.isEmpty || obs.isEmpty then
-    tasks := [Task.spawn fun _ => simulate "manual" start trig fires bumps none target m]
+    tasks := [Task.spawn fun _ => simulate "manual" start trig fires bumps none target m pulse]
   for p in obs do
     tasks := tasks ++ [Task.spawn fun _ => simulate s!"observer {p.x} {p.y} {p.z}" start [] [p] [] (some p) target m]
   let runs := tasks.map Task.get

@@ -1,0 +1,1 @@
+pin-hole brute force run 8, index 16478867, tower (bottom first, above S1) nb.ou.ou.ou.pu.nb.rs.pd.ou: FLYING MACHINE p=19
