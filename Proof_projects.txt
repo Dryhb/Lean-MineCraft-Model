@@ -1,0 +1,120 @@
+# Proof work (that may be interesting)
+
+
+1. "can u say something about our theory that backwards extension is basically an engine and vice versa, one makes the other possible like chicken and an egg" (KK said, idk what it means lol)
+
+
+2. is 2 pistons the smallest amount of pistons for an engine? (with slime, whats the limit without slime? i know that engines with just 5 sticky pistons exist, but whats the limit?)
+==> Partially solved with redstone block as power source : 2 piston vertical w/ slime [samnrad] (https://discord.com/channels/770358260905148416/770360947616514138/1576499383376285866), 2 piston horizontal w/ slime [FloppyDonkey] (https://discord.com/channels/770358260905148416/770360947616514138/1576506979524943994).
+==> Partially solved with observer as power source : 2 piston horizontal one observer [Pingu] (https://discord.com/channels/770358260905148416/770360947616514138/1576591797784678570), classic 10gt engine for 2 piston 2 observers, 2 piston vertical one observer [Pingu] (https://discord.com/channels/770358260905148416/770360947616514138/1576591797784678570)
+==> Partially solved with detector rail as power source : 2 piston horizontal [Pingu] (https://discord.com/channels/770358260905148416/770360947616514138/1576591359165604011)
+==> Improvement for slimeless engine : 3 piston vertical (https://www.youtube.com/watch?v=sWYkDvhJGQo)
+
+--> updated 2. : Is it possible to make a slimeless engine with 2 pistons only ? If not, what is the minimum ?
+
+
+3. whats the smallest pin-hole size of an engine - 2 (hole it can fly through)? currently the best one is 3
+Need some formal definition of pin-hole : ?
+==> Any machine with slime (example caterpillar), has a pin-hole size of at least 4 : the slime sticks to all directions perpendicular to travel. So engine must be slimeless.
+Solved as-is with slimeless 3 piston vertical engine (https://www.youtube.com/watch?v=sWYkDvhJGQo), almost pinhole 1 too but middle piston extends.
+--> updated 3. : smallest pin-hole size engine = 2 for horizontal engines ? And pin-hole = 1 for vertical engines ?
+==> Can prove 1 for horizontal is impossible (we may already have the proof in lean) : either a. backmost piston is front facing, then no blocks are behind him [P] (otherwise they get left behind = not part of the engine) so power must come from the front but no block can power a piston through its head horizontally [P?] so impossible, or b. backmost piston is backfacing, then it can pull one block [P, slimeless] (if >2 blocks then impossible) which cannot power that piston, so its power must come from RIGHT behind him (aka frontwards), repeat argument on the piston after that frontwards (must exist at least one by requirement of >=2 pistons) : it will have to pull >=2 blocks which is impossible, so backwards facing backmost piston is impossible ==> pinhole of 1 is impossible.
+==> For vertical, let's say going up. 
+The bottom block needs to be pulled [cannot move itself up] from above by a sticky piston, this requires that the 2nd block up be a sticky piston [S1]. 
+Same reasoning on the sticky piston [S1], it needs to move up so either 
+    a.  it is pulled from above by another sticky [S2], or 
+        If a. then, we have from bottom to top : a block [B0], sticky piston facing down [S1], sticky piston facing down [S2]. 
+            Same logic on [S2], it needs to move up so either :
+                I.  it is pulled from above by another sticky [S3], or 
+                II. pushed from below which is only possible if B0=piston facing up but in that case, for a 1-pin-hole engine, 
+                    there is no way to power that bottom piston since it is at least 3 blocks from a power source ==> [S2] not possible to be pushed up
+            so has to be pulled by [S3]. 
+                But now with B0,S1,S2,S3, there is no way for S1 to activate to pull [B0] so [S3] must not exist. For [S3] to not exist, 
+    b.  it is pushed from below, having the bottom-most block a piston facing up. 
+
+So bottom block has to be a piston facing up [P0], and above a sticky piston facing down [S1], above needs to be the source of power for [P0], it can be
+    a. an observer facing down
+    b. a redstone block
+    c. a solid block with an observer facing down on top of it, hard powering it.
+For [P0] to extend and not have [S1], we need : 
+    1. [S1] not powered, [P0] powered 
+        Impossible by the situation's geometry : how to show that ? Enumeration of cases...
+    2. [S1] not able to extend, [P0] powered
+        Since both will be powered, only possibility is to have [P0] when [S1] cannot extend.
+        For [P0] to extend, it needs to not be extended. Then there is no block that can prevent [S1] to push away [P0] downwards.
+Need to be on 'cooldown' ? :thinking:
+not sure how to close this
+Anyway we can be sure that the machine starts with [P0] and  [S1] above, we can probably bruteforce the blocks above to find if any are a flying machine, the blocklist : 
+Run 1 : observer facing down, observer facing up
+Run 2 : Run 1 + noteblock, glass
+Run 3 : Run 2 + redstone lamp
+Run 4 : Run 3 + sandstone
+For all runs up to this point, the push limit is imposed by the [P0] push, so there is only 11 blocks to choose at maximum.
+Run 5 : Run 1 + piston facing up, air
+Run 6 : Run 5 + piston facing down, 
+Run 7 : Run 6 + redstone block
+Run 8 : Run 7 + noteblock
+
+Ultimate run that would take too long :c == Run all : observer facing down, observer facing up, observer facing east, 
+            piston facing up, piston facing down, sticky piston facing up, sticky piston facing down, 
+            redstone block, noteblock, glass, sandstone, trapdoor
+
+Will need quite the optimizations to be able to run that lol.
+Relate to block by their y value, y=1 for [S1], y=0 for [P0], and y>=2 for the block column.
+Optimizations possible : 
+    1. no air gap that is not sustainable : for any air block at block B, it must have a piston facing into itself : downards from B+1 or upwards from B-1. Otherwise, it will crash and not separate again, leading to a configuration already seen + not valid flying machine (no state translation).
+    2. push limit accounting : max 12 blocks in front a upwards facing piston, sticky can pull up only one block. This restricts the height of towers vs position of pistons.
+    3. Disconnected components : if blocks with y>=B never communicate in any way to blocks with y <= B [by not transmiting a redstone signal, or a push limit / pushability change] then they can be replaced by sandstone (block with no action).
+Trigger is always the same, it is to trigger an extension of [P0] (observer pulse from below or redstone block existing for 1gt from below). [P0] is a normal piston so no 0-tick issues with the trigger.
+
+
+For any run in Run i = Run j + [blocklist], do not repeat Run j so it has to contain at least one of the new exclusive blocks from [blocklist] from Run i
+
+Did some brute forcing and found a magic example ! observer up.lamp.lamp.obsv up.lamp.obsv up.obsv up.obsv up.lamp.obsv up.obsv up   it is push limit 12, no clocks. Not understood how it works but wow ! 
+==> Solved for horizontal, vertical upwards pinhole 1 engines is the minimum and exist. (more examples found with other inline pistons...)
+
+Update 3. --> smallest pin-hole size engine = 2 for horizontal engines ?
+Pinhole<4 so slimeless. Make a horizontal engine going in direction d, let's take +x as example. Then we'll count blocks by their x coordinate, from x=0 at the back-most block, and z=0 or z=1. (take pinhole 2wide 1 high)
+Machine representation left to right is +x, [abcd|effg] is block a then b ... along +x for first row, block e then f ... for second row. ordering is not important for horizontal due to plane reflection across z
+Notes : it is not possible to move a block from one row to another. It is possible to have a power connection between rows. Both rows maybe not be aligned in terms of the backmost block.
+Backmost block z=i is either 
+    a. a piston facing d, which needs to be pulled, imposing a sticky at x=1,z=i.
+    b. a block, then that block needs to be pulled, imposing a sticky at x=1,z=i.
+        That sticky needs to move in direction d, so it has to 
+            I.  be pushed by the block at x=0,z=i ==> case a.; or
+            II. be pulled from behind, imposing a sticky piston at x=2,z=i.
+                That piston needs to move in direction d, so it has to
+                    A. be pushed by the block at x=0,z=i ==> case a. reduce
+                    B. be pulled from behind, imposing a sticky piston at x=2, z=i
+
+
+
+4. Smallest number of redstone dust u need for an engine is 3? 
+==> Solved as-is : 2 piston one observer engine vertical/horizontal [Pingu] (https://discord.com/channels/770358260905148416/770360947616514138/1576591797784678570)
+Improved by 2 piston 1 detector rail (1 dust> 6 rails so 1/6 dust per rail !)[Pingu] (https://discord.com/channels/770358260905148416/770360947616514138/1576591359165604011).
+--> updated 4. : is an engine possible to do with 2 redstone dust ?
+==> Need 2 pistons at least so that is all the redstone dust allowed. Power source that use redstone dust are forbidden then (rsblock, observer, detector rail, redstone torch, comparator, repeater)
+Power sources left, in 3 categories :
+ - unmovable : sculk sensor & calibrated sculk sensor, trapped chest, jukebox
+ - destroyed upon move : lever, wooden button, stone button, pressure plates (all), tripwire hook
+ - valid : lightning rod.
+unmovable and destroyed require a player to action the pistons (then it's possible, example :lever trigger), otherwise only lightning rod is maybe possible. Not in model currently so unknwon ==> investigate but last chance at 2 redstone dust / engine !
+
+5. is this possible? (https://discord.com/channels/1272115372312629248/1273130537241939988/1273130537241939988) ⁠to have a row of extending pistons infront of every row in slimeless flying machine.
+--> updated : is a slimeless engine able to continue moving by traversing a 12-thick wall ?
+Need to update model to have detector rails and minecarts (so entities), big addition, maybe a separate 1.5 slimeless engine model would be interesting.
+
+
+
+6. is 4 way engine possible in 1.8 (no observers)?
+1.8 palette includes piston, sticky, slimeblock, redstone blocks, detector rail, solid block, unmovable block, transparent block, walls. (missing intersting stuff ?)
+First have to properly define 4 way engine : 
+ Def A : there exist 4 different vectors v_i (i=1,2,3,4) with associated period T_i where the same block configuration is a flying machine for each i with (displacement, period) = (v_i, T_i)
+ Def B : block configuration is a flying machine is all four horizontal cardinal directions
+ Def C : There exist 4 orthogonal directions v_i (i=1,2,3,4) that the block configuration is a flying machine.
+
+
+
+
+
+

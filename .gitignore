@@ -47,3 +47,13 @@ ai/research/*/*.w*.txt
 .DS_Store
 # temporary compatibility link (old path of ai/testing)
 /testing
+
+# --- brute-force search data (heavy / local; exports in problem/*/extracts/ ARE kept) ---
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3.lock
+ai/testing/bruteforce/problem/.trash/
+ai/testing/bruteforce/problem/**/.*.autosave
+ai/testing/bruteforce/problem/**/*.bak
+bfdriver.log

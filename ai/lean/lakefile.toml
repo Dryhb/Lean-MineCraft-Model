@@ -23,3 +23,7 @@ root = "UM.SearchMain"
 [[lean_exe]]
 name = "umsearch3"
 root = "UM.SearchRS3"
+
+[[lean_exe]]
+name = "umbrute"
+root = "UM.BruteMain"

@@ -1,0 +1,122 @@
+# BF problems tab: feature status (2026-12-03, second pass: autosave, housekeeping, generic driver)
+
+Tab `BF problems` of the test bench GUI (`ai/testing/gui.py` > Tabs). Code: `bruteforce/problemtab.py` (Qt editor),
+`bruteforce/problems.py` (config semantics, validation, TOML writer, engine registry), `bruteforce/ui.py` (hover glossary).
+Config files: `bruteforce/problem/<name>/problem.toml` (format `um-bf-problem/1`).
+
+Legend:
+- **Working**: does what it says end to end, checked in a headless GUI test.
+- **Partial**: works, with a stated limitation.
+- **Prototype**: runs end to end through the generic driver, but with a slow or fake simulator (the real fast simulator is open:
+  language not chosen; it plugs in through `WORKER_PROTOCOL.md`).
+- **Placeholder**: UI and config field exist and are validated, but nothing executes them yet (a hook for later work).
+- **Info only**: stored or shown, no effect on any computation.
+
+## Problem-level editing
+| Feature | Status | Notes |
+|---|---|---|
+| Open problem (combo of `problem/*/problem.toml`) | Working | asks before discarding unsaved edits; reopens the last problem at start (QSettings) |
+| **Autosave / crash recovery** | Working | unsaved edits -> `.problem.toml.autosave` next to the file (1.5 s after the last edit, atomic write); opening a problem with a differing autosave offers Restore / Delete / Cancel (keep it); removed on save, revert, discard. Status shows "autosaved hh:mm:ss" |
+| Unsaved marker in the tab title (`BF problems *`), close guard (Save / Discard / Cancel when the GUI closes) | Working | |
+| Rescan (problem list), Restore deleted... (from `problem/.trash/`), Load .bak (version before the last save, as unsaved edits) | Working | |
+| Buttons enabled only when they apply (Save / Revert / Changes when dirty, Undo / Redo at the ends, run buttons with a run selected) | Working | |
+| Splitter sizes remembered | Working | QSettings `UltimateModel/testbench` |
+| New problem (template with defaults, alphabet set A = od, ou) | Working | new folder `problem/<name>/`; engine defaults to `lean-generic` (prototype, slow; switch to mock to test the pipeline) |
+| Copy problem | Working | results db reset to `results.sqlite3` so two problems never share results |
+| Delete problem | Working | moves the folder to `problem/.trash/<name>_<time>`; result dbs outside the folder untouched |
+| Problem page: name, title, description, results db path, outcome codes | Working | codes are used by BF results / extract / manage |
+| Alphabets page: sets, codes, block states, picker, red = not in the model | Working | block set = the model's (`tools/decode.py`, MODEL_VERSION); property values checked |
+| Prunes page: name, status P/H, text | Info only | rules implemented by name: umbrute (Lean) and `prunes.py` (generic driver, Python ports, 0 mismatches vs the Lean results on 47,678 sampled indices of runs 2, 4, 5, 6) |
+| Launcher page: script, db flag, status args, progress / prompt regexes, option table | Working | drives the BF manage form |
+| Launcher option "run field" (`from`, e.g. `--tmax` <- `win.tmax`) | Working | BF manage fills the option when a run is chosen or launched; validated against every run |
+| Save (plain TOML, `.bak`, round-trip check, Ctrl+S) | Working | hand-written comments are lost (asks first; old file kept as `.bak`) |
+| Revert, Undo / Redo (200 snapshots, Ctrl+Z / Ctrl+Shift+Z) | Working | text fields keep their own Ctrl+Z while focused; use the buttons there |
+| Changes... (unified diff of unsaved edits) | Working | |
+| Keyboard: Ctrl+S, Ctrl+Z / Ctrl+Shift+Z, F5 (reload results db), Ctrl+F (run filter); in the tree: Delete, Ctrl+D (copy run), Alt+Up / Alt+Down | Working | |
+| Run filter (text box above the tree) | Working | matches the run label (id, alphabet, extends, progress) |
+
+## Runs
+| Feature | Status | Notes |
+|---|---|---|
+| Add / copy / remove / reorder runs | Working | remove refused while another run extends or depends on it |
+| Inheritance: Defaults <- `extends` chain <- run, per field (override checkbox) | Working | geometry, trigger, win, model are inherited / overridden as a whole table |
+| Defaults page: per-field "in defaults" checkbox | Working | unchecked = not defined in `[defaults]` (each run must set it) |
+| Change run id (references in extends / depends follow) | Working | |
+| `depends` + `new` (must_extend), "auto" new | Working | auto = codes whose block state is in no dependency's alphabet (sets may differ) |
+| Alphabet: set + checked codes in digit order (up / down) | Working | |
+| Geometry `column` (start + i*dir, lmax) | Working | the only geometry umbrute can search |
+| Geometry `cells` (explicit slot list) | Prototype | searchable with the generic driver (mock / lean-generic / external); prunes need a vertical column |
+| Encoding `varlen-base-k` | Working | |
+| Encoding `fixed-base-k` | Prototype | same as cells |
+| Origin, placement `silent` | Working | other placement modes: none defined |
+| Constant blocks: table, picker, import litematic / test case (origin offset) | Working | blocks outside the model are imported and shown in red |
+| Trigger `pulse` (redstone block, 1 gt) | Working | umbrute, umtest, test cases |
+| Trigger `fire`, `update`, `poke` | Prototype | generic driver + lean-generic (umtest trigger line); umbrute supports only the pulse |
+| Pulse longer than 1 gt | Placeholder | editable, rejected by validation (umtest `pulse` = 1 gt) |
+| Win `flying` (+ tmax) | Working | umbrute |
+| Win `dead` (min gt) | Working (generic driver) | dead after >= min gt -> row code `win` (254) in table special |
+| Win `custom` (hook `hooks.<module>:<function>(record) -> bool`) | Working (generic driver) | called in the driver on every simulated state, whatever the worker's language; examples in `hooks/example.py`; hook import checked by validation |
+| Records gt, period, t0, velocity, zt, runtime | Working (umbrute); Prototype (lean-generic: zt always 0) | |
+| Record `trace` | Working (generic driver) | traces of winning states in table `traces` (zlib JSON), at most `win.trace_limit` (default 100) per run; BF results > right-click > Open stored trace |
+| Prunes per run + note | Partial | names checked against the Prunes table and the engine's list; the rules themselves live in the engine |
+| Engine `umbrute` + version field | Working | check lists exactly why a run cannot be run (geometry, constant, trigger, alphabet prefix of series A/B, win, prunes, records) |
+| Engine `mock` | Working (fake results) | `bfworker_mock.py`: deterministic fake outcomes; tests formats, calls, db, tabs. NEVER real results |
+| Engine `lean-generic` | Prototype | `bfworker_umtest.py`: one `umtest` per state (~100 att/s on 10 workers). On run 1 (4,094 states) it gives the same outcome class as umbrute for all states, the same gt for 66 / 77 dead ones (11 are 1 gt lower: the period finder dates death from the last block change) |
+| Engine `external` | Working (protocol) | any program speaking `WORKER_PROTOCOL.md`; `model.command` = its argv |
+| Engine `gpu` | Placeholder | same protocol; needs `model.command` once a GPU worker exists |
+| Model `command` field (worker argv override) | Working | protocol engines only |
+| Run identity in the db | Working (generic driver) | `runs.params` stores run_hash, engine, worker + version, the resolved config; resume refused if the hash differs; validation compares the stored hash (pinhole.py runs: only vs the last save) |
+
+## Per-run tools (preview group, unsaved edits included)
+| Feature | Status | Notes |
+|---|---|---|
+| Summary: inherits from, raw space, after `new`, slots, k, run hash | Working | after `new` = exact count before prunes |
+| CPU-time estimate | Partial | raw space x measured CPU ms per raw index of a results-db run (this run, else a dependency, else the latest); ignores how the prune ratio changes between runs |
+| Results link: done %, flying count (tree + summary), raw-total mismatch | Working | results db read-only, reloaded on open / "Reload results db" |
+| "Definition changed" warning for runs with results (hash vs last save) | Working | also lists runs that inherit the change |
+| Show state (index -> codes and blocks) | Working | |
+| Codes -> index (find a known state) | Working | inverse of Show state (checked against the db: flying machine `ou.pu.ou.ou.nb.ou.od.pd.ou` = 15,816,193) |
+| View 3D (constant + state + trigger block) | Working | temporary litematic in the 3D viewer |
+| View layout (constant + every slot as glass + trigger block) | Working | up to 4096 slots |
+| Simulate (umtest, one sample, trace in the 3D viewer) | Working | max ticks = min(tmax, 300) |
+| Add as test (`<problem>_<run>_<index>`) | Working | Tests tab; trigger from the config |
+| Export run (standalone problem file, resolved) / Import run | Working | import copies the alphabet set (renamed on conflict) and the prunes; clears depends; records `imported_from` |
+| Launch run | Working | engine check, then BF manage with the right driver (umbrute -> the problem's [launcher] script; protocol engines -> bfdriver.py) and start-run (+ run fields) filled; the user presses Start |
+| Runs overview page (all runs: alphabet, new, slots, spaces, engine, done %, flying, hash, edited) | Working | double-click opens the run |
+
+## Validation (bottom list, live)
+| Check | Status |
+|---|---|
+| duplicate ids, extends cycles, unknown runs in depends, depends on a later run | Working |
+| codes not in the alphabet set, `new` not in the alphabet, empty `new` with depends, `new` vs auto | Working |
+| block states outside the model (alphabets, constant blocks), slots overlapping constant blocks | Working |
+| geometry / encoding / trigger / win / record / engine kinds, trigger replayable | Working |
+| engine can / cannot run the run (error, planned engines: warning); custom win hook importable; win dead/custom on umbrute (warning) | Working |
+| prunes that are hypotheses [H] (info) | Working |
+| launcher run fields exist | Working |
+| results identity: run hash stored in the db (generic driver) or definition changed since save, db raw total vs config | Working (needs the results db) |
+| level filter (errors / warnings / infos checkboxes with counts) | Working |
+
+## Hover help
+Labels, buttons, checkboxes, group titles and table headers of the four BF tabs get a tooltip for every glossary term in their text
+(`ui.GLOSSARY`: gt, zt, tmax, lmax, dir, origin, encoding, slots, k, raw space, run hash, extends, depends, must_extend, prunes, P/H,
+nice, memory cap, CPU quota, att/s, CPU h, WAL, ...). Option labels in BF manage show the option's help text.
+
+## Generic driver (BF manage > driver "generic driver (bfdriver.py)")
+`bfdriver.py --problem problem/<name>/problem.toml [--start-run N] [--only] [--workers N] [--chunk-sec S] [--est-sec S] [-y] [--db F] [--status]`
+reads the config (no hardcoded run table): enumeration and encodings, `new` filter, trailing air, prunes (`prunes.py`), adaptive batches,
+parallel protocol workers, same db schema / console / questions / Ctrl-C pause as pinhole.py (BF manage, results, extract work unchanged),
+plus win rows, traces and run identity. Runs with engine umbrute are skipped (pinhole.py runs them). Protocol: `WORKER_PROTOCOL.md`
+(JSON lines; a worker gets the resolved run as JSON, gets `sim` batches of states, answers outcomes). Python helper `workerlib.py`.
+Checked: mock runs 1-3 (pause / resume, hooks, traces, hash refusal), lean-generic run 1 vs umbrute (above).
+
+Safeguards (2026-12-04): one writer per database (`<db>.lock`, also taken by pinhole.py); a worker silent for `--worker-timeout`
+(600 s) is killed and the run stops cleanly; fake (mock) and real results are never mixed in one database; the run hash is canonical
+(order of prune / depends / new, unused win fields, trace_limit and the default placement do not change it); `model.command` uses shell quoting.
+
+## Known limitations
+- The real fast simulator is not written (by design: language open). lean-generic = umtest per state is ~10^3 slower than umbrute.
+- pinhole.py does not write run_hash / engine version: its runs are checked against the last saved config only.
+- Saving rewrites the file without comments (descriptions and notes belong in the fields: description, prune text, prune_note, help).
+- One results-db schema (pinhole.py's: runs / chunks / special) + table traces (generic driver).
+- Prunes need the pin-hole layout (vertical column, piston 2 below slot 0); other geometries run unpruned or are refused if a prune is set.

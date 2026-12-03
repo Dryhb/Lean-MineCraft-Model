@@ -1,0 +1,14 @@
+{
+ "triggers": [
+  {
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "kind": "fire"
+  }
+ ],
+ "notes": "",
+ "name": "obsrv stack",
+ "max_ticks": 20,
+ "auto_observers": true
+}
