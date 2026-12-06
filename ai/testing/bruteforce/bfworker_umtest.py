@@ -13,10 +13,13 @@ LEAN = os.path.join(os.path.dirname(TESTING), "lean"); UMTEST = os.path.join(LEA
 TMP = tempfile.mkdtemp(prefix="bfw_umtest_"); atexit.register(shutil.rmtree, TMP, True)
 
 
-def run(cfg, codes, ticks):
-    if not cfg.get("trigger_line"): raise ValueError("this trigger cannot be expressed for umtest")
+def run(cfg, codes, ticks, extra=None):
+    """extra (range mode re-checks, geometry shapes): {"blocks": [[x,y,z,name,props]] world coords, "trigger_line": str} replaces slots + trigger."""
+    tl = extra.get("trigger_line") or "" if extra else cfg.get("trigger_line")   # extra without trigger_line: no trigger at all (state without piston)
+    if tl is None: raise ValueError("this trigger cannot be expressed for umtest")
+    blocks = [tuple(b) for b in extra["blocks"]] if extra else workerlib.state(cfg, codes)
     w = lambda f, t: open(os.path.join(TMP, f), "w").write(t)
-    w("start.txt", "\n".join(decode.line(*b) for b in workerlib.state(cfg, codes)) + "\n"); w("trigger.txt", cfg["trigger_line"] + "\nnoauto\n"); w("end.txt", "")
+    w("start.txt", "\n".join(decode.line(*b) for b in blocks) + "\n"); w("trigger.txt", (tl + "\n" if tl else "") + "noauto\n"); w("end.txt", "")
     tr = os.path.join(TMP, "trace.json")
     if os.path.exists(tr): os.remove(tr)
     p = subprocess.run([UMTEST] + [os.path.join(TMP, f) for f in ("start.txt", "trigger.txt", "end.txt")] + [str(ticks), tr], cwd=LEAN, capture_output=True, text=True, timeout=600)
@@ -28,9 +31,9 @@ def run(cfg, codes, ticks):
 
 def simulate(cfg, items):
     out = []
-    for idx, codes in items:
+    for idx, codes, *extra in items:
         try:
-            t, oos = run(cfg, codes, cfg["tmax"])
+            t, oos = run(cfg, codes, cfg["tmax"], extra[0] if extra else None)
         except decode.Unsupported as e:
             out.append([idx, "oos", -1, f"unsupported: {e}"]); continue
         if oos: out.append([idx, "oos", -1, str(oos)[:200]]); continue

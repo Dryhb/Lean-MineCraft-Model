@@ -83,8 +83,9 @@ class ExtractTab(QWidget):
         if s.db and os.path.exists(s.db):
             try:
                 con = problems.connect(s.db)
-                try: s.dbp = problems.db_runs(con); fl = dict(con.execute("SELECT run, COUNT(*) FROM special WHERE code=? GROUP BY run", (s.prob.codes.get("flying"),)).fetchall())
+                try: s.dbp = problems.db_runs(con)
                 finally: con.close()
+                fl = {x["run"]: x["flying"] for x in problems.breakdown_of(s.db, s.prob.codes)}   # cached, preloaded by gui.py
             except Exception as e: s.info.setText(f"cannot read db: {e}"); fl = {}
         else: fl = {}
         tb = s.runs; tb.setRowCount(len(s.prob.runs)); ok = 0
@@ -155,7 +156,7 @@ class ExtractTab(QWidget):
     def add_tests(s, rows):
         made = []
         for c in rows:
-            cfg = s.ctx[c["run"]]
+            cfg = {**s.ctx[c["run"]], "trigger": c["trigger"]} if "trigger" in c else s.ctx[c["run"]]   # shapes: per-state trigger
             try: ok = s.add_test(s.name(c), c["blocks"], cfg["origin"], c["max_ticks"], f"brute force run {c['run']}, index {c['idx']}, tower {c['tower']}: {c['outcome']} gt={c['gt']} {c['info']}".strip(), problems.scenario_trigger(cfg))
             except ValueError as e: return QMessageBox.critical(s, "Add as test", str(e))
             made.append((s.name(c), ok))
@@ -164,7 +165,7 @@ class ExtractTab(QWidget):
     def replay(s, c):
         if s.rep and s.rep.isRunning(): return
         if not os.path.exists(UMTEST): return QMessageBox.information(s, "Replay", "umtest binary missing (cd ai/lean && lake build umtest)")
-        try: blocks, pl = problems.world(s.ctx[c["run"]], c["blocks"])
+        try: blocks, pl = problems.world({**s.ctx[c["run"]], "trigger": c["trigger"]} if "trigger" in c else s.ctx[c["run"]], c["blocks"])
         except ValueError as e: return QMessageBox.critical(s, "Replay", str(e))
         s.info.setText(f"replaying {c['tower']} for {c['max_ticks']} gt ..."); s.log(f"BF extract replay run {c['run']} {c['tower']}")
         s.rep = Replay(blocks, pl, c["max_ticks"])

@@ -49,3 +49,13 @@ A worker that answers nothing for `--worker-timeout` seconds (default 600; size 
 - Byte per raw index in table `chunks` (`dead` gt < 240 -> gt, >= 240 -> 240 + `special` row, flying 250, loop 251, undecided 252, oos 253,
   pruned 255), notable rows in `special`, win condition (`dead` with min_gt, `custom` hook) -> code `win` (254) rows, traces (record `trace`)
   in table `traces`, run identity (`runs.params`: run_hash, engine, version, resolved config), resume, progress line, estimates, prompts.
+
+## Range mode (native workers, e.g. bfworker_shapes.py / umshapes-c)
+A worker whose hello has `"ranges": true` decodes the indices itself:
+| direction | message |
+|---|---|
+| driver -> worker | `{"op": "range", "lo": a, "hi": b}` |
+| worker -> driver | `{"op": "done", "ms": wall_ms, "nsim": n, "data": base64 of one outcome byte per index a..b-1}` |
+The driver re-runs notable bytes (>= dead_long except loop / pruned / out_of_world) and a `--check-frac` sample on the Lean worker
+(`lean-generic`): `sim` items then carry a third element `{"blocks": [[x,y,z,name,props], ...] world coords, "trigger_line": "update x y z" or null}`
+that replaces the slots and the run's trigger.

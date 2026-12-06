@@ -46,6 +46,11 @@ def runs_summary(con, C):
     return out
 
 
+def summary_of(path, C):
+    """runs_summary() of the db at `path`, cached (problems.db_cached; preloaded in the background by gui.py)."""
+    return problems.db_cached(path, ("runs_summary", json.dumps(C, sort_keys=True)), lambda con: runs_summary(con, C))
+
+
 def query(con, prob, run, outcome, gmin, gmax, contains, order, limit):
     """-> (rows, truncated). row = dict(run, idx, tower, height, code, gt, info). run None = all runs of the problem found in the db;
     gmin/gmax None = open. gt of flying machines is -1 (never in a range unless asked: they are selected by outcome)."""
@@ -221,9 +226,7 @@ class ResultsTab(QWidget):
         s.lp.setText(s.path or "-")
         if not s.path or not os.path.exists(s.path): s.info.setText("no database yet (start the search: BF manage tab)"); s.sm = []; s.runs.setRowCount(0); s.hist(); return
         try:
-            con = connect(s.path)
-            try: s.sm = runs_summary(con, s.prob.codes)
-            finally: con.close()
+            s.sm = summary_of(s.path, s.prob.codes)
         except Exception as e:
             s.info.setText("cannot read db: %s" % e); return
         cur = s.run.currentText(); s.run.clear(); s.run.addItems(["all"] + [str(x["run"]) for x in s.sm if x["run"] in s.prob.runs]); s.run.setCurrentText(cur or "all")
@@ -309,7 +312,7 @@ class ResultsTab(QWidget):
     def add_tests(s, rows):
         C = s.prob.codes; made = []
         for r in rows:
-            cfg = s.prob.runs[r["run"]]
+            cfg = s.prob.state_cfg(r["run"], r["idx"])
             try: ok = s.add_test(s.name(r), s.prob.state(r["run"], r["idx"]), cfg["origin"], ticks_for(r, cfg, C),
                                  f"brute force {s.prob.name} run {r['run']}, index {r['idx']}, tower (bottom first) {r['tower']}: {describe(r['code'], r['gt'], C)} {r['info']}".strip(), problems.scenario_trigger(cfg))
             except ValueError as e: return QMessageBox.critical(s, "Add as test", str(e))
@@ -322,7 +325,7 @@ class ResultsTab(QWidget):
     def replay(s, r):
         if s.rep and s.rep.isRunning(): return
         if not UMTEST.exists(): return QMessageBox.information(s, "Replay", "umtest binary missing (cd ai/lean && lake build umtest)")
-        cfg = s.prob.runs[r["run"]]; t = ticks_for(r, cfg, s.prob.codes)
+        cfg = s.prob.state_cfg(r["run"], r["idx"]); t = ticks_for(r, cfg, s.prob.codes)
         try: blocks, trig = problems.world(cfg, s.prob.state(r["run"], r["idx"]))
         except ValueError as e: return QMessageBox.critical(s, "Replay", str(e))
         s.info.setText(f"replaying {r['tower']} for {t} gt ..."); s.log(f"BF results replay run {r['run']} {r['tower']}")

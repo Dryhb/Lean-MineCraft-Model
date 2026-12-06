@@ -57,3 +57,14 @@ ai/testing/bruteforce/problem/.trash/
 ai/testing/bruteforce/problem/**/.*.autosave
 ai/testing/bruteforce/problem/**/*.bak
 bfdriver.log
+
+# --- flat engine prototypes (build outputs) ---
+ai/flat/c/umflat
+ai/flat/c/umflat_big
+ai/flat/archive/gpu/
+
+# shapes geometry: placement tables cache (bruteforce/shapes.py, regenerated on demand)
+ai/testing/bruteforce/shape_tables/
+ai/flat/c/umpinhole
+ai/flat/c/umcases
+ai/flat/c/umshapes
