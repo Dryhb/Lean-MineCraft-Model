@@ -78,3 +78,28 @@ Disk: roughly 1 byte per raw index before compression (run 4: ~0.4 GB raw, far l
 - Coordinates matter for the model's HashMap order (ASSUMPTIONS L1): `--y0` is a modelling choice.
 - Trigger = redstone block pulse of 1 gt; the observer-pulse variant is not implemented.
 - Runs 5-8 height cap (12) is a choice: the push limit alone does not bound towers that contain pistons.
+
+## C engine mode (`--engine c`, 2026-12-05) — fast, umbrute stays the ground truth
+`python3 pinhole.py --engine c --workers 12 [--check-frac 1e-4] [--only-run N]` (build the C engine once: `ai/flat/c/build.sh`).
+- The locked C engine `ai/flat/c/umflat` computes every chunk (~40-60x faster than umbrute).
+- `umbrute` then RE-RUNS: every notable result (byte >= 240 except 251: dead >= 240 gt, FLYING, undecided, out of scope,
+  and 254 = the C build overflowed its fixed sizes) and a random fraction `--check-frac` (default 1e-4) of all other
+  indices (dead < 240 gt, loops in place, pruned). The byte stored is umbrute's; `special` rows come from umbrute only.
+- A C/umbrute difference: printed as CRITICAL, stored in table `cmismatch(run, idx, c_code, lean_code)`, umbrute's value kept.
+  Counts per run in table `ccheck(run, forced, sampled, mismatches)`; `--status` / the run report print them.
+- NOT re-run: the unsampled dead / loop / pruned bytes. They are trusted from C (see ai/flat/README.md, LIMITATIONS).
+Validation (2026-12-05, all 12 threads, fresh db, compared with this pinhole.sqlite3 made by umbrute):
+| run | raw indices | umbrute att/s (wall) | C mode att/s (wall) | result |
+|---|---|---|---|---|
+| 1 | 4,094 | 2,967 (1 s) | 44,026 (0.1 s) | bytes, specials, histogram identical |
+| 2 | 5,592,404 | 7,813 (715 s) | 610,464 (9 s) | identical |
+| 3 | 61,035,155 | 10,576 (1840 s) | 505,451 (30 s); 706,020 without S1 pruning (78 s) | all 19,455,498 towers umbrute simulated: identical (*) |
+| 5 | 22,369,620 | 4,715 (313 s) | 408,228 (3.6 s) | identical, 264 flying machines identical |
+(*) the stored run 3 was partly made before the S1 pruning existed (4,113,281 towers simulated there are pruned in a new
+run, a harmless setting difference): re-run with `--no-s1-prune`, every byte umbrute simulated matches. Runs 1-2 were made
+without S1 pruning: compare them with `--no-s1-prune`. 0 C/umbrute mismatches in 14,385 re-runs (266 notable + 14,119 random).
+Overhead of the re-runs (bench `ai/flat/c/bench_checks.py`, 1 process): forced re-runs ~0-2 %, `--check-frac 1e-4` ~ +1 %.
+GUI (2026-12-05): engine `umflat-c` in the BF problems registry (Simulator model dropdown); BF manage passes
+`--engine umflat-c --check-frac ...` from the problem's [launcher]. Problem `bruteforce/problem/pinhole_c` = copy of
+`pinhole` with only the simulator changed (db `pinhole/pinhole_c.sqlite3`, workers default = all hardware threads).
+Binary since the split (2026-12-05): `ai/flat/c/umpinhole` (engine/ + drv_pinhole.c), byte-identical to the locked `umflat` (ai/flat/README.md, compare_split.py).

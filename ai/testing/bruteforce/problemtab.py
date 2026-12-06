@@ -25,7 +25,7 @@ CODES = {"dead": "0..239 (= gt until dead)", "dead_long": 240, "flying": 250, "l
 FIELD_DEFAULTS = {"alphabet_set": "", "alphabet": [], "new": [], "lmax": 8, "origin": [0, 64, 0], "placement": "silent", "constant": [], "record": ["gt", "period", "t0", "velocity"],
                   "prune": [], "prune_note": "", "geometry": {"kind": "column", "start": [0, 1, 0], "dir": [0, 1, 0], "encoding": "varlen-base-k", "trailing_air": False},
                   "trigger": {"kind": "pulse", "block": "redstone_block", "at": [0, -1, 0], "placed_before_tick": 1, "removed_after_tick": 1},
-                  "win": {"kind": "flying", "tmax": 400}, "model": {"engine": "lean-generic", "version": ""}}
+                  "win": {"kind": "flying", "tmax": 400}, "model": {"engine": "lean-generic", "version": ""}, "world": {}, "budget": {}}
 COLORS = {"error": "#f7b5b5", "warning": "#ffd9a0", "info": "#d8e8ff"}
 
 
@@ -107,15 +107,28 @@ class GeometryW(QWidget):
         super().__init__(); f = QFormLayout(s); f.setContentsMargins(0, 0, 0, 0); s.extra = {}
         s.kind = QComboBox(); s.kind.addItems(problems.GEOMETRIES); s.start = XYZ(); s.dir = XYZ(-1, 1); s.cells = QPlainTextEdit(); s.cells.setMaximumHeight(80)
         s.cells.setPlaceholderText("one slot per line: x,y,z (relative to origin), filled in order"); s.enc = QComboBox(); s.enc.addItems(problems.ENCODINGS); s.ta = QCheckBox("trailing air allowed (varlen)")
-        for t, w in (("kind", s.kind), ("start", s.start), ("dir", s.dir), ("cells", s.cells), ("encoding", s.enc), ("", s.ta)): f.addRow(t, w)
+        s.comp = QSpinBox(); s.comp.setRange(1, 64); s.comp.setToolTip("shapes: number of face-connected components (type A = 1, B = 2, ...)")
+        s.gap = QSpinBox(); s.gap.setRange(0, 16); s.gap.setToolTip("shapes: max air cells between two linked components along the viewing axis (x or z)")
+        s.sizes = QComboBox(); s.sizes.addItems(["up_to", "exact"]); s.sizes.setToolTip("shapes: up_to = every sub-multiset of the budget (smaller machines too); exact = the whole budget only")
+        s.fac = CheckList(); s.fac.setToolTip("shapes: facings a piston may take (all 6 = no restriction)")
+        for t, w in (("kind", s.kind), ("start", s.start), ("dir", s.dir), ("cells", s.cells), ("encoding", s.enc), ("", s.ta), ("components", s.comp), ("gap", s.gap), ("sizes", s.sizes), ("piston facings", s.fac)): f.addRow(t, w)
+        for w in (s.comp.valueChanged, s.gap.valueChanged, s.sizes.currentTextChanged, s.fac.changed): w.connect(lambda *_: s.changed.emit())
         s.kind.setToolTip("\n".join(f"{k}: {v}" for k, v in problems.GEOMETRIES.items())); s.enc.setToolTip("\n".join(f"{k}: {v}" for k, v in problems.ENCODINGS.items()))
         for w in (s.kind.currentTextChanged, s.start.changed, s.dir.changed, s.cells.textChanged, s.enc.currentTextChanged, s.ta.toggled): w.connect(lambda *_: (s.vis(), s.changed.emit()))
     def vis(s):
-        col = s.kind.currentText() == "column"
+        k = s.kind.currentText(); col = k == "column"; sh = k == "shapes"
         for w in (s.start, s.dir): w.setEnabled(col)
-        s.cells.setEnabled(not col)
+        s.cells.setEnabled(k == "cells"); s.ta.setEnabled(not sh)
+        for w in (s.comp, s.gap, s.sizes, s.fac): w.setEnabled(sh)
     def get(s):
         d = dict(s.extra); d.update(kind=s.kind.currentText(), encoding=s.enc.currentText(), trailing_air=s.ta.isChecked())
+        if d["kind"] == "shapes":
+            d.update(components=s.comp.value(), gap=s.gap.value(), sizes=s.sizes.currentText())
+            fa = s.fac.get(); d.pop("facings", None)
+            if fa and len(fa) < 6: d["facings"] = fa   # all 6 = default (key absent)
+            for k in ("cells", "start", "dir", "trailing_air"): d.pop(k, None)
+            return d
+        for k in ("components", "gap", "sizes", "facings"): d.pop(k, None)
         if d["kind"] == "column": d.update(start=s.start.get(), dir=s.dir.get()); d.pop("cells", None)
         else:
             cells = []
@@ -126,11 +139,47 @@ class GeometryW(QWidget):
         return d
     def set(s, v):
         v = v or {}; s.extra = dict(v)
-        for w in (s.kind, s.enc, s.ta, s.cells): w.blockSignals(True)
+        for w in (s.kind, s.enc, s.ta, s.cells, s.comp, s.gap, s.sizes): w.blockSignals(True)
+        s.comp.setValue(int(v.get("components", 1))); s.gap.setValue(int(v.get("gap", 1))); s.sizes.setCurrentText(v.get("sizes", "up_to"))
+        s.fac.blockSignals(True); F = ["down", "up", "north", "south", "west", "east"]; s.fac.items(F, v.get("facings") or F); s.fac.blockSignals(False)
         s.kind.setCurrentText(v.get("kind", "column")); s.enc.setCurrentText(v.get("encoding", "varlen-base-k")); s.ta.setChecked(bool(v.get("trailing_air", False)))
         s.start.set(v.get("start", [0, 1, 0])); s.dir.set(v.get("dir", [0, 1, 0])); s.cells.setPlainText("\n".join(",".join(map(str, c)) for c in v.get("cells", [])))
-        for w in (s.kind, s.enc, s.ta, s.cells): w.blockSignals(False)
+        for w in (s.kind, s.enc, s.ta, s.cells, s.comp, s.gap, s.sizes): w.blockSignals(False)
         s.vis()
+
+
+class WorldW(QWidget):
+    """[world]: restricted box (size, corner `at` relative to origin) or unrestricted (empty table)."""
+    changed = Signal()
+    def __init__(s):
+        super().__init__(); f = QFormLayout(s); f.setContentsMargins(0, 0, 0, 0)
+        s.on = QCheckBox("restricted (blocks leaving the box end the state: out_of_world)"); s.size = XYZ(1, 4096); s.at = XYZ()
+        s.size.setToolTip("world box size per axis"); s.at.setToolTip("world box min corner, relative to origin (shapes: placements are centred in the box)")
+        for t, w in (("", s.on), ("size", s.size), ("corner (at)", s.at)): f.addRow(t, w)
+        s.on.toggled.connect(lambda *_: (s.vis(), s.changed.emit())); s.size.changed.connect(s.changed); s.at.changed.connect(s.changed); s.setToolTip(problems.WORLD)
+    def vis(s):
+        for w in (s.size, s.at): w.setEnabled(s.on.isChecked())
+    def get(s): return {"size": s.size.get(), "at": s.at.get()} if s.on.isChecked() else {}
+    def set(s, v):
+        v = v or {}
+        for w in (s.on, s.size, s.at): w.blockSignals(True)
+        s.on.setChecked(bool(v)); s.size.set(v.get("size", [16, 16, 16])); s.at.set(v.get("at", [-8, -8, -8]))
+        for w in (s.on, s.size, s.at): w.blockSignals(False)
+        s.vis()
+
+
+class BudgetW(QWidget):
+    """[budget]: max blocks per alphabet code (-1 = no limit). geometry shapes: the blocks to place."""
+    changed = Signal()
+    def __init__(s):
+        super().__init__(); s.g = QGridLayout(s); s.g.setContentsMargins(0, 0, 0, 0); s.sp = {}; s.setToolTip(problems.BUDGET)
+    def set_codes(s, codes, v):
+        while s.g.count(): w = s.g.takeAt(0).widget(); w and w.deleteLater()
+        s.sp = {}
+        for i, c in enumerate(codes):
+            b = QSpinBox(); b.setRange(-1, 999); b.setSpecialValueText("no limit"); b.setValue(int((v or {}).get(c, -1))); b.setPrefix(f"{c}: ")
+            b.valueChanged.connect(s.changed); s.g.addWidget(b, i // 4, i % 4); s.sp[c] = b
+    def get(s): return {c: b.value() for c, b in s.sp.items() if b.value() >= 0}
 
 
 class ConstantW(QWidget):
@@ -201,12 +250,14 @@ class TriggerW(QWidget):
         bw = QWidget(); bh = QHBoxLayout(bw); bh.setContentsMargins(0, 0, 0, 0); bh.addWidget(s.block, 1); bh.addWidget(pb)
         s.at = XYZ(); s.dur = QSpinBox(); s.dur.setRange(1, 1000); s.dur.setSuffix(" gt"); s.dur.setToolTip("pulse length (umtest pulse: exactly 1 gt)")
         s.desc = QLabel(); s.desc.setWordWrap(True)
-        for t, w in (("kind", s.kind), ("block", bw), ("at (rel. origin)", s.at), ("pulse length", s.dur), ("", s.desc)): f.addRow(t, w)
-        for w in (s.kind.currentTextChanged, s.block.textChanged, s.at.changed, s.dur.valueChanged): w.connect(lambda *_: (s.vis(), s.changed.emit()))
+        s.pist = QCheckBox("at = the piston chosen per state (geometry shapes: one update to one of the state's pistons)")
+        for t, w in (("kind", s.kind), ("block", bw), ("", s.pist), ("at (rel. origin)", s.at), ("pulse length", s.dur), ("", s.desc)): f.addRow(t, w)
+        for w in (s.kind.currentTextChanged, s.block.textChanged, s.at.changed, s.dur.valueChanged, s.pist.toggled): w.connect(lambda *_: (s.vis(), s.changed.emit()))
     def vis(s):
         k = s.kind.currentText(); s.block.setEnabled(k in ("pulse", "poke")); s.dur.setEnabled(k == "pulse"); s.desc.setText(problems.TRIGGERS.get(k, ""))
+        s.pist.setEnabled(k == "update"); s.at.setEnabled(not (k == "update" and s.pist.isChecked()))
     def get(s):
-        d = dict(s.extra); k = s.kind.currentText(); d.update(kind=k, at=s.at.get())
+        d = dict(s.extra); k = s.kind.currentText(); d.update(kind=k, at="piston" if k == "update" and s.pist.isChecked() else s.at.get())
         if k in ("pulse", "poke"): d["block"] = s.block.text().strip()
         else: d.pop("block", None)
         if k == "pulse": d.update(placed_before_tick=1, removed_after_tick=s.dur.value())
@@ -214,9 +265,10 @@ class TriggerW(QWidget):
         return d
     def set(s, v):
         v = v or {}; s.extra = dict(v)
-        for w in (s.kind, s.block, s.dur): w.blockSignals(True)
-        s.kind.setCurrentText(v.get("kind", "pulse")); s.block.setText(v.get("block", "redstone_block")); s.at.set(v.get("at", [0, -1, 0])); s.dur.setValue(int(v.get("removed_after_tick", 1)))
-        for w in (s.kind, s.block, s.dur): w.blockSignals(False)
+        for w in (s.kind, s.block, s.dur, s.pist): w.blockSignals(True)
+        at = v.get("at", [0, -1, 0]); s.pist.setChecked(at == "piston")
+        s.kind.setCurrentText(v.get("kind", "pulse")); s.block.setText(v.get("block", "redstone_block")); s.at.set(at if isinstance(at, list) else [0, 0, 0]); s.dur.setValue(int(v.get("removed_after_tick", 1)))
+        for w in (s.kind, s.block, s.dur, s.pist): w.blockSignals(False)
         s.vis()
 
 
@@ -302,12 +354,14 @@ class RunPage(QWidget):
         s.alpha = CheckList(ordered=True); s.newl = CheckList(extra=(("auto", s.auto_new),)); s.newl.setToolTip("a state must contain one of these (skips states of the dependencies). auto = blocks absent from every dependency")
         s.aset = QComboBox()
         s.lmax = QSpinBox(); s.lmax.setRange(1, 64); s.lmax.setToolTip("column: max tower length (slots)")
-        s.geo = GeometryW(); s.org = XYZ(); s.plc = QComboBox(); s.plc.addItems(problems.PLACEMENTS); s.cst = ConstantW(); s.trg = TriggerW(); s.win = WinW()
+        s.geo = GeometryW(); s.wld = WorldW(); s.bud = BudgetW(); s.org = XYZ(); s.plc = QComboBox(); s.plc.addItems(problems.PLACEMENTS); s.cst = ConstantW(); s.trg = TriggerW(); s.win = WinW()
         s.rec = CheckList(); s.rec.tips = problems.RECORDS; s.prn = CheckList(); s.pnote = QLineEdit(); s.mdl = ModelW()
         F = [("Block alphabet", [("alphabet_set", "alphabet set", wrap(s.aset, lambda: "" if s.aset.currentIndex() <= 0 else s.aset.currentText(), lambda x: s.aset.setCurrentIndex(max(0, s.aset.findText(x) if x else 0)), s.aset.currentTextChanged)),
                                  ("alphabet", "blocks (digit order)", wrap(s.alpha, s.alpha.get, lambda x: s.alpha.items(s.set_codes(), x or []), s.alpha.changed)),
-                                 ("new", "new (must_extend)", wrap(s.newl, s.newl.get, lambda x: s.newl.items(s.eff("alphabet") or [], x or []), s.newl.changed))]),
-             ("Geometry (where blocks may be placed)", [("geometry", "slots", wrap(s.geo, s.geo.get, s.geo.set, s.geo.changed)),
+                                 ("new", "new (must_extend)", wrap(s.newl, s.newl.get, lambda x: s.newl.items(s.eff("alphabet") or [], x or []), s.newl.changed)),
+                                 ("budget", "budget (max blocks)", wrap(s.bud, s.bud.get, lambda x: s.bud.set_codes(s.eff("alphabet") or [], x or {}), s.bud.changed))]),
+             ("Geometry (where blocks may be placed)", [("geometry", "slots / shapes", wrap(s.geo, s.geo.get, s.geo.set, s.geo.changed)),
+                                                         ("world", "world box", wrap(s.wld, s.wld.get, s.wld.set, s.wld.changed)),
                                                          ("lmax", "lmax", wrap(s.lmax, s.lmax.value, lambda x: s.lmax.setValue(int(x or 1)), s.lmax.valueChanged)),
                                                          ("origin", "origin (world)", wrap(s.org, s.org.get, s.org.set, s.org.changed)),
                                                          ("placement", "placement", wrap(s.plc, s.plc.currentText, lambda x: s.plc.setCurrentText(x or "silent"), s.plc.currentTextChanged))]),
@@ -366,7 +420,7 @@ class RunPage(QWidget):
         s.loading = False; s.update_summary()
     def refresh_lists(s):
         s.loading = True
-        for k in ("alphabet", "new"): w, _ = s.fields[k]; w.set(s.eff(k))
+        for k in ("alphabet", "new", "budget"): w, _ = s.fields[k]; w.set(s.eff(k))
         s.loading = False
     def override(s, k, on):
         if s.loading: return
@@ -425,7 +479,7 @@ class RunPage(QWidget):
             s.idx.setMaximum(max(0, min(problems.raw_space(c) - 1, 2 ** 31 - 1)))
         except Exception as e: s.summary.setText(f"cannot resolve: {e}")
     def state(s):
-        p, c = s.resolved(); i = s.idx.value(); return p, c, i, p.decode(s.own["id"], i), p.state(s.own["id"], i)
+        p, c = s.resolved(); i = s.idx.value(); return p, p.state_cfg(s.own["id"], i), i, p.decode(s.own["id"], i), p.state(s.own["id"], i)
     def show_state(s):
         try: p, c, i, codes, st = s.state()
         except Exception as e: return QMessageBox.warning(s, "State", str(e))
@@ -433,7 +487,7 @@ class RunPage(QWidget):
         QMessageBox.information(s, f"Run {s.own['id']} index {i}", f"codes (first slot first): {'.'.join(codes)}\n\n" + "\n".join(problems.bstr(b) for b in st) + f"\n\ntrigger: {problems.trigger_line(c) if c.get('trigger') else '-'} (world coords)")
     def view3d(s):
         try:
-            p, c, i, codes, st = s.state(); t = c.get("trigger", {})
+            p, c, i, codes, st = s.state(); t = c.get("trigger") or {}
             bl = list(st) + ([(*t["at"], *problems.parse_block(t["block"]))] if t.get("kind") in ("pulse", "poke") and t.get("block") else [])
             m = [min(b[j] for b in bl) for j in range(3)]; d = tempfile.mkdtemp(prefix="bf_preview_"); f = os.path.join(d, f"run{s.own['id']}_{i}.litematic")
             litematic.write(f, [(b[0] - m[0], b[1] - m[1], b[2] - m[2], b[3], b[4]) for b in bl if b[3] != "air"]); s.tab.open_view(f)
@@ -745,9 +799,7 @@ class ProblemTab(QWidget):
         try:
             db = problems.Problem(s.path, s.raw).db
             if db and os.path.exists(db):
-                con = problems.connect(db)
-                try: s.dbrows = {x["run"]: x for x in problems.breakdown(con, s.raw.get("results", {}).get("codes", CODES))}
-                finally: con.close()
+                s.dbrows = {x["run"]: x for x in problems.breakdown_of(db, s.raw.get("results", {}).get("codes", CODES))}
         except Exception as e: s.log(f"BF problems: results db not read: {e}")
     def import_run(s):
         if not s.raw: return

@@ -7,8 +7,16 @@ Same database schema, progress line, questions and Ctrl-C behaviour as pinhole/p
 
 Runs go in the config's list order from --start-run (default: first incomplete). After each run: results, estimate of the next one,
 `Start run N? [y = start / n = cancel]`; n skips that run and every run depending on it. Runs whose engine is not a protocol engine
-(umbrute -> pinhole.py) are skipped. The simulator is the worker's business; this file only enumerates, filters, batches and stores."""
-import argparse, json, os, queue, random, subprocess, sys, tempfile, threading, time, zlib
+(umbrute -> pinhole.py) are skipped. The simulator is the worker's business; this file only enumerates, filters, batches and stores.
+
+RANGE MODE (worker hello has "ranges": true, e.g. umshapes-c): the worker decodes and simulates whole index ranges itself (fast native
+code) and returns one byte per index. The driver then re-runs on the Lean ground truth (engine `lean-generic`, umtest) every notable
+result (byte >= dead_long except loop_in_place / pruned / out_of_world) and --check-frac of the others, like pinhole.py --engine c:
+the stored outcome is Lean's (for dead states only the class is compared and the native gt is kept: the native gt is umbrute's
+definition "nothing pending", the prototype Lean worker's is "blocks stop changing"). Differences: printed CRITICAL, table cmismatch.
+out_of_world (leaving the [world] box) is native-only: Lean has no world box, it is not re-run."""
+import argparse, base64, json, os, queue, random, subprocess, sys, tempfile, threading, time, zlib
+import numpy as np   # per-byte work (histograms, notable scans, sampling) in C: a Python loop per index caps the driver at one core
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(os.path.dirname(HERE), "pinhole"))
 import problems, prunes
 from pinhole import SCHEMA, fmt_n, fmt_t, gaps, complete, writer_lock   # same db schema and helpers as the pin-hole search
@@ -63,17 +71,19 @@ class RunLogic:
         s.varlen = c["geometry"]["encoding"] == "varlen-base-k" and not c["geometry"].get("trailing_air", False)
         bad = prunes.usable(c)
         if bad: raise SystemExit(f"run {run}: prunes not usable by the generic driver: {bad}")
-        s.prunes = [prunes.PRUNES[p][1] for p in c.get("prune", [])]
+        s.prunes = [prunes.PRUNES[p][1] for p in c.get("prune", []) if p in prunes.PRUNES]   # the others are native (range worker)
         C = prob.codes; s.C = C; s.DL = C.get("dead_long", 240); s.WIN = C.get("win", 254)
         s.BYTE = {"flying": C.get("flying", 250), "loop": C.get("loop_in_place", 251), "undecided": C.get("undecided", 252), "oos": C.get("out_of_scope", 253)}
         w = c["win"]; s.kind = w.get("kind", "flying"); s.min_gt = int(w.get("min_gt", 0))
         s.hook = problems.load_hook(w["hook"]) if s.kind == "custom" else None
         s.trace = "trace" in c.get("record", []); s.trace_limit = int(w.get("trace_limit", 100))
+        s.budget = dict(c.get("budget", {})) if c["geometry"].get("kind") != "shapes" else {}
 
     def keep(s, codes):
         if s.new is not None and not any(x in s.new for x in codes): return False
         st = [s.st[x] for x in codes]
         if s.varlen and st[-1][0] == "air": return False
+        if s.budget and any(codes.count(x) > k for x, k in s.budget.items()): return False   # [budget]: at most k blocks of code x
         return all(f(s.c, st) for f in s.prunes)
 
     def judge(s, idx, codes, out, gt, info):
@@ -113,11 +123,54 @@ def ensure_run(db, run, p, total):
                  f"Restore that definition, give the run a new id, or use another --db.")
 
 
-def start_workers(prob, run, n, log):
+def start_workers(prob, run, n, log, recheck=False):
+    """n workers of the run's engine; recheck: range workers also get a Lean ground-truth worker each (w.lean, lean-generic)."""
     cfg = problems.worker_config(prob, run); d = tempfile.mkdtemp(prefix="bfdriver_"); f = os.path.join(d, f"run{run}.json"); json.dump(cfg, open(f, "w"))
     cmd = problems.engine_command(prob.runs[run])
-    try: return [Worker(cmd, f, log) for _ in range(n)]
+    try:
+        ws = [Worker(cmd, f, log) for _ in range(n)]
+        for w in ws: w.lean = Worker(problems.ENGINES["lean-generic"]["command"], f, log) if recheck and w.hello.get("ranges") else None
+        return ws
     finally: shutil.rmtree(d, ignore_errors=True)   # workers read --config at start (hello received): the file is not needed after
+
+
+class Recheck:
+    """range mode: Lean re-runs of the notable bytes + a random fraction of the rest (see the module doc)."""
+    def __init__(s, prob, run, L, frac):
+        s.prob, s.run, s.L, s.frac = prob, run, L, frac; C = prob.codes
+        s.skip = {C.get("loop_in_place", 251), C.get("pruned", 255), C.get("out_of_world", 249)}; s.oow = C.get("out_of_world", 249); s.pr = C.get("pruned", 255)
+        o = prob.runs[run]["origin"]; s.o = o
+
+    def item(s, idx):
+        """[idx, tokens, {blocks (world coords), trigger_line}] for the Lean worker."""
+        p = s.prob; o = s.o
+        bl = [[x + o[0], y + o[1], z + o[2], n, pr] for x, y, z, n, pr in p.state(s.run, idx)]
+        t = p.trigger_at(s.run, idx); tl = None if not t else f"{t['kind']} {t['at'][0] + o[0]} {t['at'][1] + o[1]} {t['at'][2] + o[2]}"
+        return [idx, p.decode(s.run, idx), {"blocks": bl, "trigger_line": tl}]
+
+    def cls(s, b): return "dead" if b <= s.L.DL else b
+
+    def __call__(s, lean, lo, hi, data):
+        """-> (special rows, forced, sampled, mismatches [(idx, c, lean)]); data (bytearray) is updated in place."""
+        a = np.frombuffer(bytes(data), dtype=np.uint8)
+        nb = (a >= s.L.DL) & ~np.isin(a, list(s.skip))
+        forced = (np.flatnonzero(nb) + lo).tolist(); fs = set(forced)
+        rng = np.random.default_rng([lo, hi]); k = int(rng.binomial(hi - lo, s.frac))
+        pick = rng.choice(hi - lo, size=min(k, hi - lo), replace=False) if k else []
+        cand = [lo + int(i) for i in pick if lo + int(i) not in fs and a[i] not in (s.oow, s.pr)]   # Lean does not prune: never compare pruned bytes
+        sp, mism = [], []
+        if forced or cand:
+            m = lean.call({"op": "sim", "items": [s.item(i) for i in forced + cand]})
+            for idx, out, gt, info in m["results"]:
+                cb = data[idx - lo]; codes = s.prob.decode(s.run, idx)
+                b, row, _ = s.L.judge(idx, codes, out, int(gt), info or "")
+                if s.cls(b) != s.cls(cb): mism.append((idx, cb, b))
+                elif s.cls(b) == "dead": b = cb; row = None if cb < s.L.DL else row   # keep the native gt (umbrute's definition)
+                data[idx - lo] = b
+                if row: sp.append(row)
+        for i in np.flatnonzero(np.frombuffer(bytes(data), dtype=np.uint8) == s.oow):   # native-only notable bytes (not re-run): out_of_world
+            i = int(i); sp.append((s.run, lo + i, ".".join(s.prob.decode(s.run, lo + i)), s.oow, -1, "native only: left the world box"))
+        return sp, len(forced), len(cand), mism
 
 
 def draw(done, total, att_s, raw_s, eta):
@@ -127,7 +180,7 @@ def draw(done, total, att_s, raw_s, eta):
 
 def execute_run(db, prob, run, a, log):
     L = RunLogic(prob, run); c = L.c; total = problems.raw_space(c)
-    workers = start_workers(prob, run, a.workers, log); h = workers[0].hello
+    workers = start_workers(prob, run, a.workers, log, recheck=True); h = workers[0].hello; RC = Recheck(prob, run, L, a.check_frac) if h.get("ranges") else None
     ensure_run(db, run, params(prob, run, h), total)
     todo = gaps(db, run, total); done0 = total - sum(hh - ll for ll, hh in todo)
     lock, stop, err, results = threading.Lock(), threading.Event(), [], queue.Queue()
@@ -149,7 +202,15 @@ def execute_run(db, prob, run, a, log):
             while not stop.is_set():
                 j = take(size)
                 if j is None: break
-                lo, hi = j; t0 = time.time(); data = bytearray([prob.codes.get("pruned", 255)]) * (hi - lo); items = []
+                lo, hi = j; t0 = time.time()
+                if RC:
+                    m = w.call({"op": "range", "lo": lo, "hi": hi}); data = bytearray(base64.b64decode(m["data"]))
+                    if len(data) != hi - lo: raise RuntimeError("range worker returned another number of bytes")
+                    sp, nf, ns, mism = RC(w.lean, lo, hi, data)
+                    wins = sum(1 for r in sp if r[3] == L.BYTE["flying"])
+                    results.put(((lo, hi), bytes(data), sp, [], m.get("ms", 0), m.get("nsim", hi - lo), wins, (nf, ns, mism)))
+                    el = time.time() - t0; size = int(min(MAX_CHUNK, max(16, size * min(4.0, a.chunk_sec / max(el, 0.01))))); continue
+                data = bytearray([prob.codes.get("pruned", 255)]) * (hi - lo); items = []
                 for i in range(lo, hi):
                     cd = prob.decode(run, i)
                     if L.keep(cd): items.append([i, cd])
@@ -167,7 +228,7 @@ def execute_run(db, prob, run, a, log):
                                 with lock:
                                     ok = L.trace_left > 0; L.trace_left -= ok
                                 if ok: tr.append((idx, w.call({"op": "trace", "idx": idx, "codes": cod[idx], "ticks": L.c["win"].get("tmax", 400)})["trace"]))
-                results.put(((lo, hi), bytes(data), sp, tr, ms, len(items), wins))
+                results.put(((lo, hi), bytes(data), sp, tr, ms, len(items), wins, None))
                 el = time.time() - t0; size = int(min(MAX_CHUNK, max(16, size * min(4.0, a.chunk_sec / max(el, 0.01)))))
         except Exception as e:
             err.append(f"{type(e).__name__}: {e}"); stop.set()
@@ -183,14 +244,22 @@ def execute_run(db, prob, run, a, log):
 
     def store(r):
         nonlocal done, sim, busy, s_done, s_sim, wins
-        (lo, hi), data, sp, tr, ms, nsim, nw = r
-        for v in data: hist[v] = hist.get(v, 0) + 1
+        (lo, hi), data, sp, tr, ms, nsim, nw, chk = r
+        bc = np.bincount(np.frombuffer(data, dtype=np.uint8), minlength=256)
+        for v in np.flatnonzero(bc): hist[int(v)] = hist.get(int(v), 0) + int(bc[v])
         done += hi - lo; sim += nsim; busy += ms; s_done += hi - lo; s_sim += nsim; wins += nw
         with db:
             db.execute("INSERT INTO chunks VALUES(?,?,?,?)", (run, lo, hi, zlib.compress(data, 6)))
             db.executemany("INSERT OR REPLACE INTO special VALUES(?,?,?,?,?,?)", sp)
             db.executemany("INSERT OR REPLACE INTO traces VALUES(?,?,?)", [(run, i, zlib.compress(json.dumps(t).encode(), 6)) for i, t in tr])
             db.execute("UPDATE runs SET done_raw=?, sim=?, busy_ms=?, hist=? WHERE run=?", (done, sim, busy, json.dumps(hist), run))
+            if chk:
+                nf, ns, mism = chk
+                db.execute("INSERT OR IGNORE INTO ccheck(run) VALUES(?)", (run,))
+                db.execute("UPDATE ccheck SET forced=forced+?, sampled=sampled+?, mismatches=mismatches+? WHERE run=?", (nf, ns, len(mism), run))
+                db.executemany("INSERT OR REPLACE INTO cmismatch VALUES(?,?,?,?)", [(run, i, cb, lb) for i, cb, lb in mism])
+        if chk and chk[2]:
+            for i, cb, lb in chk[2]: print(f"\n    CRITICAL: native/Lean mismatch run {run} idx {i}: native {cb}, Lean {lb} (Lean kept, table cmismatch)", flush=True)
     try:
         while alive:
             r = results.get()
@@ -207,7 +276,9 @@ def execute_run(db, prob, run, a, log):
             if r is None: alive -= 1; continue
             store(r)
     finally:
-        for w in workers: w.close()
+        for w in workers:
+            w.close()
+            if getattr(w, "lean", None): w.lean.close()
         with db: db.execute("UPDATE runs SET wall=wall+? WHERE run=?", (time.time() - t0, run))
     if err: sys.exit(f"\nERROR: {err[0]}")
     draw(done, total, 0, 0, 0); print()
@@ -230,11 +301,27 @@ def report(db, prob, run, wins=None):
     print(f"  attempts simulated {fmt_n(sim)} (skipped by new / prunes: {fmt_n(done - sim)} of {fmt_n(done)} raw indices)")
     print("  outcome: dead " + fmt_n(dead) + "".join(f", {nm.get(k, k)} {fmt_n(v)}" for k, v in sorted(hist.items()) if k >= C.get("dead_long", 240) and k != C.get("pruned", 255)))
     if busy: print(f"  speed: {sim / (busy / 1000):,.1f} attempts/s per worker (worker CPU), {sim / max(wall, 1e-9):,.1f} att/s overall wall")
+    ck = db.execute("SELECT forced, sampled, mismatches FROM ccheck WHERE run=?", (run,)).fetchone()
+    if ck: print(f"  native engine checks (Lean umtest = ground truth): {ck[0]:,} notable results re-run, {ck[1]:,} random others re-run, MISMATCHES {ck[2]}"
+                 + ("   <<<< CRITICAL, see table cmismatch" if ck[2] else ""))
 
 
 def estimate(prob, run, a, log, done_raw=0):
     """all workers for --est-sec on random kept indices -> (attempts, seconds, keep fraction, s per attempt per worker)."""
     L = RunLogic(prob, run); total = problems.raw_space(L.c); rng = random.Random(run)
+    if problems.ENGINES.get(L.c["model"].get("engine"), {}).get("ranges"):   # native range worker: time random ranges (no Lean re-runs)
+        ws = start_workers(prob, run, a.workers, log); stats = []; end = time.time() + a.est_sec
+        def go(w):
+            n = el = 0; r = random.Random(id(w))
+            while time.time() < end:
+                lo = r.randrange(max(1, total - 2000)); t = time.time(); w.call({"op": "range", "lo": lo, "hi": min(total, lo + 2000)}); el += time.time() - t; n += min(total, lo + 2000) - lo
+            stats.append((n, el))
+        th = [threading.Thread(target=go, args=(w,)) for w in ws]
+        for t in th: t.start()
+        for t in th: t.join()
+        for w in ws: w.close()
+        n = sum(x[0] for x in stats); el = sum(x[1] for x in stats); per = el / n if n else 0
+        att = total - done_raw; return att, att * per / max(1, a.workers), 1.0, per
     sampled = kept = 0
     for _ in range(4000):
         i = rng.randrange(total); sampled += 1; kept += L.keep(prob.decode(run, i))
@@ -289,6 +376,7 @@ def main():
     ap.add_argument("--chunk-sec", type=float, default=0.5); ap.add_argument("--est-sec", type=float, default=3.0)
     ap.add_argument("-y", "--yes", action="store_true"); ap.add_argument("--status", action="store_true")
     ap.add_argument("--worker-timeout", type=float, default=Worker.TIMEOUT, help="seconds a worker may take to answer one batch")
+    ap.add_argument("--check-frac", type=float, default=1e-6, help="range mode: fraction of the non-notable indices re-run on Lean umtest (notable ones always are)")
     a = ap.parse_args(); Worker.TIMEOUT = a.worker_timeout
     prob = problems.load(a.problem); db_path = a.db or prob.db
     if not db_path: sys.exit("no results db: set [results].db in the problem or pass --db")

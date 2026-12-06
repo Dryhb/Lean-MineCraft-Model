@@ -120,3 +120,36 @@ Safeguards (2026-12-04): one writer per database (`<db>.lock`, also taken by pin
 - Saving rewrites the file without comments (descriptions and notes belong in the fields: description, prune text, prune_note, help).
 - One results-db schema (pinhole.py's: runs / chunks / special) + table traces (generic driver).
 - Prunes need the pin-hole layout (vertical column, piston 2 below slot 0); other geometries run unpruned or are refused if a prune is set.
+
+## Engine umflat-c (2026-12-05)
+`problems.ENGINES["umflat-c"]`: the locked C engine (ai/flat/c/umflat) + umbrute re-checks, same pin-hole column as
+umbrute (`check_umbrute` + binary built), driver pinhole.py (`--engine umflat-c`, `--check-frac`, `pinhole.py` accepts
+the registry names). Launcher option default `"cpus"` = all hardware threads (BF manage). Example problem:
+`problem/pinhole_c` (copy of `pinhole`, only the simulator differs, own db). Trust/limits: ai/flat/README.md.
+
+## World box, block budget, geometry shapes, range mode (2026-12-05)
+- `world = { size = [x,y,z], at = [x,y,z] }` (defaults or per run; BF problems: "world box"): blocks must stay in [origin + at, origin + at + size);
+  leaving it ends the state with outcome `out_of_world` (put a code for it in [results].codes, e.g. 249). Only umshapes-c enforces it
+  (other engines refuse runs that set it). A run cannot remove a box its defaults set (tables merge key by key): give it a bigger one.
+- `budget = { code = n, ... }` (BF problems: "budget (max blocks)", one box per alphabet code, "no limit" = absent): at most n blocks of
+  that code in a state. Column/cells geometries: the generic driver skips other states. Geometry shapes: the blocks to place.
+- Geometry `shapes` (`bruteforce/shapes.py`, fields components / gap / sizes): free 3D placements, see the module doc for the exact
+  generator (sections = sub-budgets, polycubes, linked components, labellings, piston facings, updated piston). Trigger
+  `{ kind = "update", at = "piston" }` = the updated piston is part of the state (Problem.state_cfg gives the per-state trigger to the
+  tools: Show state, View 3D, Simulate, Add as test, BF results / extract replays). Codes of a state: `xyz<code>[/facing]` tokens + `T<k>`.
+  Tables are cached in bruteforce/shape_tables/ (git-ignored, rebuilt on demand in < 5 s for one component; components >= 2:
+  `python3 bruteforce/shapes.py --gen problem.toml RUN`, slow).
+- `geometry.facings` (shapes, BF problems "piston facings"): the facings a piston may take (absent = all 6). Native prunes of a range
+  engine are listed in `prunes.NATIVE` (umshapes-c: `mixed_facing`); pruned bytes (255) are never sent to the Lean re-check.
+- Engine `umshapes-c` (range mode, WORKER_PROTOCOL.md): native C decodes + simulates whole ranges; bfdriver re-runs on Lean umtest every
+  notable byte and `--check-frac` (default 1e-6) of the rest, keeps Lean's outcome, logs differences (CRITICAL, table cmismatch).
+- Example: `problem/two_way_44` (is the 8-block engine of case 44 minimal?): runs 11-14 = type A (one polycube), one block fewer
+  than 44 of slime / redstone block / piston / sticky piston. 2026-12-06 (user): pistons north/south only (`geometry.facings`) + prune
+  `mixed_facing` [H] (native: not all pistons the same way; also drops 0/1-piston states) -> 2.9e9 raw indices in all (was 1.9e11),
+  ~15 min on 12 threads [H estimate]. Runs 15-18 (2026-12-06, user) = 11-14 with east facings too (north/south/east, prune kept):
+  1.3e10 raw indices (they include the states of 11-14 again). Speed after the driver fix (numpy per-chunk work): ~10M att/s. Start: BF problems
+  -> two_way_44 -> run -> Launch run (BF manage, bfdriver). Positive control: `ai/flat/c/check_shapes.py` (44's tick-6 phase is flying).
+- **FLAGGED ASSUMPTION (shown as a validator warning on every shapes run):** pistons START RETRACTED, the start state is static and
+  placed silently, and the only action is one update to one piston. A machine that never passes through such a phase is not searched.
+- **HALTED (2026-12-05, user): components >= 2 (types B..G).** The generator exists (shapes.py, linking rule confirmed by the user) but
+  type B alone is ~2.4e12 states per run: they need heavy pruning first and are not designed; no such runs in two_way_44.

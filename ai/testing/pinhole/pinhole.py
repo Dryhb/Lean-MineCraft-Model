@@ -3,6 +3,8 @@
 
 Column: P0 (piston up) / S1 (sticky down) / tower of blocks going up. Trigger: 1 gt redstone pulse under P0.
 Each attempt (tower) is simulated by the Lean engine (`umbrute`, persistent worker processes, batches of raw indices).
+`--engine c`: the locked C engine (ai/flat/c/umflat) computes each batch and `umbrute` (ground truth) re-runs every
+notable result plus a random fraction (`--check-frac`) of the others; the stored value is always umbrute's (README).
 Results are saved in SQLite so a stopped or crashed search resumes (loses at most the chunks in flight, ~1 s).
 """
 import argparse, json, math, os, queue, random, sqlite3, subprocess, sys, threading, time, zlib
@@ -11,6 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LEAN = HERE.parent.parent / "lean"
 BIN = LEAN / ".lake/build/bin/umbrute"
+CBIN = HERE.parent.parent / "flat/c/umpinhole"  # C engine, split build engine/ + drv_pinhole.c (byte-identical to the locked umflat: compare_split.py)
 
 ALPHA = {"A": ["od", "ou", "nb", "gl", "la", "ss"], "B": ["od", "ou", "pu", "ai", "pd", "rs", "nb"]}
 LONG = {"od": "observer down", "ou": "observer up", "nb": "note block", "gl": "glass", "la": "lamp", "ss": "sandstone",
@@ -18,7 +21,7 @@ LONG = {"od": "observer down", "ou": "observer up", "nb": "note block", "gl": "g
 # run -> (series, k = alphabet size, new digits: a tower must contain one, so run i never repeats run i-1)
 RUNS = {1: ("A", 2, [0, 1]), 2: ("A", 4, [2, 3]), 3: ("A", 5, [4]), 4: ("A", 6, [5]),
         5: ("B", 4, [2, 3]), 6: ("B", 5, [4]), 7: ("B", 6, [5]), 8: ("B", 7, [6])}
-SKIP, DEAD_LONG, FLY, LOOP, TIMEOUT, OOS = 255, 240, 250, 251, 252, 253
+SKIP, DEAD_LONG, FLY, LOOP, TIMEOUT, OOS, C_OVF = 255, 240, 250, 251, 252, 253, 254   # 254: C box/array overflow
 SPECIAL_NAME = {DEAD_LONG: "dead after >= 240 gt", FLY: "FLYING MACHINE", LOOP: "loops in place", TIMEOUT: "undecided (tmax)", OOS: "out of scope"}
 MAX_CHUNK = 1 << 22
 
@@ -27,6 +30,8 @@ CREATE TABLE IF NOT EXISTS runs(run INTEGER PRIMARY KEY, params TEXT, raw_total 
   sim INTEGER DEFAULT 0, busy_ms INTEGER DEFAULT 0, wall REAL DEFAULT 0, hist TEXT DEFAULT '{}');
 CREATE TABLE IF NOT EXISTS chunks(run INTEGER, lo INTEGER, hi INTEGER, data BLOB, PRIMARY KEY(run, lo)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS special(run INTEGER, idx INTEGER, tower TEXT, code INTEGER, gt INTEGER, info TEXT, PRIMARY KEY(run, idx));
+CREATE TABLE IF NOT EXISTS ccheck(run INTEGER PRIMARY KEY, forced INTEGER DEFAULT 0, sampled INTEGER DEFAULT 0, mismatches INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS cmismatch(run INTEGER, idx INTEGER, c_code INTEGER, lean_code INTEGER, PRIMARY KEY(run, idx));
 """
 
 
@@ -128,10 +133,20 @@ def complete(db, run):
 
 
 # ---------------------------------------------------------------- worker processes
+def cfg_args(p):
+    return ["0" if p["series"] == "A" else "1", str(p["k"]), str(sum(1 << d for d in p["new"])),
+            str(p["lmax"]), str(p["tmax"]), str(p["y0"]), "1" if p.get("s1") else "0"]
+
+
+def histogram(data):
+    import numpy as np
+    c = np.bincount(np.frombuffer(data, np.uint8), minlength=256)
+    return {int(v): int(c[v]) for v in np.flatnonzero(c)}
+
+
 class Worker:
     def __init__(self, p, log):
-        a = [str(BIN), "0" if p["series"] == "A" else "1", str(p["k"]), str(sum(1 << d for d in p["new"])),
-             str(p["lmax"]), str(p["tmax"]), str(p["y0"]), "1" if p.get("s1") else "0"]
+        a = [str(BIN)] + cfg_args(p)
         self.proc = subprocess.Popen(a, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, text=True, bufsize=1, cwd=LEAN,
                                      start_new_session=True)   # own session: a terminal Ctrl-C reaches only the driver, which then lets the batches in flight finish
 
@@ -155,9 +170,57 @@ class Worker:
                 return sp, int(f[3]), int(f[4]), f[5:]
             else: raise RuntimeError("worker: " + l)
 
+    def job_bytes(self, lo, hi):
+        """-> (special lines, ms, simulated, bytes, histogram, check stats = None)"""
+        sp, ms, nsim, toks = self.job(lo, hi)
+        data, cnt = expand(toks, lo, hi)
+        return sp, ms, nsim, data, cnt, None
+
     def close(self):
         try: self.send("Q"); self.proc.wait(5)
         except Exception: self.proc.kill()
+
+
+class CWorker:
+    """--engine c. The C engine computes the chunk; then umbrute (ground truth) re-runs
+       - every NOTABLE result: byte >= 240 except 251 (loop in place) and 255 (pruned), i.e. dead >= 240 gt, flying,
+         undecided, out of scope, and the C-only 254 (box/array overflow: the C build cannot decide it, Lean can);
+       - a random fraction `frac` of all other indices (dead < 240 gt, loops in place, pruned).
+       The byte stored is always umbrute's, and the `special` rows (tower info) come from umbrute only, so the database
+       content equals a pure umbrute run on every rechecked index. A C/Lean difference is recorded in `cmismatch`.
+       Not rechecked: the unsampled dead / loop / pruned bytes (trusted from C, validated statistically)."""
+    def __init__(self, p, log, frac):
+        self.cfg, self.frac, self.lean = cfg_args(p), frac, Worker(p, log)
+
+    def job_bytes(self, lo, hi):
+        import numpy as np
+        t0 = time.time()
+        r = subprocess.run([str(CBIN), *self.cfg, "J", str(lo), str(hi)], stdin=subprocess.DEVNULL, capture_output=True,
+                           start_new_session=True)
+        if r.returncode or len(r.stdout) != hi - lo: raise RuntimeError(f"C engine failed on {lo}..{hi}: {r.stderr[-200:]!r}")
+        data = bytearray(r.stdout)
+        a = np.frombuffer(r.stdout, np.uint8)
+        forced = np.flatnonzero((a >= DEAD_LONG) & (a != LOOP) & (a != SKIP))
+        rng = np.random.default_rng([lo, hi])
+        k = int(rng.binomial(hi - lo, self.frac)) if self.frac > 0 else 0
+        sampled = np.setdiff1d(rng.choice(hi - lo, size=k, replace=False), forced) if k else np.empty(0, np.int64)
+        sp, bad = [], []
+        for i in np.concatenate([forced, sampled]).tolist():
+            lsp, _, _, toks = self.lean.job(lo + i, lo + i + 1)
+            v = expand(toks, lo + i, lo + i + 1)[0][0]
+            if v != data[i]: bad.append((lo + i, data[i], v))
+            data[i] = v
+            sp += lsp
+        data = bytes(data)
+        cnt = histogram(data)
+        return sp, int(1000 * (time.time() - t0)), (hi - lo) - cnt.get(SKIP, 0), data, cnt, (len(forced), len(sampled), bad)
+
+    def close(self):
+        self.lean.close()
+
+
+def make_worker(p, log, a):
+    return CWorker(p, log, a.check_frac) if a.engine == "c" else Worker(p, log)
 
 
 def expand(tokens, lo, hi):
@@ -198,8 +261,8 @@ def execute_run(db, run, a, log):
             while not stop.is_set():
                 j = take(size)
                 if j is None: break
-                sp, ms, nsim, toks = w.job(*j)
-                results.put((j, sp, ms, nsim, toks))
+                sp, ms, nsim, data, cnt, chk = w.job_bytes(*j)
+                results.put((j, sp, ms, nsim, zlib.compress(data, 6), cnt, chk))
                 size = int(min(MAX_CHUNK, max(64, size * min(4.0, a.chunk_sec / max(ms / 1000, 0.01)))))
         except Exception as e:
             err.append(str(e)); stop.set()
@@ -209,7 +272,7 @@ def execute_run(db, run, a, log):
     print(f"\n=== Run {run}: series {p['series']}, blocks {[ALPHA[p['series']][i] for i in range(p['k'])]}, "
           f"new {[ALPHA[p['series']][i] for i in p['new']]}, height 1..{p['lmax']}")
     print(f"    raw index space {fmt_n(total)}" + (f", already done {100 * done0 / total:.1f}% (resuming)" if done0 else ""))
-    workers = [Worker(p, log) for _ in range(a.workers)]
+    workers = [make_worker(p, log, a) for _ in range(a.workers)]
     threads = [threading.Thread(target=loop, args=(w,), daemon=True) for w in workers]
     for t in threads: t.start()
     row = db.execute("SELECT done_raw, sim, busy_ms, hist FROM runs WHERE run=?", (run,)).fetchone()
@@ -217,24 +280,36 @@ def execute_run(db, run, a, log):
     t0, last_draw, alive = time.time(), 0.0, len(threads)
     s_done, s_sim, rate_hist = 0, 0, []
     interrupted = False
+    db.execute("INSERT OR IGNORE INTO ccheck(run) VALUES(?)", (run,))
+
+    def store(r):
+        nonlocal done, sim, busy
+        (lo, hi), sp, ms, nsim, blob, cnt, chk = r
+        for k, v in cnt.items(): hist[k] = hist.get(k, 0) + v
+        done += hi - lo; sim += nsim; busy += ms
+        with db:
+            db.execute("INSERT INTO chunks VALUES(?,?,?,?)", (run, lo, hi, blob))
+            for s in sp:
+                idx, code, gt, dig, info = int(s[1]), int(s[2]), int(s[3]), s[4], s[5] if len(s) > 5 else ""
+                db.execute("INSERT OR REPLACE INTO special VALUES(?,?,?,?,?,?)",
+                           (run, idx, tower_name(p, [int(c) for c in dig]), code, -1 if code == FLY else gt, info))
+            if chk:
+                db.execute("UPDATE ccheck SET forced=forced+?, sampled=sampled+?, mismatches=mismatches+? WHERE run=?",
+                           (chk[0], chk[1], len(chk[2]), run))
+                for idx, c, l in chk[2]:
+                    db.execute("INSERT OR REPLACE INTO cmismatch VALUES(?,?,?,?)", (run, idx, c, l))
+                    print(f"\n    CRITICAL: C/Lean mismatch run {run} idx {idx}: C {c}, umbrute {l} (umbrute's value stored)")
+            db.execute("UPDATE runs SET done_raw=?, sim=?, busy_ms=?, hist=? WHERE run=?",
+                       (done, sim, busy, json.dumps(hist), run))
+        return hi - lo, nsim
     try:
         while alive:
             try: r = results.get(timeout=0.25)
             except queue.Empty: r = False
             if r is None: alive -= 1
             elif r:
-                (lo, hi), sp, ms, nsim, toks = r
-                data, cnt = expand(toks, lo, hi)
-                for k, v in cnt.items(): hist[k] = hist.get(k, 0) + v
-                done += hi - lo; sim += nsim; busy += ms; s_done += hi - lo; s_sim += nsim
-                with db:
-                    db.execute("INSERT INTO chunks VALUES(?,?,?,?)", (run, lo, hi, zlib.compress(data, 6)))
-                    for s in sp:
-                        idx, code, gt, dig, info = int(s[1]), int(s[2]), int(s[3]), s[4], s[5] if len(s) > 5 else ""
-                        db.execute("INSERT OR REPLACE INTO special VALUES(?,?,?,?,?,?)",
-                                   (run, idx, tower_name(p, [int(c) for c in dig]), code, -1 if code == FLY else gt, info))
-                    db.execute("UPDATE runs SET done_raw=?, sim=?, busy_ms=?, hist=? WHERE run=?",
-                               (done, sim, busy, json.dumps(hist), run))
+                dn, ns = store(r)
+                s_done += dn; s_sim += ns
             now = time.time()
             if now - last_draw >= 0.25:
                 last_draw = now
@@ -248,16 +323,7 @@ def execute_run(db, run, a, log):
         while alive:
             r = results.get()
             if r is None: alive -= 1; continue
-            (lo, hi), sp, ms, nsim, toks = r
-            data, cnt = expand(toks, lo, hi)
-            for k, v in cnt.items(): hist[k] = hist.get(k, 0) + v
-            done += hi - lo; sim += nsim; busy += ms
-            with db:
-                db.execute("INSERT INTO chunks VALUES(?,?,?,?)", (run, lo, hi, zlib.compress(data, 6)))
-                for s in sp:
-                    db.execute("INSERT OR REPLACE INTO special VALUES(?,?,?,?,?,?)",
-                               (run, int(s[1]), tower_name(p, [int(c) for c in s[4]]), int(s[2]), -1 if int(s[2]) == FLY else int(s[3]), s[5] if len(s) > 5 else ""))
-                db.execute("UPDATE runs SET done_raw=?, sim=?, busy_ms=?, hist=? WHERE run=?", (done, sim, busy, json.dumps(hist), run))
+            store(r)
     finally:
         for w in workers: w.close()
         with db:
@@ -302,6 +368,10 @@ def report(db, run, nworkers=None):
     if sim and busy:
         print(f"  speed: {sim / (busy / 1000):,.0f} attempts/s per worker while busy, {sim / max(wall, 1e-9):,.0f} att/s overall wall "
               f"({fmt_t(wall)} of wall time over all sessions)" + (f"; workers busy {100 * busy / 1000 / max(wall * nworkers, 1e-9):.0f}% of the wall time" if nworkers else ""))
+    chk = db.execute("SELECT forced, sampled, mismatches FROM ccheck WHERE run=?", (run,)).fetchone()
+    if chk and (chk[0] or chk[1]):
+        print(f"  C engine checks (umbrute = ground truth): {chk[0]:,} notable results re-run, {chk[1]:,} random others re-run, "
+              f"MISMATCHES {chk[2]}" + ("   <<<<<<<< CRITICAL, see table cmismatch" if chk[2] else ""))
     print(f"  stored in the database: table chunks (1 byte per raw index), table special (notable towers)")
 
 
@@ -311,14 +381,14 @@ def estimate(db, run, a, log):
     p = params(run, a)
     total = raw_total(p)
     left = sum(h - l for l, h in gaps(db, run, total))
-    ws = [Worker(p, log) for _ in range(a.workers)]
+    ws = [Worker(p, log) for _ in range(a.workers if a.engine == "lean" else 1)]
     out, errs = [], []
 
     def go(w, i):
         try:
             w.send(f"E {i + 1} 300000"); e = w.recv().split(); n, pas, ns = int(e[1]), int(e[2]), int(e[3])
             t0, done, ms = time.time(), 0, 0
-            while time.time() - t0 < a.est_sec:
+            while time.time() - t0 < (a.est_sec if a.engine == "lean" else 0.5):
                 w.send(f"B {i * 1000 + done + 7} 200"); b = w.recv().split(); done += int(b[1]); ms += int(b[2])
             out.append((n, pas, ns, done, ms))
         except Exception as e:
@@ -333,6 +403,11 @@ def estimate(db, run, a, log):
     frac = sum(o[1] for o in out) / sum(o[0] for o in out)
     ns = sum(o[2] for o in out) / len(out)
     per = sum(o[4] for o in out) / 1000 / max(sum(o[3] for o in out), 1)   # busy seconds per attempt per worker, all workers running
+    if a.engine == "c":   # C attempt time, all workers at once (the umbrute rechecks are not included)
+        ps = [subprocess.Popen([str(CBIN), *cfg_args(p), "B", str(i + 1), "20000"], stdout=subprocess.DEVNULL,
+                               stderr=subprocess.PIPE, text=True, start_new_session=True) for i in range(a.workers)]
+        tm = [float(q.communicate()[1].split(" gt, ")[1].split(" s")[0]) for q in ps]
+        per = sum(tm) / len(tm) / 20000
     att = left * frac
     sec = (att * per + left * ns * 1e-9) / a.workers
     return att, sec, per, frac, left, total
@@ -396,24 +471,32 @@ def main():
     ap.add_argument("--no-s1-prune", action="store_true", help="series A: also simulate towers where S1 can never be powered (they cannot fly)")
     ap.add_argument("--est-sec", type=float, default=6.0, help="seconds all workers spend measuring the next run for the estimate")
     ap.add_argument("--start-run", type=int, help="first run (default: first incomplete)")
+    ap.add_argument("--engine", choices=["lean", "c", "umbrute", "umflat-c"], default="lean",
+                    help="lean: umbrute only. c: C engine + umbrute re-runs of all notable results and of --check-frac of the rest")
+    ap.add_argument("--check-frac", type=float, default=1e-4,
+                    help="--engine c: fraction of the non-notable results (dead, loop in place, pruned) re-run on umbrute")
+    ap.add_argument("--only-run", type=int, help="run only this run, then exit")
     ap.add_argument("-y", "--yes", action="store_true", help="accept every run without asking (the estimate is still printed)")
     ap.add_argument("--status", action="store_true", help="print the state of the database and exit")
     ap.add_argument("--lookup", nargs=2, metavar=("RUN", "INDEX|od.ou.gl"), help="look up one tower in the database")
     a = ap.parse_args()
+    a.engine = {"umbrute": "lean", "umflat-c": "c"}.get(a.engine, a.engine)   # BF problems registry names (problems.ENGINES)
+    if a.engine == "c" and not CBIN.exists(): sys.exit(f"{CBIN} missing: cd {CBIN.parent} && ./build.sh")
     if not BIN.exists(): sys.exit(f"{BIN} missing: cd {LEAN} && systemd-run --user --scope -q -p MemoryMax=12G -p MemorySwapMax=0 lake build umbrute")
     db = open_db(a.db)
     if a.status: return status(db, a)
     _lock = writer_lock(a.db)
     if a.lookup: return lookup(db, a)
     log = open(HERE / "pinhole.log", "ab")
-    cur = a.start_run or next((r for r in sorted(RUNS) if not complete(db, r)), None)
+    cur = a.only_run or a.start_run or next((r for r in sorted(RUNS) if not complete(db, r)), None)
     if cur is None:
         print("All runs are complete."); return status(db, a)
-    print(f"database {a.db}, {a.workers} workers, tmax {a.tmax} gt, y0 {a.y0}")
+    print(f"database {a.db}, {a.workers} workers, tmax {a.tmax} gt, y0 {a.y0}, engine {a.engine}"
+          + (f" (umbrute re-runs all notable results + {a.check_frac:g} of the rest)" if a.engine == "c" else ""))
     while cur:
         if not execute_run(db, cur, a, log): return
         report(db, cur, a.workers)
-        cur = choose_next(db, cur, a, log)
+        cur = None if a.only_run else choose_next(db, cur, a, log)
     print("\nDone / exiting. `--status` shows everything in the database.")
 
 

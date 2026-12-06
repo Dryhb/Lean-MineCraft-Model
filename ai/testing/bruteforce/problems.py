@@ -66,6 +66,20 @@ class Problem:
             unk = [p for p in c.get("prune", []) if p not in s.raw.get("prunes", {})]
             if unk: raise ValueError(f"run {i}: unknown prunes {unk}")
             c["blocks"] = {a: alpha[a] for a in c["alphabet"]}
+            bad = [a for a in c.get("budget", {}) if a not in c["alphabet"]]
+            if bad: raise ValueError(f"run {i}: budget codes {bad} not in the alphabet")
+        s._tabs = {}
+
+    def table(s, run):
+        """shapes.Table of a run with geometry shapes (cached)."""
+        if run not in s._tabs:
+            import shapes
+            s._tabs[run] = shapes.table_of(s.runs[run])
+        return s._tabs[run]
+
+    def world_at(s, run):
+        """world-box corner relative to origin (shapes centre the placement in it)."""
+        return list((s.runs[run].get("world") or {}).get("at", [-8, -8, -8]))
 
     @property
     def db(s):
@@ -82,6 +96,7 @@ class Problem:
         """raw index -> codes, first slot first. varlen-base-k: length 1..lmax, raw = sum(k^l, l < L) + sum(d[i] k^i);
         fixed-base-k: one digit per slot (air in the alphabet = empty), raw = sum(d[i] k^i)."""
         c = s.runs[run]; enc = c["geometry"].get("encoding"); k = len(c["alphabet"])
+        if enc == "shapes": return s.table(run).tokens(idx)
         if enc == "varlen-base-k":
             L, base = 1, 0
             while idx >= base + k ** L: base += k ** L; L += 1
@@ -96,6 +111,7 @@ class Problem:
     def encode(s, run, codes):
         """codes (first slot first) -> raw index; inverse of decode."""
         c = s.runs[run]; enc = c["geometry"].get("encoding"); k = len(c["alphabet"]); L = len(codes)
+        if enc == "shapes": return s.table(run).from_tokens(list(codes))
         bad = [x for x in codes if x not in c["alphabet"]]
         if bad: raise ValueError(f"codes {bad} not in the alphabet {c['alphabet']} of run {run}")
         if enc == "varlen-base-k":
@@ -112,10 +128,26 @@ class Problem:
 
     def state(s, run, idx):
         """[(x, y, z, block_id, props)] relative to origin: constant blocks then the tower (air omitted)."""
-        c = s.runs[run]; codes = s.decode(run, idx)
+        c = s.runs[run]
+        if c["geometry"].get("encoding") == "shapes":
+            st, _ = s.table(run).state(idx, s.world_at(run))
+            return [(*b["at"], *parse_block(b["block"])) for b in c.get("constant", [])] + [(x, y, z, *parse_block(b)) for x, y, z, b in st]
+        codes = s.decode(run, idx)
         out = [(*b["at"], *parse_block(b["block"])) for b in c.get("constant", [])]
         out += [(*p, *parse_block(c["blocks"][a])) for p, a in zip(s.slots(run, len(codes)), codes)]
         return [b for b in out if b[3] != "air"]
+
+    def trigger_at(s, run, idx):
+        """trigger of a state relative to origin: the run's trigger, or for shapes the updated piston -> dict like [trigger]."""
+        c = s.runs[run]
+        if c["geometry"].get("encoding") != "shapes": return c["trigger"]
+        _, t = s.table(run).state(idx, s.world_at(run))
+        return {"kind": "update", "at": list(t)} if t else None
+
+    def state_cfg(s, run, idx):
+        """the run config with the trigger of state idx (geometry shapes: the updated piston; None if it has no piston); else the run's."""
+        c = s.runs[run]
+        return c if c["geometry"].get("encoding") != "shapes" else {**c, "trigger": s.trigger_at(run, idx)}
 
     def check_db(s, run, p):
         """differences between this config and a DB `runs.params` (pinhole.py schema) -> list of strings."""
@@ -132,8 +164,13 @@ def load(path): return Problem(path)
 
 
 # ---------------------------------------------------------------- run semantics (Qt-free)
-GEOMETRIES = {"column": "slot i = start + i*dir (a 1D line, e.g. a pin-hole tower)", "cells": "explicit list of slot coordinates `cells` (any volume shape), filled in order"}
-ENCODINGS = {"varlen-base-k": "towers of length 1..lmax (index also encodes the length)", "fixed-base-k": "one digit per slot (put air in the alphabet for empty slots)"}
+GEOMETRIES = {"column": "slot i = start + i*dir (a 1D line, e.g. a pin-hole tower)", "cells": "explicit list of slot coordinates `cells` (any volume shape), filled in order",
+              "shapes": "free 3D placements of the [budget] blocks: `components` face-connected parts (1 = polycubes), linked within `gap` air cells "
+                        "seen along x or z, centred in the [world] box; pistons take all 6 facings; trigger = an update to one piston (bruteforce/shapes.py)"}
+ENCODINGS = {"varlen-base-k": "towers of length 1..lmax (index also encodes the length)", "fixed-base-k": "one digit per slot (put air in the alphabet for empty slots)",
+             "shapes": "section (sub-budget) + placement + labelling + facings + trigger piston (bruteforce/shapes.py; only for geometry shapes)"}
+WORLD = "world box: blocks must stay in [origin + at, origin + at + size); leaving it ends the state (outcome out_of_world). Absent = unrestricted."
+BUDGET = "max number of blocks per alphabet code (codes absent = unlimited). geometry shapes: the blocks to place (every sub-multiset with sizes = up_to)"
 TRIGGERS = {"pulse": "block (redstone_block) placed before tick 1, removed after tick 1 (umtest `pulse x y z`)",
             "fire": "the observer at `at` fires (existing or imaginary observer) (umtest `fire x y z`)",
             "update": "a block update is delivered to the block at `at` (umtest `update x y z`)",
@@ -144,7 +181,7 @@ WINS = {"flying": "the state repeats shifted (flying machine): exact snapshot co
 RECORDS = {"gt": "gt until dead (one byte per raw index)", "period": "period p of flying machines / loops", "t0": "first tick of the period",
            "velocity": "v = dx,dy,dz per period", "zt": "0-tick count", "trace": "full trace of winning states (generic driver: table traces, at most win.trace_limit per run)", "runtime": "CPU ms per batch"}
 PLACEMENTS = {"silent": "blocks placed as listed, no initial block updates / observer pulses"}
-SEMANTIC = ("origin", "placement", "constant", "trigger", "win", "geometry", "alphabet_set", "alphabet", "blocks", "new", "depends", "lmax", "prune", "model")
+SEMANTIC = ("origin", "placement", "constant", "trigger", "win", "geometry", "alphabet_set", "alphabet", "blocks", "new", "depends", "lmax", "prune", "model", "world", "budget")
 # block picker: the model's block set (MODEL_VERSION; tools/decode.py is the engine's own list) with each property's values (first = default)
 DIRS = ["north", "east", "south", "west", "up", "down"]
 BLOCK_PROPS = {"air": {}, "sandstone": {}, "glass": {}, "redstone_block": {}, "slime_block": {}, "honey_block": {},
@@ -168,6 +205,7 @@ def block_ok(st):
 
 def n_slots(c):
     g = c["geometry"]
+    if g.get("kind") == "shapes": return sum(c.get("budget", {}).values())
     if g.get("kind") == "column": return int(c.get("lmax", 0))
     if g.get("kind") == "cells": return len(g.get("cells", []))
     raise ValueError(f"geometry {g.get('kind')} not supported")
@@ -175,6 +213,7 @@ def n_slots(c):
 
 def slots_of(c, n):
     g = c["geometry"]
+    if g.get("kind") == "shapes": return []   # no fixed slots: cells come from the placement table
     if g.get("kind") == "column": return [[g["start"][j] + i * g["dir"][j] for j in range(3)] for i in range(n)]
     if g.get("kind") == "cells": return [list(x) for x in g["cells"][:n]]
     raise ValueError(f"geometry {g.get('kind')} not supported")
@@ -183,6 +222,10 @@ def slots_of(c, n):
 def raw_space(c):
     """number of raw indices of a resolved run."""
     k = len(c.get("alphabet", [])); enc = c["geometry"].get("encoding"); n = n_slots(c)
+    if enc == "shapes":
+        import shapes
+        if not shapes.cached(c): raise ValueError("placement table not generated yet (components >= 2: python3 bruteforce/shapes.py --gen PROBLEM RUN, minutes to hours)")
+        return shapes.table_of(c).total
     if enc == "varlen-base-k": return sum(k ** l for l in range(1, n + 1))
     if enc == "fixed-base-k": return k ** n
     raise ValueError(f"encoding {enc} not supported")
@@ -191,7 +234,7 @@ def raw_space(c):
 def filtered_space(c):
     """states left after `new` (must_extend: at least one new code) when the run depends on others; else raw_space. Before prunes."""
     k = len(c.get("alphabet", [])); m = len([a for a in c.get("new", []) if a in c.get("alphabet", [])]); n = n_slots(c); enc = c["geometry"].get("encoding")
-    if not c.get("depends"): return raw_space(c)
+    if not c.get("depends") or enc == "shapes": return raw_space(c)
     if enc == "varlen-base-k": return sum(k ** l - (k - m) ** l for l in range(1, n + 1))
     if enc == "fixed-base-k": return k ** n - (k - m) ** n
     raise ValueError(f"encoding {enc} not supported")
@@ -209,7 +252,7 @@ def cost_estimate(c, rows):
 
 def run_hash(c):
     """12 hex digits over the fields that change results (not notes, execution settings or the id): the run's identity for a results db."""
-    d = {k: c.get(k) for k in SEMANTIC if k != "model"} | {"engine": c.get("model", {}).get("engine")}
+    d = {k: c.get(k) for k in SEMANTIC if k != "model" and (k not in ("world", "budget") or c.get(k))} | {"engine": c.get("model", {}).get("engine")}   # world/budget only when set: older hashes stay
     # canonical form: only what changes the results (stored hashes must not move when a file is re-saved or reordered)
     for k in ("prune", "depends", "new"):   # sets (the alphabet is NOT: its order is the digit order)
         if isinstance(d.get(k), list): d[k] = sorted(d[k], key=str)
@@ -229,8 +272,11 @@ def auto_new(prob, run):
 
 
 def trigger_line(cfg):
-    """umtest trigger.txt line of the run's trigger, in world coords (origin + at)."""
-    t = cfg["trigger"]; o = cfg["origin"]; x, y, z = (o[j] + t["at"][j] for j in range(3))
+    """umtest trigger.txt line of the run's trigger, in world coords (origin + at). Trigger None (a shapes state without piston) -> ""."""
+    t = cfg["trigger"]
+    if t is None: return ""
+    if t.get("at") == "piston": raise ValueError("trigger at = piston: chosen per state (use Problem.state_cfg(run, idx))")
+    o = cfg["origin"]; x, y, z = (o[j] + t["at"][j] for j in range(3))
     k = t.get("kind")
     if k == "pulse":
         if t.get("block", "redstone_block") != "redstone_block" or t.get("removed_after_tick", 1) != 1: raise ValueError("umtest `pulse` = redstone_block for exactly 1 gt")
@@ -242,7 +288,9 @@ def trigger_line(cfg):
 
 def scenario_trigger(cfg):
     """test-case scenario.json trigger (coords relative to the case origin)."""
-    t = cfg["trigger"]; x, y, z = t["at"]; k = t.get("kind")
+    t = cfg["trigger"]
+    if t is None: raise ValueError("this state has no trigger (no piston)")
+    x, y, z = t["at"]; k = t.get("kind")
     trigger_line(cfg)   # same restrictions
     return {"x": x, "y": y, "z": z, "block": t["block"]} if k == "poke" else {"x": x, "y": y, "z": z, "kind": k}
 
@@ -276,6 +324,44 @@ def check_umbrute(c):
     return bad
 
 
+def check_plain(c):
+    """features only the shapes driver implements (world box, budget, geometry shapes) -> reasons."""
+    bad = []
+    if c.get("world"): bad.append("world restriction not implemented by this engine (umshapes-c only)")
+    if c.get("geometry", {}).get("kind") == "shapes": bad.append("geometry shapes: engine umshapes-c only")
+    return bad
+
+
+def check_umshapes(c):
+    """why umshapes-c (ai/flat/c/umshapes + bfworker_shapes.py) cannot run this resolved run; [] = it can."""
+    bad = []; g = c.get("geometry", {}); w = c.get("world") or {}
+    if g.get("kind") != "shapes" or g.get("encoding") != "shapes": bad.append("geometry and encoding must be shapes")
+    if not c.get("budget"): bad.append("needs a [budget]")
+    if not w.get("size") or any(not 1 <= int(x) <= 16 for x in w.get("size", [])): bad.append("world.size must be 1..16 per axis (C box 30^3)")
+    ok = {"slime_block", "honey_block", "redstone_block", "sandstone", "glass", "piston", "sticky_piston"}
+    for a in c.get("budget", {}):
+        n, p = parse_block(c["blocks"].get(a, "?"))
+        if n not in ok: bad.append(f"block {n} ({a}) not supported (facing-free blocks and pistons)")
+        elif n not in ("piston", "sticky_piston") and p: bad.append(f"block {a}: properties not supported")
+    t = c.get("trigger", {})
+    if t.get("kind") != "update" or t.get("at") != "piston": bad.append('trigger must be { kind = "update", at = "piston" } (update to one piston, chosen per state)')
+    if c.get("win", {}).get("kind") != "flying": bad.append("win must be flying")
+    if c.get("constant"): bad.append("constant blocks not supported")
+    import prunes
+    if set(c.get("prune", [])) - set(prunes.NATIVE["umshapes-c"]): bad.append(f"prunes {sorted(set(c.get('prune', [])) - set(prunes.NATIVE['umshapes-c']))} not supported (native: {sorted(prunes.NATIVE['umshapes-c'])})")
+    fa = g.get("facings")
+    if fa is not None and (not fa or any(f not in ("down", "up", "north", "south", "west", "east") for f in fa) or len(set(fa)) != len(fa)): bad.append(f"geometry.facings {fa}: distinct values of down/up/north/south/west/east")
+    b = os.path.join(ROOT, "ai", "flat", "c", "umshapes")
+    if not os.access(b, os.X_OK): bad.append(f"C engine {b} not built: run ai/flat/c/build.sh")
+    return bad
+
+
+def check_umpinhole():
+    """the C engine binary must be built (ai/flat/c/build.sh)."""
+    b = os.path.join(ROOT, "ai", "flat", "c", "umpinhole")
+    return [] if os.access(b, os.X_OK) else [f"C engine {b} not built: run ai/flat/c/build.sh"]
+
+
 PROTOCOL = "um-bf-worker/1"   # JSON lines over stdin/stdout, see WORKER_PROTOCOL.md
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -283,7 +369,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def check_protocol(c, needs_command=False, needs_umtest=False):
     """what the generic driver (bfdriver.py) + a protocol worker cannot do with this run; [] = can."""
     import prunes
-    bad = []; g = c.get("geometry", {})
+    bad = check_plain(c); g = c.get("geometry", {})
     if g.get("kind") not in GEOMETRIES: bad.append(f"geometry {g.get('kind')} unknown")
     if g.get("encoding") not in ENCODINGS: bad.append(f"encoding {g.get('encoding')} unknown")
     bad += [f"prune {p}: {why}" for p, why in prunes.usable(c)]
@@ -299,7 +385,15 @@ def check_protocol(c, needs_command=False, needs_umtest=False):
 
 ENGINES = {   # name -> status, text, check(resolved run) -> reasons it cannot run it ([] = can), command (argv prefix; the driver appends --config FILE)
     "umbrute": {"status": "implemented", "text": "Lean batch worker ai/lean/UM/BruteMain.lean, pin-hole column only, driven by pinhole/pinhole.py (not the generic driver)",
-                "check": check_umbrute, "driver": "pinhole"},
+                "check": lambda c: check_umbrute(c) + check_plain(c), "driver": "pinhole"},
+    "umflat-c": {"status": "implemented", "text": "C engine ai/flat/c/umpinhole (engine = locked umflat.c, byte-identical; ~50x umbrute) + umbrute re-runs of every notable result "
+                 "(flying, dead >= 240 gt, undecided, out of scope, C overflow) and of --check-frac (default 1e-4) of the rest; stored values are umbrute's. "
+                 "Same pin-hole column only, driven by pinhole/pinhole.py --engine umflat-c. Limitations: ai/flat/README.md",
+                 "check": lambda c: check_umbrute(c) + check_plain(c) + check_umpinhole(), "driver": "pinhole"},
+    "umshapes-c": {"status": "implemented", "text": "locked C engine (ai/flat/c/engine) + shapes driver drv_shapes.c (~1 us per attempt) for geometry shapes; "
+                   "umtest (Lean) re-runs every notable result (flying, dead >= 240 gt, undecided, out of scope, C overflow) and --check-frac of the rest; "
+                   "stored values are Lean's (out_of_world is C-only: Lean has no world box). Driven by bfdriver.py (range mode, worker bfworker_shapes.py)",
+                   "check": check_umshapes, "command": [sys.executable, os.path.join(HERE, "bfworker_shapes.py")], "driver": "bfdriver", "ranges": True},
     "lean-generic": {"status": "prototype", "text": "real Lean simulation through the protocol: bfworker_umtest.py runs umtest once per state (slow, ~0.1-1 s per state). "
                      "A fast generic Lean worker can replace it with the same protocol", "check": lambda c: check_protocol(c, needs_umtest=True),
                      "command": [sys.executable, os.path.join(HERE, "bfworker_umtest.py")], "driver": "bfdriver"},
@@ -338,9 +432,10 @@ def driver_launcher(prob):
             "progress": r'\[[#-]+\]\s+(?P<pct>[\d.]+)%\s+(?P<text>.*)', "prompt": r'\? \[y', "default_mem_gb": 6, "default_nice": 10, "driver": "bfdriver",
             "option": [O("--start-run", "int", 0, "run to start from (0 = first incomplete)", min=0, max=10 ** 6, omit=0),
                        O("--only", "bool", False, "run only --start-run"),
-                       O("--workers", "int", "cpus-2", "parallel worker processes", min=1, max=512),
+                       O("--workers", "int", "cpus", "parallel worker processes (default: all hardware threads)", min=1, max=512),
                        O("--chunk-sec", "float", 0.5, "target seconds per batch", min=0.01, max=600),
                        O("--est-sec", "float", 3.0, "seconds of measurement for the estimate of the next run", min=0, max=600),
+                       O("--check-frac", "text", "1e-6", "range-mode engines (umshapes-c): fraction of the non-notable states re-run on Lean umtest (notable ones always are)"),
                        O("-y", "bool", False, "start the next runs without asking")]}
 
 
@@ -352,12 +447,12 @@ def run_driver(prob, run):
 def worker_config(prob, run):
     """the JSON a protocol worker receives (--config FILE): everything needed to build and judge a state, nothing to resolve."""
     c = prob.runs[run]; n = n_slots(c)
-    try: tl = trigger_line(c)
+    try: tl = trigger_line(c) if c["trigger"].get("at") != "piston" else None
     except Exception: tl = None
     return {"protocol": PROTOCOL, "problem": prob.name, "run": run, "run_hash": run_hash(c), "alphabet": c["alphabet"], "blocks": c["blocks"],
             "slots": slots_of(c, n), "constant": c.get("constant", []), "origin": c["origin"], "placement": c.get("placement", "silent"),
             "trigger": c["trigger"], "trigger_line": tl, "win": c["win"], "tmax": int(c["win"].get("tmax", 400)), "records": c.get("record", []),
-            "codes": prob.codes, "model": c.get("model", {})}
+            "codes": prob.codes, "model": c.get("model", {}), "geometry": c["geometry"], "budget": c.get("budget", {}), "world": c.get("world") or {}, "prune": c.get("prune", [])}
 
 
 def validate(raw, base_dir="."):
@@ -393,14 +488,22 @@ def validate(raw, base_dir="."):
             g = c.get("geometry", {})
             if g.get("kind") not in GEOMETRIES: E(w, f"geometry kind {g.get('kind')} unknown")
             if g.get("encoding") not in ENCODINGS: E(w, f"encoding {g.get('encoding')} unknown")
-            try:
+            if g.get("kind") == "shapes":
+                W(w, "ASSUMPTION (flagged): pistons start retracted, static start, one update to one piston: machines needing another start are not searched")
+                if int(g.get("components", 1)) > 1: W(w, "components >= 2: halted (needs pruning first, see shapes.py); placement tables are huge")
+                try: I(w, f"raw space {raw_space(c):,} indices, budget {c.get('budget')}, run hash {run_hash(c)}")
+                except Exception as e: W(w, f"geometry: {e}")
+            else:
+              try:
                 n = n_slots(c); sl = slots_of(c, n); cst = {tuple(b["at"]) for b in c.get("constant", [])}
                 if cst & {tuple(x) for x in sl}: E(w, f"slots overlap the constant blocks at {sorted(cst & {tuple(x) for x in sl})}")
                 if g.get("encoding") == "fixed-base-k" and "air" not in [parse_block(c["blocks"][a])[0] for a in c["alphabet"]]: W(w, "fixed-base-k without air in the alphabet: every slot is filled")
                 I(w, f"raw space {raw_space(c):,} indices, {n} slots, run hash {run_hash(c)}")
-            except Exception as e: E(w, f"geometry: {e}")
+              except Exception as e: E(w, f"geometry: {e}")
             t = c.get("trigger", {})
             if t.get("kind") not in TRIGGERS: E(w, f"trigger kind {t.get('kind')} unknown")
+            elif t.get("at") == "piston":
+                if g.get("kind") != "shapes": E(w, 'trigger at = "piston" needs geometry shapes')
             else:
                 try: trigger_line(c)
                 except Exception as e: E(w, f"trigger: {e}")
@@ -508,6 +611,33 @@ def connect(path):
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30); con.execute("PRAGMA query_only=1"); return con
 
 
+_DBC, _DBC_LOCK, _DBC_KEYS = {}, None, {}
+
+
+def db_cached(path, name, fn):
+    """fn(read-only connection) memoized per (db, name) while the db files (db, -wal) keep their size and mtime.
+    Thread-safe: the GUI preloads in background threads (gui.py); a caller asking for a key being computed waits for it."""
+    global _DBC_LOCK
+    import threading
+    if _DBC_LOCK is None: _DBC_LOCK = threading.Lock()
+    st = tuple((os.stat(p).st_mtime_ns, os.stat(p).st_size) if os.path.exists(p) else None for p in (path, path + "-wal"))
+    key = (os.path.abspath(path), name)
+    with _DBC_LOCK: lk = _DBC_KEYS.setdefault(key, threading.Lock())
+    with lk:
+        hit = _DBC.get(key)
+        if hit and hit[0] == st: return hit[1]
+        con = connect(path)
+        try: v = fn(con)
+        finally: con.close()
+        _DBC[key] = (st, v)
+        return v
+
+
+def breakdown_of(path, codes):
+    """breakdown() of the db at `path`, cached (db_cached)."""
+    return db_cached(path, ("breakdown", codes.get("flying"), codes.get("win", 254)), lambda con: breakdown(con, codes))   # the only codes it reads
+
+
 def db_runs(con):
     return {r: (json.loads(p), tot, done) for r, p, tot, done in con.execute("SELECT run, params, raw_total, done_raw FROM runs")}
 
@@ -586,6 +716,7 @@ def build(prob, cands):
         c["tower"] = ".".join(prob.decode(c["run"], c["idx"])); c["outcome"] = outcome(c["code"], prob.codes)
         c["max_ticks"] = max_ticks(c["code"], c["gt"], c["info"], cfg["win"]["tmax"], prob.codes)
         c["blocks"] = prob.state(c["run"], c["idx"])
+        if cfg["geometry"].get("encoding") == "shapes": c["trigger"] = prob.trigger_at(c["run"], c["idx"])   # per-state trigger (extract files)
     return cands
 
 

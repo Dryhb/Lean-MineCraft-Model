@@ -46,8 +46,12 @@ def s1_keep(c, st):
 
 
 PRUNES = {"opt1": (_column, opt1_keep), "opt2": (_column, opt2_keep), "s1_requeue": (_column, s1_keep)}
+# prunes applied inside a native range worker (not by this driver): engine -> names. [H] like the others.
+NATIVE = {"umshapes-c": {"mixed_facing": "drv_shapes.c: skip states whose pistons all face the same way (0 or 1 piston included)"}}
 
 
 def usable(c):
-    """[(prune, reason)] for the run's prunes the driver cannot apply."""
-    return [(p, "unknown to the generic driver") if p not in PRUNES else (p, PRUNES[p][0](c)) for p in c.get("prune", []) if p not in PRUNES or PRUNES[p][0](c)]
+    """[(prune, reason)] for the run's prunes the driver (or the run's native range worker) cannot apply."""
+    nat = NATIVE.get(c.get("model", {}).get("engine"), {})
+    return [(p, "unknown to the generic driver") if p not in PRUNES else (p, PRUNES[p][0](c)) for p in c.get("prune", [])
+            if p not in nat and (p not in PRUNES or PRUNES[p][0](c))]

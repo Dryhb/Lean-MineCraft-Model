@@ -152,7 +152,7 @@ class ManageTab(QWidget):
         while s.form.rowCount(): s.form.removeRow(0)
         s.opts = {}
         for o in L["option"]:
-            d = o.get("default"); d = max(1, (os.cpu_count() or 2) - 2) if d == "cpus-2" else d
+            d = o.get("default"); d = max(1, (os.cpu_count() or 2) - 2) if d == "cpus-2" else (os.cpu_count() or 1) if d == "cpus" else d
             if o["type"] == "bool": w = QCheckBox(); w.setChecked(bool(d)); w.toggled.connect(s.preview)
             elif o["type"] == "int": w = QSpinBox(); w.setRange(int(o.get("min", -10 ** 9)), int(o.get("max", 10 ** 9))); w.setValue(int(d)); w.valueChanged.connect(s.preview)
             elif o["type"] == "float": w = QDoubleSpinBox(); w.setDecimals(2); w.setRange(float(o.get("min", 0)), float(o.get("max", 1e9))); w.setValue(float(d)); w.valueChanged.connect(s.preview)
@@ -214,9 +214,7 @@ class ManageTab(QWidget):
         s.dl.setText(f"{s.db}\n{human(i['bytes'])} in {len(i['files'])} file(s) (db + WAL/SHM), last change {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(i['mtime']))}, "
                      f"free disk {human(i['free'])}")
         try:
-            con = problems.connect(s.db)
-            try: rows = problems.breakdown(con, s.prob.codes)
-            finally: con.close()
+            rows = problems.breakdown_of(s.db, s.prob.codes)
         except Exception as e: s.dl.setText(s.dl.text() + f"\ncannot read: {e}"); return
         tb = s.runs; tb.setSortingEnabled(False); tb.setRowCount(len(rows))
         for k, x in enumerate(rows):

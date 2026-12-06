@@ -157,7 +157,7 @@ class Viewer3D(QMainWindow):
         if path: frames, title = load(path)
         s.sc = Scene(frames or [{'t': 0, 'label': '', 'blocks': [], 'log': []}]); s.hl = tuple(hl) if hl else None
         s.target = None
-        if target:
+        if target and os.path.exists(target):   # no end.litematic (case without a target end state): view the trace alone
             import litematic; s.target = normalize({(x, y, z): n + ('[' + ','.join('%s=%s' % kv for kv in sorted(p.items())) + ']' if p else '') for x, y, z, n, p in litematic.read(target)})[0]
         s.t, s.k = 0, None; s.sel = None; s.path = None; s.tracking = False; s._ready = False; s.first = True
         s.setWindowTitle('UM 3D viewer - ' + title)

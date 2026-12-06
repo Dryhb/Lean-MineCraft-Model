@@ -421,16 +421,45 @@ class Win(QMainWindow):
         s.tb.itemSelectionChanged.connect(s.detail); s.txt = QPlainTextEdit(); s.txt.setReadOnly(True); s.txt.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
         s.split = QSplitter(Qt.Vertical); s.split.addWidget(s.tb); s.split.addWidget(s.txt); s.st = StatsTab()
         s.tabs = QTabWidget(); s.tabs.setMovable(True); s.setCentralWidget(s.tabs); s.tabs.tabBar().installEventFilter(s)   # drag to reorder, middle click closes
-        s.tx = TexTab(); s.ph = ResultsTab(s.show_trace, s.log, s.add_state_test); s.ex = ExtractTab(s.show_trace, s.log, s.add_state_test); s.bm = ManageTab(s.log); s.bp = ProblemTab(s.show_trace, s.log, s.bf_launch, s.add_state_test); s.wt = WatcherTab(); s.wt.added = lambda ns: (s.refresh(), s.bg(ns)); s.pages = {'Tests': s.split, 'Statistics': s.st, 'Textures': scroll(s.tx), 'Watcher': scroll(s.wt), 'BF problems': s.bp, 'BF manage': s.bm, 'BF results': s.ph, 'BF extract': s.ex}; [s.tab(t) for t in s.pages]; s.tabs.setCurrentIndex(0)
+        s.tx = TexTab(); s.wt = WatcherTab(); s.wt.added = lambda ns: (s.refresh(), s.bg(ns))
+        s.pages = {'Tests': s.split, 'Statistics': s.st, 'Textures': scroll(s.tx), 'Watcher': scroll(s.wt)}
+        # brute-force tabs: placeholders now, built after the window shows, once their results-db summaries are preloaded in parallel
+        for t in ('BF problems', 'BF manage', 'BF results', 'BF extract'): s.pages[t] = QLabel('loading %s ...' % t, alignment=Qt.AlignCenter)
+        [s.tab(t) for t in s.pages]; s.tabs.setCurrentIndex(0); s.lazy_start()
         QShortcut(QKeySequence('Ctrl+Tab'), s, activated=lambda: s.tabs.setCurrentIndex((s.tabs.currentIndex() + 1) % max(1, s.tabs.count())))
         QShortcut(QKeySequence('Ctrl+Shift+Tab'), s, activated=lambda: s.tabs.setCurrentIndex((s.tabs.currentIndex() - 1) % max(1, s.tabs.count())))
         s.t = QTimer(s); s.t.timeout.connect(s.poll); s.t.start(1000); s.con = Console(); s.statusBar().addWidget(s.con, 1); s.pb = QProgressBar(); s.pb.setFixedWidth(170); s.pb.setFormat('%v / %m cases'); s.pb.hide(); s.statusBar().addPermanentWidget(s.pb); s.tb.doubleClicked.connect(lambda _: s.view('trace.json'))
         s.menus()
-        s.bp.on_dirty = lambda d: s.tabs.setTabText(s.tabs.indexOf(s.bp), 'BF problems *' if d else 'BF problems') if s.tabs.indexOf(s.bp) >= 0 else None
-        import ui
-        for t in (s.ph, s.ex, s.bm, s.bp): ui.apply_tips(t)   # hover help on abbreviations / confusing terms of the brute-force tabs
         for tb in (s.tb, s.st.tb): QShortcut(QKeySequence.Copy, tb, activated=lambda tb=tb: copy_cells(tb), context=Qt.WidgetShortcut)
         s.refresh(); selectable(s)
+
+    def lazy_start(s):
+        """preload every problem's results-db summaries in parallel threads (sqlite releases the GIL), then build the BF tabs
+        one per event-loop turn as their data is ready: the window shows at once, the tabs appear as they load."""
+        import problems, resultstab
+        def pre(f, what):
+            try:
+                p = problems.load(f)
+                if p.db and os.path.exists(p.db): (problems.breakdown_of if what == 'b' else resultstab.summary_of)(p.db, p.codes)
+            except Exception: pass   # the tab reports read errors itself
+        s.pool = ThreadPoolExecutor(8); fs = problems.problem_files()
+        s.pre = {w: [s.pool.submit(pre, f, w) for f in fs] for w in 'bs'}
+        s.todo = [('BF manage', 'b', lambda: ManageTab(s.log)), ('BF problems', 'b', lambda: ProblemTab(s.show_trace, s.log, s.bf_launch, s.add_state_test)),
+                  ('BF results', 's', lambda: ResultsTab(s.show_trace, s.log, s.add_state_test)), ('BF extract', 'b', lambda: ExtractTab(s.show_trace, s.log, s.add_state_test))]
+        s.lt = QTimer(s); s.lt.timeout.connect(s.lazy_step); s.lt.start(30)
+    def lazy_step(s):
+        if not s.todo: s.lt.stop(); s.pool.shutdown(wait=False); return
+        name, need, make = s.todo[0]
+        if not all(f.done() for f in s.pre[need]): return
+        s.todo.pop(0); w = make(); ph = s.pages[name]; s.pages[name] = w
+        attr = {'BF manage': 'bm', 'BF problems': 'bp', 'BF results': 'ph', 'BF extract': 'ex'}[name]; setattr(s, attr, w)
+        i = s.tabs.indexOf(ph)
+        if i >= 0:
+            cur = s.tabs.currentIndex(); s.tabs.removeTab(i); s.tabs.insertTab(i, w, name); s.tabs.setCurrentIndex(cur)
+        ph.deleteLater()
+        selectable(w); import ui; ui.apply_tips(w)   # hover help on abbreviations / confusing terms of the brute-force tabs
+        if name == 'BF problems': w.on_dirty = lambda d: s.tabs.setTabText(s.tabs.indexOf(w), 'BF problems *' if d else 'BF problems') if s.tabs.indexOf(w) >= 0 else None
+        s.log(f'{name} ready')
 
     def menus(s):
         """menu bar (Alt+underlined letter opens a menu, then the underlined letter of an item); was the left button panel."""
@@ -463,8 +492,8 @@ class Win(QMainWindow):
 
     def log(s, m, _ms=0): s.con.log(m)
     def closeEvent(s, e):
-        if not s.bp.ask_close(): return e.ignore()   # unsaved problem edits: Save / Discard / Cancel
-        if s.bm.running():
+        if hasattr(s, 'bp') and not s.bp.ask_close(): return e.ignore()   # unsaved problem edits: Save / Discard / Cancel
+        if hasattr(s, 'bm') and s.bm.running():
             if QMessageBox.question(s, 'Close', 'A brute-force search runs from the BF manage tab.\nStop it (Ctrl-C: it saves and pauses, Start resumes it) and close?') != QMessageBox.Yes: return e.ignore()
             s.bm.shutdown()
         s.wt.shutdown(); super().closeEvent(e)

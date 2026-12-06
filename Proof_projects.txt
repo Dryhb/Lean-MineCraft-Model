@@ -2,6 +2,8 @@
 
 
 1. "can u say something about our theory that backwards extension is basically an engine and vice versa, one makes the other possible like chicken and an egg" (KK said, idk what it means lol)
+With an extension to pull forward 1 block back, it's enough to make an engine. + up/down ?
+And with an engine you can make that extension.
 
 
 2. is 2 pistons the smallest amount of pistons for an engine? (with slime, whats the limit without slime? i know that engines with just 5 sticky pistons exist, but whats the limit?)
@@ -112,6 +114,37 @@ First have to properly define 4 way engine :
  Def A : there exist 4 different vectors v_i (i=1,2,3,4) with associated period T_i where the same block configuration is a flying machine for each i with (displacement, period) = (v_i, T_i)
  Def B : block configuration is a flying machine is all four horizontal cardinal directions
  Def C : There exist 4 orthogonal directions v_i (i=1,2,3,4) that the block configuration is a flying machine.
+
+
+7. Minimal 2way 1.8 : Mxi10 (https://discord.com/channels/1272115372312629248/1272115372312629251/1577982913868464140) minimal (block count) flying machine that is 2way for 1.8. Current best is 2 slime, 2 rsblocks, 2 sticky pistons, 2 pistons = 8 blocks.
+Could do Brute force search of all possible cases with less materials ? If it finds no flying machine 2way where you removed one block, then it has to be with this blocklist.
+2way condition is relaxed so would need to search for flying machines and then test if they are '2way compatible' (i.e. exists a procedure that doesn't involve removing or adding blocks that changes the block config into a 2way).
+2ways 1.8 where don't need to change any blocks, just activate the right part exist, but are bigger for now (https://discord.com/channels/770358260905148416/808761783677616219/1122574856794411211).
+
+8. New engine for computer ig as lava+water : Jan (https://discord.com/channels/1272115372312629248/1272115372312629251/1578381545020989472) water / lava mechanics of infdev 20100618 should not be difficult to formalize. then one could search for configurations that compute certain boolean functions. (infdev 20100618 has cobble generation, so water and lava can interact to redirect / block each other). 
+Computer exists already (https://www.youtube.com/watch?v=HqaZqBrqPGk) but not done with cobble generation yet : more interesting mayhaps.
+
+
+most compact engine = 5 blolcks (coolman vertical slimeless)
+
+FMDB:
+families grouping w/ similar engines
+Autoget docu from litematic metadata included in it
+profile for slimestoner (links to ytb, ...)
+plug fast C code into FM DB.f
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

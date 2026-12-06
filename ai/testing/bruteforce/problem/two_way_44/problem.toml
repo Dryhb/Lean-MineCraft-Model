@@ -1,0 +1,114 @@
+# Brute-force Problem config (format "um-bf-problem/1"), geometry `shapes` (bruteforce/shapes.py).
+# Is test case 44 (2 slime, 2 redstone blocks, 2 pistons, 2 sticky pistons = 8 blocks; a flying machine in the model, period 21,
+# 1 block / period) a minimal engine? Every run has ONE block fewer of one kind than 44, all sub-multisets included
+# (sizes = "up_to"), and searches one-way flying machines (the model cannot test the two-way behaviour).
+# A state: blocks placed silently, centred in the 16^3 world, pistons retracted (6 facings each), then ONE block update to one
+# piston. Positive control (ai/flat/c/check_shapes.py): 44's static all-retracted phase (tick 6, one 8-cell polycube) is a state of
+# the full budget and is flying for every choice of updated piston.
+# Run id = 10 * components + budget variant (1 slime-1, 2 redstone-1, 3 piston-1, 4 sticky-1).
+# Type A = 1 component (polycubes) only. Types B..G (2..7 linked components, rule in shapes.py) are HALTED (2026-12-05, user): type B
+# alone is ~2.4e12 states per run; they need heavy pruning first and are not designed yet.
+#
+# !!! ASSUMPTIONS (flagged, important; results hold only under them):
+#   - pistons START RETRACTED (no extended piston / head in the start state). Case 44 passes through such a static phase (tick 6), but a
+#     7-block machine whose cycle never does would be missed.
+#   - the start state is static and placed silently; the only action is ONE block update to ONE piston.
+#   - every sub-multiset of the budget is searched (sizes = up_to), so smaller machines are found too.
+#   - pistons face NORTH or SOUTH only (geometry.facings) and not all the same way (prune mixed_facing [H]); 44 satisfies both
+#     (tick-6 phase: 2 north, 2 south), so a negative result of runs 11-14 covers only north/south machines.
+#   - runs 15-18 = runs 11-14 with EAST facings allowed too (north/south/east); they include the states of 11-14 again.
+#   - run 19 = exactly the 8 blocks of 44 (sizes = exact), 1 component, north/south: must find 44's tick-6 phase (real-run control).
+
+[problem]
+name = "two_way_44_minimal"
+title = "Is the 8-block engine of case 44 minimal? (7-block one-way flying machines, 3D shapes)"
+description = """Budget = case 44 minus one block of one kind (4 variants); placements: 1..7 components in a 16^3 world.
+Trigger: block update to one piston. Win: flying machine (state repeats shifted)."""
+format = "um-bf-problem/1"
+
+[results]
+db = "../../../shapes/two_way_44.sqlite3"
+run_key = "run"
+codes = { dead = "0..239 (= gt until dead)", dead_long = 240, win = 247, out_of_world = 249, flying = 250, loop_in_place = 251, undecided = 252, out_of_scope = 253, c_overflow = 254, pruned = 255 }
+special = ["period p", "start tick t0", "velocity v=dx,dy,dz", "0-tick count zt"]
+
+[defaults]
+origin = [0, 64, 0]                          # world coords of the reference point (the model's HashMap order depends on coordinates)
+world = { size = [16, 16, 16], at = [-8, -8, -8] }   # world box [origin + at, origin + at + size); leaving it = out_of_world (249)
+placement = "silent"
+constant = []
+alphabet_set = "S"
+alphabet = ["sl", "rs", "p", "sp"]
+budget = { sl = 2, rs = 2, p = 2, sp = 2 }   # = case 44 (each run removes one)
+trigger = { kind = "update", at = "piston" } # one block update to one piston (which one = part of the state)
+win = { kind = "flying", tmax = 400 }
+record = ["gt", "period", "t0", "velocity"]
+prune = ["mixed_facing"]                    # [H] (user, 2026-12-06): skip states whose pistons all face the same way (0/1 piston included)
+model = { engine = "umshapes-c", source = "ai/flat/c/engine (locked umflat.c engine) + ai/flat/c/drv_shapes.c; re-checks: umtest", simulator = "C transcription of UM.Tick serverTick; umtest = ground truth", version = "" }
+
+[defaults.geometry]
+kind = "shapes"
+encoding = "shapes"
+components = 1                               # face-connected parts (type A = 1 ... G = 7)
+gap = 1                                      # max air cells between linked parts along the viewing axis (x or z)
+sizes = "up_to"                              # every sub-multiset of the budget (a smaller machine is found too)
+facings = ["north", "south"]                 # RESTRICTION (user, 2026-12-06): pistons face north or south only (44 does; 6 facings = 80x more states)
+
+[alphabets.S]
+sl = "slime_block"
+rs = "redstone_block"
+p = "piston"
+sp = "sticky_piston"
+
+[prunes]                                     # status: P = proved in Lean, H = unproved
+mixed_facing = { status = "H", text = "a flying machine needs pistons facing different ways (native, drv_shapes.c: byte 255); also drops 0/1-piston states (cf. onePiston_static, under its hypotheses)" }
+
+[[run]]
+id = 11
+budget = { sl = 1, rs = 2, p = 2, sp = 2 }
+label_note = "type A: 1 component, one slime block fewer (7 blocks max)"
+
+[[run]]
+id = 12
+budget = { sl = 2, rs = 1, p = 2, sp = 2 }
+label_note = "type A: 1 component, one redstone block fewer (7 blocks max)"
+
+[[run]]
+id = 13
+budget = { sl = 2, rs = 2, p = 1, sp = 2 }
+label_note = "type A: 1 component, one piston fewer (7 blocks max)"
+
+[[run]]
+id = 14
+budget = { sl = 2, rs = 2, p = 2, sp = 1 }
+label_note = "type A: 1 component, one sticky piston fewer (7 blocks max)"
+
+[[run]]
+id = 15
+extends = 11
+geometry = { facings = ["north", "south", "east"] }
+label_note = "type A + east-facing pistons (user, 2026-12-06): one slime block fewer (7 blocks max); prune mixed_facing inherited"
+
+[[run]]
+id = 16
+extends = 12
+geometry = { facings = ["north", "south", "east"] }
+label_note = "type A + east-facing pistons (user, 2026-12-06): one redstone block fewer (7 blocks max); prune mixed_facing inherited"
+
+[[run]]
+id = 17
+extends = 13
+geometry = { facings = ["north", "south", "east"] }
+label_note = "type A + east-facing pistons (user, 2026-12-06): one piston fewer (7 blocks max); prune mixed_facing inherited"
+
+[[run]]
+id = 18
+extends = 14
+geometry = { facings = ["north", "south", "east"] }
+label_note = "type A + east-facing pistons (user, 2026-12-06): one sticky piston fewer (7 blocks max); prune mixed_facing inherited"
+
+[[run]]
+id = 19
+budget = { sl = 2, rs = 2, p = 2, sp = 2 }
+geometry = { sizes = "exact" }
+label_note = "all 8 blocks of case 44 exactly, 1 component, north/south pistons, prune mixed_facing inherited (user, 2026-12-06); must contain 44's tick-6 phase (positive control in a real run)"
