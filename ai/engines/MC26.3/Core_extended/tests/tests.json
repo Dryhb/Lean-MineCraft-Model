@@ -1,0 +1,302 @@
+[
+ {
+  "name": "sand_falls_oos",
+  "why": "FallingBlock.onPlace schedules a tick in 2 gt; tick: air below -> FallingBlockEntity (E2) -> out of scope",
+  "start": [],
+  "trigger": [
+   "poke 0 1 0 sand"
+  ],
+  "tick": 3,
+  "oos": "abort-oos"
+ },
+ {
+  "name": "sand_supported_stays",
+  "why": "FallingBlock.tick: block below not free -> nothing",
+  "start": [
+   "0 0 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 1 0 sand"
+  ],
+  "tick": 3,
+  "expect": {
+   "0 1 0": "sand"
+  }
+ },
+ {
+  "name": "anvil_blocks_piston",
+  "why": "ANVIL pushReaction IMMOVEABLE [Blocks ANVIL] -> resolver fails, piston stays retracted",
+  "start": [
+   "0 0 0 piston sticky=0 facing=east extended=0",
+   "1 0 0 anvil facing=north"
+  ],
+  "trigger": [
+   "poke 0 0 1 redstone_block"
+  ],
+  "tick": 3,
+  "expect": {
+   "0 0 0": "piston[extended=false,facing=east]",
+   "1 0 0": "anvil[facing=north]"
+  }
+ },
+ {
+  "name": "sand_pushed",
+  "why": "sand is PUSH_PULL; lands on sandstone, onPlace tick finds support",
+  "start": [
+   "0 0 0 piston sticky=0 facing=east extended=0",
+   "1 0 0 sand",
+   "1 -1 0 sandstone",
+   "2 -1 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 0 1 redstone_block"
+  ],
+  "tick": 6,
+  "expect": {
+   "0 0 0": "piston[extended=true,facing=east]",
+   "2 0 0": "sand"
+  }
+ },
+ {
+  "name": "rail_pops_when_support_removed",
+  "why": "BaseRailBlock.neighborChanged: !canSupportRigidBlock(below) -> removeBlock",
+  "start": [
+   "0 0 0 sandstone",
+   "0 1 0 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 0 0 0 air"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 1 0": "air"
+  }
+ },
+ {
+  "name": "rail_on_bottom_slab_pops",
+  "why": "bottom slab UP face is empty -> not RIGID; a neighbour update removes the rail",
+  "start": [
+   "0 0 0 oak_slab type=bottom",
+   "0 1 0 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 1 1 0 sandstone"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 1 0": "air"
+  }
+ },
+ {
+  "name": "rail_on_top_slab_stays",
+  "why": "top slab UP face is full -> RIGID support",
+  "start": [
+   "0 0 0 oak_slab type=top",
+   "0 1 0 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 1 1 0 sandstone"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 1 0": "rail[shape=north_south]"
+  }
+ },
+ {
+  "name": "rails_connect",
+  "why": "RailState.place: new rail east of a rail -> both east_west",
+  "start": [
+   "0 -1 0 sandstone",
+   "1 -1 0 sandstone",
+   "0 0 0 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 1 0 0 rail shape=north_south"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "rail[shape=east_west]",
+   "1 0 0": "rail[shape=east_west]"
+  }
+ },
+ {
+  "name": "rail_curve",
+  "why": "RailState.place: rails to the south and east -> south_east curve (normal rail only)",
+  "start": [
+   "0 -1 0 sandstone",
+   "1 -1 0 sandstone",
+   "0 -1 1 sandstone",
+   "1 0 0 rail shape=east_west",
+   "0 0 1 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 0 0 0 rail shape=north_south"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "rail[shape=south_east]"
+  }
+ },
+ {
+  "name": "powered_rail_chain_8",
+  "why": "PoweredRailBlock.findPoweredRailSignal: depth < 8 -> rails 0..8 powered, rail 9 not",
+  "start": [
+   "0 -1 0 sandstone",
+   "1 -1 0 sandstone",
+   "2 -1 0 sandstone",
+   "3 -1 0 sandstone",
+   "4 -1 0 sandstone",
+   "5 -1 0 sandstone",
+   "6 -1 0 sandstone",
+   "7 -1 0 sandstone",
+   "8 -1 0 sandstone",
+   "9 -1 0 sandstone",
+   "0 0 0 powered_rail shape=east_west powered=0",
+   "1 0 0 powered_rail shape=east_west powered=0",
+   "2 0 0 powered_rail shape=east_west powered=0",
+   "3 0 0 powered_rail shape=east_west powered=0",
+   "4 0 0 powered_rail shape=east_west powered=0",
+   "5 0 0 powered_rail shape=east_west powered=0",
+   "6 0 0 powered_rail shape=east_west powered=0",
+   "7 0 0 powered_rail shape=east_west powered=0",
+   "8 0 0 powered_rail shape=east_west powered=0",
+   "9 0 0 powered_rail shape=east_west powered=0"
+  ],
+  "trigger": [
+   "poke 0 0 1 redstone_block"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "powered_rail[powered=true,shape=east_west]",
+   "1 0 0": "powered_rail[powered=true,shape=east_west]",
+   "2 0 0": "powered_rail[powered=true,shape=east_west]",
+   "3 0 0": "powered_rail[powered=true,shape=east_west]",
+   "4 0 0": "powered_rail[powered=true,shape=east_west]",
+   "5 0 0": "powered_rail[powered=true,shape=east_west]",
+   "6 0 0": "powered_rail[powered=true,shape=east_west]",
+   "7 0 0": "powered_rail[powered=true,shape=east_west]",
+   "8 0 0": "powered_rail[powered=true,shape=east_west]",
+   "9 0 0": "powered_rail[powered=false,shape=east_west]"
+  }
+ },
+ {
+  "name": "activator_not_powered_by_powered_rail",
+  "why": "isSameRailWithPower: state.is(this) -> activator rails do not pass power through powered rails",
+  "start": [
+   "0 -1 0 sandstone",
+   "1 -1 0 sandstone",
+   "0 0 0 powered_rail shape=east_west powered=0",
+   "1 0 0 activator_rail shape=east_west powered=0"
+  ],
+  "trigger": [
+   "poke 0 0 1 redstone_block"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "powered_rail[powered=true,shape=east_west]",
+   "1 0 0": "activator_rail[powered=false,shape=east_west]"
+  }
+ },
+ {
+  "name": "detector_rail_unpowers",
+  "why": "DetectorRailBlock.onPlace -> checkPressed: no minecart -> powered false",
+  "start": [
+   "0 -1 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 0 0 detector_rail shape=north_south powered=1"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "detector_rail[powered=false,shape=north_south]"
+  }
+ },
+ {
+  "name": "fence_gate_opens",
+  "why": "FenceGateBlock.neighborChanged: signal -> open = powered = true",
+  "start": [
+   "0 0 0 oak_fence_gate facing=north open=0 powered=0 in_wall=0"
+  ],
+  "trigger": [
+   "poke 1 0 0 redstone_block"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "oak_fence_gate[facing=north,in_wall=false,open=true,powered=true]"
+  }
+ },
+ {
+  "name": "wall_connects_low",
+  "why": "WallBlock.sideUpdate: sturdy sandstone face north -> north=low; corner rule -> up",
+  "start": [
+   "0 0 0 cobblestone_wall up=1 north=none east=none south=none west=none"
+  ],
+  "trigger": [
+   "poke 0 0 -1 sandstone"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "cobblestone_wall[east=none,north=low,south=none,up=true,west=none]"
+  }
+ },
+ {
+  "name": "wall_tall_under_block",
+  "why": "WallBlock.topUpdate: full block above covers the side tests -> tall; n=s=tall -> no post",
+  "start": [
+   "0 0 0 cobblestone_wall up=1 north=low east=none south=low west=none",
+   "0 0 -1 sandstone",
+   "0 0 1 sandstone"
+  ],
+  "trigger": [
+   "poke 0 1 0 sandstone"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "cobblestone_wall[east=none,north=tall,south=tall,up=false,west=none]"
+  }
+ },
+ {
+  "name": "wall_low_under_top_slab",
+  "why": "top slab: DOWN face empty -> sides stay low; straight N-S, no corner -> post from POST test: not covered -> up=false",
+  "start": [
+   "0 0 0 cobblestone_wall up=1 north=low east=none south=low west=none",
+   "0 0 -1 sandstone",
+   "0 0 1 sandstone"
+  ],
+  "trigger": [
+   "poke 0 1 0 oak_slab type=top"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "cobblestone_wall[east=none,north=low,south=low,up=false,west=none]"
+  }
+ },
+ {
+  "name": "wall_connects_gate",
+  "why": "WallBlock.connectsTo: fence gate facing north (east of the wall) connects across -> east=low",
+  "start": [
+   "0 0 0 cobblestone_wall up=1 north=none east=none south=none west=none"
+  ],
+  "trigger": [
+   "poke 1 0 0 oak_fence_gate facing=north open=0 powered=0 in_wall=0"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "cobblestone_wall[east=low,north=none,south=none,up=true,west=none]"
+  }
+ },
+ {
+  "name": "gate_in_wall",
+  "why": "FenceGateBlock.updateShape: wall on the gate's side axis -> in_wall=true",
+  "start": [
+   "1 0 0 oak_fence_gate facing=north open=0 powered=0 in_wall=0"
+  ],
+  "trigger": [
+   "poke 0 0 0 cobblestone_wall up=1 north=none east=low south=none west=none"
+  ],
+  "tick": 1,
+  "expect": {
+   "1 0 0": "oak_fence_gate[facing=north,in_wall=true,open=false,powered=false]"
+  }
+ }
+]

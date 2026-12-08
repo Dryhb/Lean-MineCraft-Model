@@ -1,0 +1,12 @@
+12	000pi_s.001sl.101ob_e.011rs.002sp_n.T0
+12	000pi_s.001sl.101ob_n.011rs.002sp_n.T0
+12	010pi_s.001ob_d.011sl.021rs.012sp_n.T0
+12	010pi_s.001ob_n.011sl.021rs.012sp_n.T0
+14	000ob_d.010pi_s.011sl.021rs.012sp_n.T4
+14	000ob_n.010pi_s.011sl.021rs.012sp_n.T4
+14	000pi_s.100ob_e.001sl.011rs.002sp_n.T4
+14	000pi_s.100ob_n.001sl.011rs.002sp_n.T4
+15	000pi_s.001sl.101ob_e.011rs.002sp_n.T4
+15	000pi_s.001sl.101ob_n.011rs.002sp_n.T4
+15	010pi_s.001ob_d.011sl.021rs.012sp_n.T4
+15	010pi_s.001ob_n.011sl.021rs.012sp_n.T4

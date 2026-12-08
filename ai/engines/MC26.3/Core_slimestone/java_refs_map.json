@@ -1,0 +1,874 @@
+{
+ "_doc": "Lean [Class:lines] occurrence -> C anchors in c/engine/*.h. Format: ai/engines/tools/javarefs.py docstring.",
+ "Basic.lean:7 Direction:35-40": [
+  {
+   "at": "enum { D_DOWN, D_UP",
+   "label": "Direction enum order D,U,N,S,W,E"
+  }
+ ],
+ "Basic.lean:19 Direction:35-40": [
+  {
+   "at": "static const int32_t OFF[6]",
+   "label": "(dx, dy, dz) as box-index offsets"
+  }
+ ],
+ "Basic.lean:27 Direction:35-40": [
+  {
+   "at": "enum { D_DOWN, D_UP",
+   "label": "get3DDataValue = the enum value"
+  }
+ ],
+ "Basic.lean:31 Direction:62": [
+  {
+   "fn": "triggerEvent",
+   "at": "(b1 & 7) % 6"
+  }
+ ],
+ "Basic.lean:36 Direction:35-40": [
+  {
+   "fn": "dirLoop",
+   "at": "int d = di;"
+  },
+  {
+   "fn": "directSignalTo",
+   "at": "for (int d = 0; d < 6; d++)"
+  },
+  {
+   "fn": "hasNeighborSignal",
+   "at": "for (int d = 0; d < 6; d++)"
+  }
+ ],
+ "Basic.lean:41 NeighborUpdater:18": [
+  {
+   "at": "UPDATE_ORDER[6] ="
+  }
+ ],
+ "Basic.lean:44 BlockBehaviour:85-87": [
+  {
+   "at": "SHAPE_ORDER[6] ="
+  }
+ ],
+ "Basic.lean:67 Vec3i:53-55": [
+  {
+   "fn": "bucket",
+   "at": "uint32_t h ="
+  }
+ ],
+ "Block.lean:3 BlockBehaviour:1022-1030": [
+  {
+   "fn": "pushReaction"
+  },
+  {
+   "fn": "instrument"
+  },
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:9 NoteBlockInstrument:9-35": [
+  {
+   "at": "enum { I_HARP"
+  }
+ ],
+ "Block.lean:17 NoteBlockInstrument:63-65": [
+  {
+   "fn": "noteInstrument",
+   "at": "(void)instrument(get(s, rel(p, D_UP, 1)))"
+  }
+ ],
+ "Block.lean:37 ObserverBlock:24-27": [
+  {
+   "at": "static inline BS OBS(",
+   "label": "observer state (facing, powered)"
+  }
+ ],
+ "Block.lean:38 NoteBlock:42-45": [
+  {
+   "at": "static inline BS NOTE(",
+   "label": "note block state (instrument, note, powered)"
+  }
+ ],
+ "Block.lean:39 RedstoneLampBlock:18-21": [
+  {
+   "at": "static inline BS LAMP(",
+   "label": "lamp state (lit)"
+  }
+ ],
+ "Block.lean:55 Blocks:66,4249-4251": [
+  {
+   "fn": "isAirB"
+  }
+ ],
+ "Block.lean:63 BlockBehaviour:1022": [
+  {
+   "fn": "pushReaction",
+   "at": "PR_PUSHPULL;"
+  }
+ ],
+ "Block.lean:64 Blocks:5661-5668": [
+  {
+   "fn": "pushReaction",
+   "at": "PR_PUSHPULL;"
+  },
+  {
+   "fn": "isPushable",
+   "at": "if (TY(st) == T_PISTON)"
+  }
+ ],
+ "Block.lean:64 Blocks:869-873": [
+  {
+   "fn": "pushReaction",
+   "at": "PR_PUSHPULL;"
+  }
+ ],
+ "Block.lean:64 Blocks:3780": [
+  {
+   "fn": "pushReaction",
+   "at": "PR_PUSHPULL;"
+  }
+ ],
+ "Block.lean:70 Blocks:891-897": [
+  {
+   "fn": "isPushable",
+   "at": "if (TY(st) == T_MOVING) return 0;"
+  }
+ ],
+ "Block.lean:80 BlockBehaviour:1030": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:81 Blocks:675": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:81 Blocks:2973": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:81 Blocks:3762": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:81 Blocks:5665": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:82 Blocks:891-902": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:82 HoneyBlock:29,40": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:88 ObserverBlock:108-111": [
+  {
+   "fn": "signalB",
+   "at": "if (TY(b) == T_OBS)",
+   "label": "getSignal: observer"
+  }
+ ],
+ "Block.lean:88 PoweredBlock:19-21": [
+  {
+   "fn": "signalB",
+   "at": "return TY(b) == T_RSB ? 15 : 0;"
+  }
+ ],
+ "Block.lean:88 BlockBehaviour:367-369": [
+  {
+   "fn": "signalB",
+   "at": "return TY(b) == T_RSB ? 15 : 0;"
+  }
+ ],
+ "Block.lean:95 ObserverBlock:103-106": [
+  {
+   "fn": "directSignalB"
+  }
+ ],
+ "Block.lean:95 BlockBehaviour:380-382": [
+  {
+   "fn": "directSignalB"
+  }
+ ],
+ "Block.lean:101 BlockBehaviour:1024": [
+  {
+   "fn": "instrument",
+   "at": "default: return I_HARP;"
+  }
+ ],
+ "Block.lean:102 Blocks:670": [
+  {
+   "fn": "instrument",
+   "at": "case T_GLASS: return I_HAT;"
+  }
+ ],
+ "Block.lean:102 Blocks:698": [
+  {
+   "fn": "instrument",
+   "at": "case T_GLASS: return I_HAT;"
+  }
+ ],
+ "Block.lean:102 Blocks:711": [
+  {
+   "fn": "instrument",
+   "at": "case T_NOTE: return I_BASS;"
+  }
+ ],
+ "Block.lean:103 Blocks:3759": [
+  {
+   "fn": "instrument",
+   "at": "case T_GLASS: return I_HAT;"
+  }
+ ],
+ "Block.lean:103 Blocks:3777": [
+  {
+   "fn": "instrument",
+   "at": "case T_GLASS: return I_HAT;"
+  }
+ ],
+ "State.lean:8 PistonMovingBlockEntity:38-65": [
+  {
+   "at": "typedef struct { Pos pos; BS cached, moved;"
+  }
+ ],
+ "State.lean:41 CollectingNeighborUpdater:114-215": [
+  {
+   "at": "enum { U_SIMPLE, U_MULTI, U_SHAPE };",
+   "to": "typedef struct { Pos p; uint32_t w; } Upd;"
+  }
+ ],
+ "State.lean:86 Level:353-360": [
+  {
+   "fn": "get"
+  }
+ ],
+ "State.lean:92 SignalGetter:17-46": [
+  {
+   "fn": "directSignalTo"
+  }
+ ],
+ "State.lean:96 SignalGetter:65-69": [
+  {
+   "fn": "signalAt"
+  }
+ ],
+ "State.lean:103 SignalGetter:76-88": [
+  {
+   "fn": "hasNeighborSignal"
+  }
+ ],
+ "State.lean:107 PistonBaseBlock:116-136": [
+  {
+   "fn": "pistonSignal"
+  }
+ ],
+ "State.lean:113 PistonBaseBlock:213-255": [
+  {
+   "fn": "isPushable"
+  }
+ ],
+ "State.lean:115 PistonBaseBlock:218-229": {
+  "none": "height/world-border checks removed (Lean: world = Z^3; C: box overflow -> code 254 instead)"
+ },
+ "State.lean:127 PistonHeadBlock:57-60": [
+  {
+   "fn": "fittingBase"
+  }
+ ],
+ "State.lean:133 PistonHeadBlock:99-102": [
+  {
+   "fn": "headSurvives"
+  }
+ ],
+ "State.lean:139 NoteBlock:47-56": [
+  {
+   "fn": "noteInstrument"
+  }
+ ],
+ "Resolver.lean:2 PistonStructureResolver:12-204": [
+  {
+   "at": "--- Resolver */",
+   "until": "--- HashOrder */"
+  }
+ ],
+ "Resolver.lean:11 PistonStructureResolver:64-66": [
+  {
+   "fn": "isStickyB"
+  }
+ ],
+ "Resolver.lean:16 PistonStructureResolver:68-74": [
+  {
+   "fn": "canStick"
+  }
+ ],
+ "Resolver.lean:33 PistonStructureResolver:164-175": [
+  {
+   "fn": "reorder"
+  },
+  {
+   "fn": "forward",
+   "at": "reorder(r, blocksAdded, cp)"
+  }
+ ],
+ "Resolver.lean:46 PistonStructureResolver:99-113": [
+  {
+   "fn": "stickyChain"
+  }
+ ],
+ "Resolver.lean:62 PistonStructureResolver:76-162": [
+  {
+   "fn": "addBlockLine"
+  }
+ ],
+ "Resolver.lean:80 PistonStructureResolver:122-161": [
+  {
+   "fn": "forward"
+  }
+ ],
+ "Resolver.lean:113 PistonStructureResolver:177-191": [
+  {
+   "fn": "addBranching"
+  },
+  {
+   "fn": "dirLoop"
+  }
+ ],
+ "Resolver.lean:133 PistonStructureResolver:53-58": [
+  {
+   "fn": "resolveLoop"
+  }
+ ],
+ "Resolver.lean:149 PistonStructureResolver:23-35": [
+  {
+   "fn": "resolve",
+   "at": "RCtx c = {",
+   "to": "Pos start ="
+  }
+ ],
+ "Resolver.lean:153 PistonStructureResolver:37-62": [
+  {
+   "fn": "resolve"
+  }
+ ],
+ "HashOrder.lean:3 PistonBaseBlock:268-276,300-316,320-332": [
+  {
+   "fn": "hmIterOrder"
+  },
+  {
+   "fn": "moveBlocks",
+   "at": "int m = hmIterOrder(",
+   "to": "updateNeighbourShapes(s, n, AIR, r.push[order[i]]"
+  }
+ ],
+ "Engine.lean:35 ScheduledTickAccess:21-23": [
+  {
+   "fn": "scheduleTick"
+  }
+ ],
+ "Engine.lean:35 LevelAccessor:36-38": [
+  {
+   "fn": "scheduleTick",
+   "at": "STick k = {"
+  }
+ ],
+ "Engine.lean:36 Level:1090-1092": [
+  {
+   "fn": "scheduleTick",
+   "at": "int sub = s->subTick++;"
+  }
+ ],
+ "Engine.lean:37 LevelChunkTicks:53-57": [
+  {
+   "fn": "scheduleTick",
+   "at": "int acc = !hasTick(s, p, t);"
+  },
+  {
+   "fn": "scheduleTick",
+   "at": "if (acc) {",
+   "to": "s->ticks[s->nticks++] = k;"
+  }
+ ],
+ "Engine.lean:45 ServerLevel:1266-1268": [
+  {
+   "fn": "blockEvent"
+  }
+ ],
+ "Engine.lean:56 Level:691-699": [
+  {
+   "fn": "getBE"
+  }
+ ],
+ "Engine.lean:56 LevelChunk:371-396": [
+  {
+   "fn": "getBE",
+   "at": "int id = cget(s, p)->be;",
+   "to": "return id;"
+  }
+ ],
+ "Engine.lean:58 MovingPistonBlock:47-49": [
+  {
+   "fn": "getBE",
+   "at": "if (id < 0) return -1;"
+  }
+ ],
+ "Engine.lean:69 LevelChunk:506-511": [
+  {
+   "fn": "removeTicker"
+  }
+ ],
+ "Engine.lean:75 Level:708-712": [
+  {
+   "fn": "removeBlockEntity"
+  }
+ ],
+ "Engine.lean:75 LevelChunk:475-489": [
+  {
+   "fn": "removeBlockEntity"
+  }
+ ],
+ "Engine.lean:85 LevelChunk:721-741": [
+  {
+   "fn": "updateTicker"
+  }
+ ],
+ "Engine.lean:91 MovingPistonBlock:63-66": [
+  {
+   "fn": "updateTicker",
+   "at": "if (TY(be->cached) == T_MOVING) {"
+  }
+ ],
+ "Engine.lean:102 PistonMovingBlockEntity:52-65": [
+  {
+   "fn": "newBE"
+  }
+ ],
+ "Engine.lean:109 Level:701-706": [
+  {
+   "fn": "setBlockEntity"
+  }
+ ],
+ "Engine.lean:109 LevelChunk:398-408": [
+  {
+   "fn": "setBlockEntity",
+   "at": "updateTicker(s, id);"
+  }
+ ],
+ "Engine.lean:110 LevelChunk:425-454": [
+  {
+   "fn": "setBlockEntity",
+   "at": "if (hasBE(st)) {",
+   "to": "if (prev >= 0 && prev != id)"
+  }
+ ],
+ "Engine.lean:125 PistonHeadBlock:83-96": [
+  {
+   "fn": "updateShape",
+   "at": "case T_HEAD:",
+   "until": "case T_NOTE:"
+  }
+ ],
+ "Engine.lean:126 ObserverBlock:56-78": [
+  {
+   "fn": "updateShape",
+   "at": "case T_OBS:",
+   "until": "case T_HEAD:"
+  }
+ ],
+ "Engine.lean:126 NoteBlock:63-78": [
+  {
+   "fn": "updateShape",
+   "at": "case T_NOTE:",
+   "until": "default: return st;"
+  }
+ ],
+ "Engine.lean:139 Block:194-204": [
+  {
+   "fn": "updateFromNeighbourShapes"
+  }
+ ],
+ "Engine.lean:145 NoteBlock:94-99": [
+  {
+   "fn": "playNote"
+  }
+ ],
+ "Engine.lean:157 Level:216-262": [
+  {
+   "fn": "setBlock"
+  }
+ ],
+ "Engine.lean:170 LevelChunk:271-354": [
+  {
+   "fn": "chunkSet"
+  }
+ ],
+ "Engine.lean:182 PistonMovingBlockEntity:283-285": [
+  {
+   "fn": "chunkSet",
+   "at": "if (!bit(flags, 256))"
+  }
+ ],
+ "Engine.lean:194 PistonBaseBlock:79-86": [
+  {
+   "fn": "onPlace",
+   "at": "if (TY(st) == T_PISTON) {",
+   "to": "checkIfExtend(s, n, p, st);"
+  }
+ ],
+ "Engine.lean:194 ObserverBlock:113-122": [
+  {
+   "fn": "onPlace",
+   "at": "} else if (TY(st) == T_OBS && B1(st)) {",
+   "to": "updateNeighborsInFront(s, n, p, ns);"
+  }
+ ],
+ "Engine.lean:209 ObserverBlock:124-129": [
+  {
+   "fn": "affectRemoval",
+   "at": "if (TY(st) == T_OBS && B1(st)) {",
+   "to": "if (hasTick(s, p, T_OBS))"
+  }
+ ],
+ "Engine.lean:209 PistonHeadBlock:74-80": [
+  {
+   "fn": "affectRemoval",
+   "at": "} else if (TY(st) == T_HEAD) {",
+   "to": "destroyBlock(s, n, bp, 512);"
+  }
+ ],
+ "Engine.lean:221 NeighborUpdater:61-93": [
+  {
+   "fn": "neighborChanged"
+  }
+ ],
+ "Engine.lean:222 PistonBaseBlock:70-77": [
+  {
+   "fn": "neighborChanged",
+   "at": "case T_PISTON:"
+  }
+ ],
+ "Engine.lean:222 PistonHeadBlock:104-113": [
+  {
+   "fn": "neighborChanged",
+   "at": "case T_HEAD:"
+  }
+ ],
+ "Engine.lean:222 RedstoneLampBlock:28-42": [
+  {
+   "fn": "neighborChanged",
+   "at": "case T_LAMP:",
+   "until": "case T_NOTE:"
+  }
+ ],
+ "Engine.lean:223 NoteBlock:80-92": [
+  {
+   "fn": "neighborChanged",
+   "at": "case T_NOTE:",
+   "until": "case T_TRAP:"
+  }
+ ],
+ "Engine.lean:223 BlockBehaviour:155-158": [
+  {
+   "fn": "neighborChanged",
+   "at": "default: break;"
+  }
+ ],
+ "Engine.lean:246 Block:212-229": [
+  {
+   "fn": "updateOrDestroy"
+  }
+ ],
+ "Engine.lean:254 Level:274-293": [
+  {
+   "fn": "destroyBlock"
+  }
+ ],
+ "Engine.lean:261 ServerLevel:1176-1183": [
+  {
+   "fn": "updateNeighborsAt"
+  }
+ ],
+ "Engine.lean:266 BlockBehaviour:735-742": [
+  {
+   "fn": "updateNeighbourShapes"
+  }
+ ],
+ "Engine.lean:266 Level:320-329": [
+  {
+   "fn": "updateNeighbourShapes",
+   "at": "addAndRun(s, n, uShape("
+  }
+ ],
+ "Engine.lean:272 CollectingNeighborUpdater:68-85": [
+  {
+   "fn": "addAndRun"
+  }
+ ],
+ "Engine.lean:284 CollectingNeighborUpdater:87-112": [
+  {
+   "fn": "runUpdates"
+  }
+ ],
+ "Engine.lean:297 CollectingNeighborUpdater:95-105": [
+  {
+   "fn": "innerRun"
+  }
+ ],
+ "Engine.lean:311 CollectingNeighborUpdater:147-169,192-194,205-208": [
+  {
+   "fn": "runNext",
+   "at": "case U_MULTI: {",
+   "to": "return next < 6; }",
+   "show": "CollectingNeighborUpdater:147-169",
+   "label": "MultiNeighborUpdate.runNext"
+  },
+  {
+   "fn": "runNext",
+   "at": "default: {",
+   "to": "return 0; }",
+   "show": "CollectingNeighborUpdater:192-194",
+   "label": "ShapeUpdate.runNext"
+  },
+  {
+   "fn": "runNext",
+   "at": "case U_SIMPLE:",
+   "show": "CollectingNeighborUpdater:205-208",
+   "label": "SimpleNeighborUpdate.runNext"
+  }
+ ],
+ "Engine.lean:326 NeighborUpdater:36-59": [
+  {
+   "fn": "runNext",
+   "at": "BS cur = get(s, u->p);",
+   "to": "updateOrDestroy(s, n, cur, nw"
+  }
+ ],
+ "Engine.lean:332 ObserverBlock:80-86": [
+  {
+   "fn": "updateNeighborsInFront"
+  }
+ ],
+ "Engine.lean:341 PistonBaseBlock:93-114": [
+  {
+   "fn": "checkIfExtend"
+  }
+ ],
+ "Engine.lean:371 PistonBaseBlock:139-211": [
+  {
+   "fn": "triggerEvent",
+   "at": "if (TY(st) == T_PISTON) {",
+   "until": "if (TY(st) == T_NOTE) return 1;"
+  }
+ ],
+ "Engine.lean:372 NoteBlock:140-168": [
+  {
+   "fn": "triggerEvent",
+   "at": "if (TY(st) == T_NOTE) return 1;"
+  }
+ ],
+ "Engine.lean:372 BaseEntityBlock:19-23": [
+  {
+   "fn": "triggerEvent",
+   "at": "if (TY(st) == T_MOVING) { (void)getBE"
+  }
+ ],
+ "Engine.lean:373 BlockBehaviour:214": [
+  {
+   "fn": "triggerEvent",
+   "at": "return 0;",
+   "nth": -1
+  }
+ ],
+ "Engine.lean:417 Level:268-271": [
+  {
+   "fn": "triggerEvent",
+   "at": "setBlock(s, n, rel(p, dir, 1), AIR, 3, 512);",
+   "nth": 0
+  },
+  {
+   "fn": "triggerEvent",
+   "at": "setBlock(s, n, rel(p, dir, 1), AIR, 3, 512);",
+   "nth": 1
+  }
+ ],
+ "Engine.lean:427 PistonBaseBlock:257-357": [
+  {
+   "fn": "moveBlocks"
+  }
+ ],
+ "Engine.lean:487 PistonMovingBlockEntity:259-280": [
+  {
+   "fn": "beFinalTick"
+  }
+ ],
+ "Engine.lean:504 PistonMovingBlockEntity:291-324": [
+  {
+   "fn": "beTick"
+  }
+ ],
+ "Engine.lean:527 ServerLevel:829-834": [
+  {
+   "fn": "blockTick"
+  }
+ ],
+ "Engine.lean:527 ObserverBlock:44-54": [
+  {
+   "fn": "blockTick",
+   "at": "if (TY(st) == T_OBS) {",
+   "to": "updateNeighborsInFront(s, n, p, st);"
+  }
+ ],
+ "Engine.lean:528 RedstoneLampBlock:44-49": [
+  {
+   "fn": "blockTick",
+   "at": "} else if (st == LAMP(1)) {",
+   "to": "if (!hasNeighborSignal(s, p))"
+  }
+ ],
+ "Tick.lean:2 ServerLevel:363-478": [
+  {
+   "fn": "serverTick"
+  }
+ ],
+ "Tick.lean:10 LevelTicks:81-91": [
+  {
+   "fn": "blockTicksPhase"
+  }
+ ],
+ "Tick.lean:22 ServerLevel:1270-1295": [
+  {
+   "fn": "runBlockEvents"
+  }
+ ],
+ "Tick.lean:22 ServerLevel:1297-1300": [
+  {
+   "fn": "runBlockEvents",
+   "at": "if (btype(st) == e.type) triggerEvent"
+  }
+ ],
+ "Tick.lean:35 LevelChunk:757-787": [
+  {
+   "fn": "tickBlockEntities",
+   "at": "int w = s->tickers[i];",
+   "to": "s->tickers[kept++] = w;"
+  }
+ ],
+ "Tick.lean:39 LevelChunk:414-421": [
+  {
+   "fn": "tickBlockEntities",
+   "at": "if (!be->removed && be->hasLevel"
+  }
+ ],
+ "Tick.lean:44 Level:527-547": [
+  {
+   "fn": "tickBlockEntities"
+  }
+ ],
+ "Block.lean:40 PistonBaseBlock": {
+  "lines": "44,370-372",
+  "c": [
+   {
+    "at": "static inline BS PISTON(",
+    "label": "piston / sticky piston state (FACING, EXTENDED; sticky = STICKY_PISTON block)"
+   }
+  ]
+ },
+ "Block.lean:41 PistonHeadBlock": {
+  "lines": "35-36,131-133",
+  "c": [
+   {
+    "at": "static inline BS HEAD(",
+    "label": "piston head state (FACING, TYPE, SHORT)"
+   }
+  ]
+ },
+ "Block.lean:42 MovingPistonBlock": {
+  "lines": "38-39,130-132",
+  "c": [
+   {
+    "at": "static inline BS MOVING(",
+    "label": "moving piston state (FACING, TYPE)"
+   }
+  ]
+ },
+ "Block.lean:43 TrapDoorBlock": {
+  "lines": "39-42,155-157",
+  "c": [
+   {
+    "at": "static inline BS TRAP(",
+    "label": "iron trapdoor state (FACING, HALF, OPEN, POWERED; no WATERLOGGED)"
+   }
+  ]
+ },
+ "State.lean:24 ScheduledTick": {
+  "lines": "8",
+  "c": [
+   {
+    "at": "} STick;",
+    "label": "ScheduledTick record (type, pos, triggerTick, subTickOrder)"
+   }
+  ]
+ },
+ "State.lean:24 TickPriority": {
+  "lines": "9",
+  "c": [
+   {
+    "at": "} STick;",
+    "label": "priority NORMAL = 0 for every tick here (not stored)"
+   }
+  ]
+ },
+ "State.lean:33 BlockEventData": {
+  "lines": "6",
+  "c": [
+   {
+    "at": "} BEvent;",
+    "label": "BlockEventData record (pos, block, paramA, paramB), value equality"
+   }
+  ]
+ },
+ "Engine.lean:241 TrapDoorBlock neighborChanged": {
+  "lines": "116-132",
+  "c": [
+   {
+    "fn": "neighborChanged",
+    "at": "case T_TRAP:",
+    "until": "default: break;",
+    "label": "iron trapdoor neighborChanged (sound and waterlogging omitted)"
+   }
+  ]
+ },
+ "_c_only": {
+  "peq": "position equality; grid indices of one box are equal iff the BlockPos are equal (box origin fixed for a run)",
+  "mk": "packs a block state in 32 bits (type 4 | facing 3 | three booleans | instrument 2 | note 5); injective on the model's states, so BS == BS is BlockState equality",
+  "OBS": "packed observer[facing, powered]",
+  "NOTE": "packed note_block[instrument, note, powered]",
+  "LAMP": "packed redstone_lamp[lit]",
+  "PISTON": "packed piston / sticky_piston[facing, extended]",
+  "HEAD": "packed piston_head[facing, short, type]",
+  "MOVING": "packed moving_piston[facing, type]",
+  "TRAP": "packed iron_trapdoor[facing, half, open, powered]",
+  "toP3": "grid index -> absolute BlockPos (x fastest, then z, then y, from the box origin)",
+  "inner": "true iff the cell is at least MG = 6 cells from every box face; the engine reads at most 3 cells beyond a written cell, so every cell it reads outside the inner region is AIR, as in the empty world around the machine",
+  "toIx": "absolute BlockPos -> grid index; a position outside the inner region stops the run with 254 (C capacity limit, not a game outcome)",
+  "cmut": "cell access for a write; records the cell in the touched list (reset, snapshots); a write outside the inner region stops the run with 254",
+  "bucket": "bucket of a BlockPos key in a java.util.HashMap of capacity cap: Vec3i.hashCode, spread h ^ (h >>> 16), index mod cap (= (cap-1) & hash for the power-of-two capacities used); feeds hmIterOrder",
+  "lput": "appends one entry to the change log (test-case mode only, LOGON); no effect on the simulation",
+  "bsStr": "prints a packed state as a block-state string, e.g. piston[extended=false,facing=north] (logs, S mode); no effect on the simulation",
+  "uSimple": "packs a SimpleNeighborUpdate (pos, source block) into an 8-byte queue entry",
+  "uMulti": "packs a MultiNeighborUpdate (pos, source block, skipped direction, next index in UPDATE_ORDER) into an 8-byte queue entry",
+  "uShape": "packs a ShapeUpdate (pos, direction, flags, limit) into an 8-byte queue entry; flags or limit >= 1024 stops the run with 254",
+  "resetSt": "empties the state for a new run (touched cells back to AIR; no ticks, events, block entities or queued updates; gameTime 0) at a new box origin",
+  "mix64": "64-bit FNV-style mixing step of the snapshot hash pre-filter; a collision only costs an exact comparison (snapEq), never a wrong outcome",
+  "takeSnap": "snapshot for repeat detection as in BruteMain.simulate: non-air cells relative to their min corner with the live block entity (progress, dir, extending), plus pending ticks relative to that corner and to gameTime; returns 0 when the pool is full (-> 254)",
+  "snapEq": "exact equality of two snapshots (same tick list in order, same cell set): same machine state up to translation",
+  "um_classify": "outcome loop of BruteMain.simulate: dead when nothing is pending, 250 repeat shifted (flying machine), 251 repeat in place, 252 undecided at tmax, or the driver's win code; same bytes as umbrute on every checked run",
+  "now": "wall-clock seconds for timing reports; no effect on the simulation"
+ }
+}

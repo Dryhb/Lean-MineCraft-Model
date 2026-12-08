@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""run_tests.py [UMCASES]: scenario tests of the Core_extended blocks (tests.json), run with the umcases driver.
+
+Each test = start blocks + trigger lines (umtest syntax: `poke x y z block props`, `noauto`, ...), a tick, and the expected
+cells at that tick ("air" = empty) and/or the expected oos marker. Expectations are derived BY HAND from the decompiled
+Java (cited per test): they are [H] (not checked against the game yet), so a failure means the C and the hand reading
+disagree, and either can be wrong. Exit 1 on any failure."""
+import json, os, subprocess, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+BIN = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'c', 'umcases')
+
+def run(t):
+    with tempfile.TemporaryDirectory() as d:
+        open(os.path.join(d, 's.txt'), 'w').write('\n'.join(t['start']) + '\n')
+        open(os.path.join(d, 't.txt'), 'w').write('\n'.join(t['trigger'] + ['noauto']) + '\n')
+        out = subprocess.run([BIN, os.path.join(d, 's.txt'), os.path.join(d, 't.txt'), str(t['tick'])], capture_output=True, text=True).stdout
+    ticks = [json.loads(l) for l in out.splitlines() if l.startswith('{')]
+    return {x['t']: x for x in ticks}
+
+fails = 0
+tests = json.load(open(os.path.join(HERE, 'tests.json')))
+for t in tests:
+    ticks = run(t); last = ticks.get(t['tick']) or (ticks[max(ticks)] if ticks else None)
+    errs = []
+    if last is None: errs.append('no output')
+    else:
+        if t.get('oos') != last['oos']: errs.append(f"oos {last['oos']!r} at t={last['t']}, expected {t.get('oos')!r}")
+        cells = {f'{x} {y} {z}': b for x, y, z, b in last['blocks']}
+        for k, v in t.get('expect', {}).items():
+            got = cells.get(k, 'air')
+            if got != v: errs.append(f'{k}: {got} != {v}')
+    fails += bool(errs)
+    print(('FAIL ' if errs else 'ok   ') + t['name'] + (': ' + '; '.join(errs) if errs else ''))
+print(f'{len(tests) - fails}/{len(tests)} scenario tests pass')
+sys.exit(1 if fails else 0)

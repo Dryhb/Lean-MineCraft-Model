@@ -1,0 +1,119 @@
+# Brute-force Problem config (format "um-bf-problem/1"), geometry `cube` (bruteforce/cube.py, native driver ai/flat/c/drv_cube.c).
+# Which N-block configurations in a 4x4x4 cube fly NORTH? (flying south = mirror image, so it is not searched separately.)
+# Run id = N = number of blocks placed (any N cells of the 64, not necessarily connected). Block set = the original C runner's (engine umengine.h,
+# no entities) WITHOUT honey and note blocks: sandstone, glass, slime, redstone block, lamp (unlit), cyan terracotta (4 facings), observer (6),
+# piston (6), sticky piston (6), iron trapdoor (4 facings x half x open, unpowered). No air code: a state has exactly N blocks.
+# Start: the cube centred in a 16^3 world box, blocks placed silently (no initial updates), pistons retracted, then ONE block update to ONE
+# piston (all pistons of a state are tried: the updated piston is part of the state, cf. two_way_44). Win: flying machine (state repeats shifted).
+#
+# !!! ASSUMPTIONS / prunes (all [H], native in drv_cube.c, applied together; results hold only under them):
+#   - interaction_range : every block has another block within Manhattan distance 4 (<= 3 air cells between along a shortest path).
+#   - two_ns_pistons    : >= 2 pistons facing north or south (2 north, 1 north + 1 south, 2 south).
+#   - power_source      : >= 1 observer or redstone block.
+#   - piston_reach      : some piston within reach of some source at the start. "Reach" is my reading, a superset of the powering
+#                         geometry: redstone block within Manhattan 2 (direct, through a conductor, quasi-connectivity), observer within 3
+#                         (its output cell + the same). Observers start unpowered (silent placement) but count as sources here.
+#   - trigger           : only "one block update to one piston" is tried (no pulse / fire / poke). The trigger options of a state = which piston.
+#   - the machine must stay in the 16^3 world box until the repeat is found (else outcome out_of_world).
+
+[problem]
+name = "cubic_force"
+title = "Cubic force: N blocks in a 4x4x4 cube, search north-flying machines"
+description = """Run N = N blocks in any cells of a 4x4x4 cube (C engine, native prunes, update to one piston). Flying machine = state repeats shifted."""
+format = "um-bf-problem/1"
+
+[results]
+db = "../../../shapes/cubic_force.sqlite3"
+run_key = "run"
+codes = { dead = "0..239 (= gt until dead)", dead_long = 240, win = 247, out_of_world = 249, flying = 250, loop_in_place = 251, undecided = 252, out_of_scope = 253, c_overflow = 254, pruned = 255 }
+special = ["period p", "start tick t0", "velocity v=dx,dy,dz", "0-tick count zt"]
+
+[defaults]
+origin = [0, 64, 0]
+world = { size = [16, 16, 16], at = [-8, -8, -8] }
+placement = "silent"
+constant = []
+alphabet_set = "K"
+alphabet = ["sa", "gl", "rs", "sl", "la", "tc_n", "tc_e", "tc_s", "tc_w", "ob_n", "ob_e", "ob_s", "ob_w", "ob_u", "ob_d", "pi_n", "pi_e", "pi_s", "pi_w", "pi_u", "pi_d", "sp_n", "sp_e", "sp_s", "sp_w", "sp_u", "sp_d", "tr_nbc", "tr_nbo", "tr_ntc", "tr_nto", "tr_ebc", "tr_ebo", "tr_etc", "tr_eto", "tr_sbc", "tr_sbo", "tr_stc", "tr_sto", "tr_wbc", "tr_wbo", "tr_wtc", "tr_wto"]
+trigger = { kind = "update", at = "piston" }
+win = { kind = "flying", tmax = 400 }
+record = ["gt", "period", "t0", "velocity"]
+prune = ["interaction_range", "two_ns_pistons", "power_source", "piston_reach"]
+model = { engine = "umcube-c", source = "ai/flat/c/engine (locked umflat.c engine) + ai/flat/c/drv_cube.c", simulator = "C transcription of UM.Tick serverTick; umtest = ground truth", version = "" }
+
+[defaults.geometry]
+kind = "cube"
+encoding = "shapes"
+size = 4                                     # cube side; the cube is centred in the world box
+count = 3                                    # N, set by each run
+
+[alphabets.K]
+sa = "sandstone"
+gl = "glass"
+rs = "redstone_block"
+sl = "slime_block"
+la = "redstone_lamp"
+tc_n = "cyan_glazed_terracotta[facing=north]"
+tc_e = "cyan_glazed_terracotta[facing=east]"
+tc_s = "cyan_glazed_terracotta[facing=south]"
+tc_w = "cyan_glazed_terracotta[facing=west]"
+ob_n = "observer[facing=north]"
+ob_e = "observer[facing=east]"
+ob_s = "observer[facing=south]"
+ob_w = "observer[facing=west]"
+ob_u = "observer[facing=up]"
+ob_d = "observer[facing=down]"
+pi_n = "piston[facing=north]"
+pi_e = "piston[facing=east]"
+pi_s = "piston[facing=south]"
+pi_w = "piston[facing=west]"
+pi_u = "piston[facing=up]"
+pi_d = "piston[facing=down]"
+sp_n = "sticky_piston[facing=north]"
+sp_e = "sticky_piston[facing=east]"
+sp_s = "sticky_piston[facing=south]"
+sp_w = "sticky_piston[facing=west]"
+sp_u = "sticky_piston[facing=up]"
+sp_d = "sticky_piston[facing=down]"
+tr_nbc = "iron_trapdoor[facing=north,half=bottom,open=false]"
+tr_nbo = "iron_trapdoor[facing=north,half=bottom,open=true]"
+tr_ntc = "iron_trapdoor[facing=north,half=top,open=false]"
+tr_nto = "iron_trapdoor[facing=north,half=top,open=true]"
+tr_ebc = "iron_trapdoor[facing=east,half=bottom,open=false]"
+tr_ebo = "iron_trapdoor[facing=east,half=bottom,open=true]"
+tr_etc = "iron_trapdoor[facing=east,half=top,open=false]"
+tr_eto = "iron_trapdoor[facing=east,half=top,open=true]"
+tr_sbc = "iron_trapdoor[facing=south,half=bottom,open=false]"
+tr_sbo = "iron_trapdoor[facing=south,half=bottom,open=true]"
+tr_stc = "iron_trapdoor[facing=south,half=top,open=false]"
+tr_sto = "iron_trapdoor[facing=south,half=top,open=true]"
+tr_wbc = "iron_trapdoor[facing=west,half=bottom,open=false]"
+tr_wbo = "iron_trapdoor[facing=west,half=bottom,open=true]"
+tr_wtc = "iron_trapdoor[facing=west,half=top,open=false]"
+tr_wto = "iron_trapdoor[facing=west,half=top,open=true]"
+
+[prunes]
+interaction_range = { status = "H", text = "every block has another block within Manhattan distance 4 (<= 3 air cells between)" }
+two_ns_pistons = { status = "H", text = "flying north/south needs >= 2 pistons facing north or south (east/west machines are the same by symmetry)" }
+power_source = { status = "H", text = "at least one observer or redstone block" }
+piston_reach = { status = "H", text = "some piston within reach of a source at the start: redstone block Manhattan <= 2, observer <= 3 (superset of the powering geometry)" }
+
+[[run]]
+id = 1
+geometry = { count = 1 }
+label_note = "1 blocks in the 4x4x4 cube: raw space 2,752 (no state can pass the prunes: needs >= 2 pistons + a source)"
+
+[[run]]
+id = 2
+geometry = { count = 2 }
+label_note = "2 blocks in the 4x4x4 cube: raw space 7,455,168 (same: nothing passes)"
+
+[[run]]
+id = 3
+geometry = { count = 3 }
+label_note = "3 blocks in the 4x4x4 cube: raw space 9,937,738,944 (smallest N that can pass: 2 pistons + 1 source)"
+
+[[run]]
+id = 4
+geometry = { count = 4 }
+label_note = "4 blocks in the 4x4x4 cube: raw space 8,688,896,416,704 (HUGE: ~9e12 raw indices at 1 byte each; needs a smarter index before it is practical)"

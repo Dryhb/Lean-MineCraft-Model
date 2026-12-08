@@ -48,6 +48,17 @@ def s1_keep(c, st):
 PRUNES = {"opt1": (_column, opt1_keep), "opt2": (_column, opt2_keep), "s1_requeue": (_column, s1_keep)}
 # prunes applied inside a native range worker (not by this driver): engine -> names. [H] like the others.
 NATIVE = {"umshapes-c": {"mixed_facing": "drv_shapes.c: skip states whose pistons all face the same way (0 or 1 piston included)"}}
+NATIVE["umcube-c"] = {"interaction_range": "drv_cube.c: every block has another block within Manhattan distance 4", "two_ns_pistons": "drv_cube.c: >= 2 pistons facing north or south",
+                      "power_source": "drv_cube.c: >= 1 observer or redstone block", "piston_reach": "drv_cube.c: a piston within reach of a source (redstone block <= 2, observer <= 3 Manhattan)",
+                      "translation": "drv_cube.c: placement bounding box touches the x=0, y=0, z=0 cube faces", "updated_powered": "drv_cube.c: the updated piston is powered at the start (engine pistonSignal)",
+                      "ns_front": "drv_cube.c: the >= 2 N/S pistons each have a block directly in front", "pull_support": "drv_cube.c: with both a north and a south counted piston the state needs a sticky piston or slime block",
+                      "source_useful": "drv_cube.c: every source within reach of a piston", "mirror": "drv_cube.c: one representative per east-west / north-south mirror orbit",
+                      "tc_needs_support": "drv_cube.c: terracotta only with a slime block or sticky piston", "obs_needed": "drv_cube.c: trapdoor / lamp / glass only with an observer",
+                      "slime_adjacent": "drv_cube.c: every slime block has a face-adjacent block", "plain_attached": "drv_cube.c: every plain block touches a piston, slime, observer or redstone block",
+                      "trapdoor_observed": "drv_cube.c: every trapdoor is in the facing cell of an observer"}
+NATIVE["umcube-lazy"] = NATIVE["umcube-c"]   # same rules, evaluated early by the lazy search
+NATIVE["umcube-memo-c"] = NATIVE["umcube-c"]   # same drv_cube.c logic in drv_cube_memo.c + engine_memo (+ the exact access memo, which is not a prune)
+NATIVE["umshapes-ent-c"] = NATIVE["umshapes-c"]   # same drv_shapes.c logic in ai/engines/MC26.3/Core_entities
 
 
 def usable(c):

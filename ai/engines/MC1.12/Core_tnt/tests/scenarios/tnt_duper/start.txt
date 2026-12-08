@@ -1,0 +1,9 @@
+# 1.12 TNT duplication: the moved golden rail's breakBlock notifies the unmoved powered TNT during doMove [BlockRailBase:189-203]
+0 100 0 sandstone
+1 100 0 sandstone
+2 100 0 sandstone
+3 100 0 sandstone
+0 101 0 piston facing=east
+1 101 0 tnt
+2 101 0 golden_rail shape=east_west
+1 102 0 redstone_block

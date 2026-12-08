@@ -56,6 +56,54 @@ pd = "piston[facing=down]"
 rs = "redstone_block"
 nb = "note_block"
 
+[alphabets.C]                                # series C (runs 9-10): every block of the engine in every orientation, no air
+# default state otherwise (unpowered / unlit / unextended, harp note 0); terracotta 4 horizontal facings; iron trapdoor facing x half x open
+sa = "sandstone"
+gl = "glass"
+rs = "redstone_block"
+sl = "slime_block"
+ho = "honey_block"
+nb = "note_block"
+la = "redstone_lamp"
+tc_n = "cyan_glazed_terracotta[facing=north]"
+tc_e = "cyan_glazed_terracotta[facing=east]"
+tc_s = "cyan_glazed_terracotta[facing=south]"
+tc_w = "cyan_glazed_terracotta[facing=west]"
+ob_n = "observer[facing=north]"
+ob_e = "observer[facing=east]"
+ob_s = "observer[facing=south]"
+ob_w = "observer[facing=west]"
+ob_u = "observer[facing=up]"
+ob_d = "observer[facing=down]"
+pi_n = "piston[facing=north]"
+pi_e = "piston[facing=east]"
+pi_s = "piston[facing=south]"
+pi_w = "piston[facing=west]"
+pi_u = "piston[facing=up]"
+pi_d = "piston[facing=down]"
+sp_n = "sticky_piston[facing=north]"
+sp_e = "sticky_piston[facing=east]"
+sp_s = "sticky_piston[facing=south]"
+sp_w = "sticky_piston[facing=west]"
+sp_u = "sticky_piston[facing=up]"
+sp_d = "sticky_piston[facing=down]"
+tr_nbc = "iron_trapdoor[facing=north,half=bottom,open=false]"
+tr_nbo = "iron_trapdoor[facing=north,half=bottom,open=true]"
+tr_ntc = "iron_trapdoor[facing=north,half=top,open=false]"
+tr_nto = "iron_trapdoor[facing=north,half=top,open=true]"
+tr_ebc = "iron_trapdoor[facing=east,half=bottom,open=false]"
+tr_ebo = "iron_trapdoor[facing=east,half=bottom,open=true]"
+tr_etc = "iron_trapdoor[facing=east,half=top,open=false]"
+tr_eto = "iron_trapdoor[facing=east,half=top,open=true]"
+tr_sbc = "iron_trapdoor[facing=south,half=bottom,open=false]"
+tr_sbo = "iron_trapdoor[facing=south,half=bottom,open=true]"
+tr_stc = "iron_trapdoor[facing=south,half=top,open=false]"
+tr_sto = "iron_trapdoor[facing=south,half=top,open=true]"
+tr_wbc = "iron_trapdoor[facing=west,half=bottom,open=false]"
+tr_wbo = "iron_trapdoor[facing=west,half=bottom,open=true]"
+tr_wtc = "iron_trapdoor[facing=west,half=top,open=false]"
+tr_wto = "iron_trapdoor[facing=west,half=top,open=true]"
+
 [prunes]                                     # status: P = proved in Lean, H = unproved necessary condition
 opt1 = { status = "H", text = "air gaps: an air digit must be bridged (series B)" }
 opt2 = { status = "H", text = "push limit (chain <= 12) and reachability of the moving part" }
@@ -126,6 +174,24 @@ alphabet = ["od", "ou", "pu", "ai", "pd", "rs", "nb"]
 new = ["nb"]
 depends = [7]
 
+# ---- series C: every block of the engine, every orientation, no air; tiny towers (engine umflat-cx = umflat-c + series C, no pruning) ----
+[[run]]
+id = 9
+alphabet_set = "C"
+alphabet = ["sa", "gl", "rs", "sl", "ho", "nb", "la", "tc_n", "tc_e", "tc_s", "tc_w", "ob_n", "ob_e", "ob_s", "ob_w", "ob_u", "ob_d", "pi_n", "pi_e", "pi_s", "pi_w", "pi_u", "pi_d", "sp_n", "sp_e", "sp_s", "sp_w", "sp_u", "sp_d", "tr_nbc", "tr_nbo", "tr_ntc", "tr_nto", "tr_ebc", "tr_ebo", "tr_etc", "tr_eto", "tr_sbc", "tr_sbo", "tr_stc", "tr_sto", "tr_wbc", "tr_wbo", "tr_wtc", "tr_wto"]
+depends = []
+lmax = 2
+model = { engine = "umflat-cx", source = "ai/flat/c/drv_pinhole_x.c (copy of drv_pinhole.c + series C, locked engine) + ai/lean/UM/BruteMain.lean re-checks", simulator = "C transcription of UM.Tick serverTick; umbrute = ground truth", version = "umflat.c sha256 5dff6ac7470d9fcc" }
+prune = []
+prune_note = "k = 45: towers of height 1..2 (45 + 45^2 = 2070 states), every block of the engine in every orientation, no air; no pruning"
+
+[[run]]
+id = 10
+extends = 9
+lmax = 3
+geometry = { kind = "column", start = [0, 2, 0], dir = [0, 1, 0], encoding = "fixed-base-k", trailing_air = false }
+prune_note = "exactly 3 blocks (45^3 = 91125 states), same alphabet as run 9, no air (fixed-base-k with 3 slots = exactly 3 blocks)"
+
 # ---- launcher: how the GUI's "BF manage" tab starts the search (the generation script and its options) ----
 [launcher]
 script = "../../../pinhole/pinhole.py"       # relative to this file; run with the GUI's python, unbuffered (-u)
@@ -141,7 +207,7 @@ flag = "--start-run"
 type = "int"
 default = 0
 min = 0
-max = 8
+max = 10
 omit = 0                                     # value that means "do not pass the flag"
 help = "first run (0 = first incomplete run)"
 

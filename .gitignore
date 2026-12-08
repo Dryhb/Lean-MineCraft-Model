@@ -1,6 +1,7 @@
 # --- not redistributable (Minecraft / Mojang material) ---
 # decompiled Minecraft 26.3 source (the Lean model cites it by file:line only)
 ai/src/
+ai/Other_MC_version
 # close paraphrases of the decompiled source with line references
 ai/notes/sources_*.txt
 ai/notes/SOURCES.txt
@@ -68,3 +69,28 @@ ai/testing/bruteforce/shape_tables/
 ai/flat/c/umpinhole
 ai/flat/c/umcases
 ai/flat/c/umshapes
+ai/engines/*/*/c/umpinhole
+ai/engines/*/*/c/umcases
+ai/engines/*/*/c/umshapes
+
+# engine models: oracle build outputs
+ai/engines/*/*/oracle/out/
+ai/engines/*/*/oracle/logs/
+
+# server harness: game jars, mappings and build outputs (Mojang material / derived)
+ai/server_harness/*/server_*.jar
+ai/server_harness/*/mappings/
+ai/server_harness/*/build/
+
+# lazy search outputs (states.txt is >1 GB at N=6 fire; the flying machines go into the sqlite db, summaries into ai/testing/shapes/lazy_*/)
+ai/testing/bruteforce/lazy_N*/
+# C search / analysis driver builds (flat/c/build.sh)
+ai/flat/c/umcube
+ai/flat/c/umcube_lazy
+ai/flat/c/umcube_memo
+ai/flat/c/umpinhole_x
+ai/flat/c/umpost
+# post-analysis result cache (testing/bruteforce/postanalysis.py: <db folder>/post/*.json, rebuilt on demand)
+ai/testing/shapes/post/
+# server harness: split archive of the (Mojang-derived) build/ folder
+ai/server_harness/*/build.7z*

@@ -10,4 +10,6 @@ block visu :
     1. be able to decide if a test-case is location dependent, aka work with the hash ... (possibly hard compute)
     2. automatically do the 48 space transformations (mirror, rotations ...) to figure out if the design is directional or not ==> True/False per transformation > 48 bit code for the archive.
 
-When testing over test-set, avoid the PL2 tests as they are long
+# Improvement of website : 
+    1. Visualize the lean proofs as dependecy graphs and 'separate' theorems from usefull lemmas.
+    2. Visualize the lean model with internal relationships (block states, functions, ...)

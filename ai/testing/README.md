@@ -25,7 +25,7 @@ GUI `Trigger...`: list of start blocks (observers, pistons first) with a live 3D
 Install once: `python3 -m venv testing/.venv && testing/.venv/bin/pip install pyside6 matplotlib litemapy`
 (the stdlib NBT reader in `tools/` is what is actually used; litemapy is optional).
 - `python3 testing/run_case.py <name>`: decode, `lake exe umtest` (cwd `lean/`), writes `result.json`, `trace.json`.
-- Tabs (drag to reorder, Ctrl+Tab / Ctrl+Shift+Tab, middle click or Ctrl+W closes, `Tabs` menu goes to / reopens any tab): Tests, Statistics, Textures, Watcher, BF problems, BF manage, BF results, BF extract.
+- Tabs (drag to reorder, Ctrl+Tab / Ctrl+Shift+Tab, middle click or Ctrl+W closes, `Tabs` menu goes to / reopens any tab): Tests, Statistics, Textures, Watcher, BF problems, BF manage, BF results, BF post analysis, BF extract.
   Statistics tab = all `stats.json` (written by run_case after every run, trusted source; CSV export of the same rows):
   motion (periodic / settles / oscillates / none), speed b/s and bar vs 80/13, period, disp/period, periodic-from tick, cycles,
   first match, match period (matching ticks repeat), sim tk/s (Lean `SIMTIME`, pure simulation) vs wall tk/s (incl. process start).
@@ -110,6 +110,16 @@ Longest dead / Flying machines / Loops. The table keeps the query's order until 
 Double-click a row: the state is rebuilt, replayed with `umtest` (own process, nice 10, temp folder; `pulse x y z` trigger line = redstone block for 1 gt)
 for gt+1 ticks (loop 100, flying t0+2 periods, undecided tmax) and shown in the 3D viewer. Right-click: add as test `<problem folder>_<run>_<index>`,
 replay, copy tower names. Triggers: pulse / fire / update / poke (`problems.trigger_line`).
+
+Right-click (several rows allowed): "Slideshow of the selected N in the 3D viewer" = one window with the embedded viewer; Left/Up and Right/Down step through the selection, Esc / Ctrl+W close.
+
+## BF post analysis tab
+`Tabs > BF post analysis` (`bruteforce/posttab.py`, logic in `bruteforce/postanalysis.py`, Qt-free, C runner `ai/flat/c/umpost`): pick a problem / run / filter exactly like in BF results,
+"Analyse selection" collapses the results (only the count is shown) into irreducible classes: every trigger (update / observer fire / 1 gt redstone-block pulse) is tried; removing one block with the same period + displacement = useless block;
+replacing a block by another with the same behaviour = same class (sandstone representative); same-cycle merge (machines that reach the same periodic cycle after a pre-period are one class). East-west mirror images are merged,
+north-south only with the "merge N-S mirror" option (not exact for fire / pulse starts). Class list (representative, blocks, period, displacement, results, unique), detail panel and a dropdown of the original results;
+double-click a class = 3D view of its representative. Right-click on selected classes: copy representative tower code(s), add as test(s), slideshow. Analyses are cached in `<db folder>/post/`. Headless: `postanalysis.py problem.toml RUN [--ns]`.
+Details: bruteforce/BF_PROBLEMS_FEATURES.md.
 
 ## BF problems tab (define Problems and Runs)
 `Tabs > BF problems` (`bruteforce/problemtab.py`, logic in `bruteforce/problems.py`): editor of `bruteforce/problem/<name>/problem.toml` (um-bf-problem/1).

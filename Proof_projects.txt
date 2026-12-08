@@ -127,11 +127,11 @@ Computer exists already (https://www.youtube.com/watch?v=HqaZqBrqPGk) but not do
 
 most compact engine = 5 blolcks (coolman vertical slimeless)
 
-FMDB:
-families grouping w/ similar engines
-Autoget docu from litematic metadata included in it
-profile for slimestoner (links to ytb, ...)
-plug fast C code into FM DB.f
+Flying machine DataBase (KK project):
+    1. families grouping w/ similar engines (example 10gt engine with observer moved around) ==> show a representative with a '+ XX variants' on the card ?
+    2. Autoget documentation & infos from litematic metadata included in uploaded files
+    3. profile for slimestoner (links to ytb, ...)
+    4. plug fast C code into FM DB.
 
 
 

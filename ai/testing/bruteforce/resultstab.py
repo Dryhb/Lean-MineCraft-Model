@@ -4,11 +4,12 @@
 Double-click an entry: the state is rebuilt, simulated again with `umtest` (own process, nice 10, own temp folder) and shown in the 3D viewer.
 Query/world code is Qt-free (`query`, `runs_summary`, `world_files`) so it can be tested headless."""
 import json, os, re, subprocess, sys, tempfile, zlib
+import numpy as np
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TESTING = HERE.parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(TESTING / "tools"))
-import problems, decode
+import problems, decode, chunkz
 from PySide6.QtCore import Qt, QThread, Signal, QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QTableWidget, QTableWidgetItem, QComboBox, QSpinBox,
@@ -29,6 +30,30 @@ LABEL = {"flying": "FLYING MACHINE", "loop_in_place": "loops in place", "undecid
 
 
 def connect(path): return problems.connect(path)
+
+
+RUN_TABLES = ("chunks", "special", "traces", "ccheck", "cmismatch", "runs")   # every table keyed by `run` (runs last)
+
+
+def remove_runs(path, runs):
+    """delete all stored results of `runs` from the db at `path` -> {table: rows deleted}. Takes the same exclusive <db>.lock as the searches
+    (pinhole.py / bfdriver.py), so it refuses (RuntimeError) while a search is writing the db, and no search can start meanwhile."""
+    import fcntl, sqlite3
+    lk = open(path + ".lock", "a+")
+    try:
+        try: fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            lk.seek(0); raise RuntimeError(f"a search is writing this database (pid {lk.read().strip() or '?'}): stop it first")
+        con = sqlite3.connect(path, timeout=30); out = {}
+        try:
+            have = {t for (t,) in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            with con:
+                for t in RUN_TABLES:
+                    if t in have: out[t] = con.execute(f"DELETE FROM {t} WHERE run IN ({','.join('?' * len(runs))})", list(runs)).rowcount
+            con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        finally: con.close()
+        return out
+    finally: lk.close()
 
 
 def runs_summary(con, C):
@@ -80,11 +105,11 @@ def query(con, prob, run, outcome, gmin, gmax, contains, order, limit):
                 vals = keep
             elif sum(hist[v] for v in vals) > CAP: trunc = True
             if vals:
-                rx = re.compile(b"[" + b"".join(re.escape(bytes([v])) for v in vals) + b"]", re.S); n = 0
+                wanted = np.array(sorted(v for v in vals if v != 255), np.uint8); n = 0   # pruned (255) rows are not stored in a sparse chunk
                 for lo, data in con.execute("SELECT lo, data FROM chunks WHERE run=? ORDER BY lo", (r,)):
-                    buf = zlib.decompress(data)
-                    for m in rx.finditer(buf):
-                        b = buf[m.start()]; add(lo + m.start(), b, g(b), ""); n += 1
+                    _, offs, vv = chunkz.sparse(data); hit = np.isin(vv, wanted)
+                    for o, b in zip(offs[hit].tolist(), vv[hit].tolist()):
+                        add(lo + o, b, g(b), ""); n += 1
                         if n >= CAP: trunc = True; break
                     if n >= CAP: break
         sp = None if kind == "dead" else (FLY, C["undecided"], C["out_of_scope"], DL) if kind == "all" else tuple(c for c in kind if c != LOOP)
@@ -164,8 +189,8 @@ def ro(tb):
 
 class ResultsTab(QWidget):
     """open_view(trace_path) and add_test(name, blocks, origin, max_ticks, text, scenario_trigger) come from the main window."""
-    def __init__(s, open_view, log=lambda m: None, add_test=None):
-        super().__init__(); s.open_view, s.log, s.add_test, s.rows, s.job, s.rep = open_view, log, add_test, [], None, None
+    def __init__(s, open_view, log=lambda m: None, add_test=None, make_view=None):
+        super().__init__(); s.open_view, s.log, s.add_test, s.rows, s.job, s.rep, s.make_view = open_view, log, add_test, [], None, None, make_view
         s.prob = None; s.path = None; s.sm = []
         v = QVBoxLayout(s); v.setContentsMargins(2, 2, 2, 2)
         top = QHBoxLayout(); s.pc = QComboBox(); s.pc.setMinimumWidth(220); s.pc.activated.connect(lambda _: s.load(s.pc.currentData()))
@@ -177,6 +202,8 @@ class ResultsTab(QWidget):
         s.tm = QTimer(s); s.tm.timeout.connect(s.refresh)
         s.runs = ro(QTableWidget(0, 15)); s.runs.setHorizontalHeaderLabels(["run", "done %", "simulated", "pruned", "dead", "max gt", "mean gt", "FLYING", "loops", "undecided", "oos", "dead>=240", "att/s/core", "blocks", "config vs db"])
         s.runs.setSortingEnabled(True); s.runs.sortByColumn(0, Qt.AscendingOrder); s.runs.itemSelectionChanged.connect(s.hist)
+        s.runs.setSelectionMode(QAbstractItemView.ExtendedSelection); s.runs.setContextMenuPolicy(Qt.CustomContextMenu); s.runs.customContextMenuRequested.connect(s.runs_menu)
+        s.runs.setToolTip("right click: remove the stored results of the selected runs")
         s.fig = Figure(figsize=(4, 3), tight_layout=True); s.cv = Canvas(s.fig); s.logy = QCheckBox("log count axis"); s.logy.toggled.connect(lambda _: s.hist())
         hx = QWidget(); hl = QVBoxLayout(hx); hl.setContentsMargins(0, 0, 0, 0); hl.addWidget(s.cv, 1); hl.addWidget(s.logy)
         q = QHBoxLayout()
@@ -294,11 +321,37 @@ class ResultsTab(QWidget):
         a = m.addAction("Add as test%s (%s, trigger from the config)" % ("s (%d)" % n if n > 1 else "", s.name(rows[0]))); a.setEnabled(s.add_test is not None)
         r = m.addAction("Replay in 3D viewer"); c = m.addAction("Copy tower name(s)")
         t = m.addAction("Open stored trace (generic driver, record 'trace')")
+        sl = m.addAction("Slideshow of the selected %d in the 3D viewer (Left / Right = previous / next)" % n)
         x = m.exec(s.res.viewport().mapToGlobal(pos))
+        if x is sl: s.slideshow(rows)
         if x is a: s.add_tests(rows)
         elif x is r: s.replay(rows[0])
         elif x is c: QGuiApplication.clipboard().setText("\n".join(r["tower"] for r in rows))
         elif x is t: s.stored_trace(rows[0])
+
+    def slideshow(s, rows):
+        import slideshow
+        items = []
+        for r in rows:
+            cfg = s.prob.state_cfg(r["run"], r["idx"])
+            try: blocks, trig = problems.world(cfg, s.prob.state(r["run"], r["idx"]))
+            except ValueError as e: return QMessageBox.critical(s, "Slideshow", f"{r['tower']}: {e}")
+            items.append({"label": f"run {r['run']}  {r['tower']}  ({describe(r['code'], r['gt'], s.prob.codes)} {r['info']})".strip(), "blocks": blocks, "trig": trig, "ticks": ticks_for(r, cfg, s.prob.codes)})
+        s.ss = slideshow.start(s, items, s.make_view, s.log)
+
+    def runs_menu(s, pos):
+        sel = sorted({s.runs.item(i.row(), 0).data(Qt.UserRole) for i in s.runs.selectionModel().selectedRows()})
+        if not sel or not s.path: return
+        m = QMenu(s); a = m.addAction("Remove the results of run%s %s from the database..." % ("s" if len(sel) > 1 else "", ", ".join(map(str, sel))))
+        if m.exec(s.runs.viewport().mapToGlobal(pos)) is not a: return
+        done = sum(x["done"] for x in s.sm if x["run"] in sel)
+        if QMessageBox.question(s, "Remove results", f"Delete ALL stored results (chunks, notable rows, traces, checks) of run{'s' if len(sel) > 1 else ''} {', '.join(map(str, sel))} "
+                                f"from\n{s.path}\n({done:,} raw indices done)?\n\nThis cannot be undone; the runs start from scratch at the next launch.",
+                                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes: return
+        try: n = remove_runs(s.path, sel)
+        except Exception as e: return QMessageBox.critical(s, "Remove results", str(e))
+        s.rows = []; s.res.setRowCount(0); s.refresh()
+        s.info.setText(f"removed run{'s' if len(sel) > 1 else ''} {', '.join(map(str, sel))}: " + ", ".join(f"{t} {v:,}" for t, v in n.items() if v))
 
     def stored_trace(s, r):
         con = problems.connect(s.path)

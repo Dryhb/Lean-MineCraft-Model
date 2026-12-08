@@ -202,6 +202,12 @@ class Viewer3D(QMainWindow):
         s.sc = Scene(frames); s.t, s.k = 0, None; s.unselect(); s.show_()
     def go(s, t, k):
         s.t = max(0, min(s.sc.n - 1, t)); s.k = None if k is None or k >= s.sc.full(s.t) else k; s.show_()
+    def load_trace(s, path, hl=None):
+        """show another trace in this window (slideshow): scene, time, selection and camera are reset like a new viewer."""
+        frames, title = load(path)
+        s.timer.stop(); s.sc = Scene(frames or [{'t': 0, 'label': '', 'blocks': [], 'log': []}]); s.hl = tuple(hl) if hl else None
+        s.t, s.k = 0, None; s.sel = None; s.path = None; s.tracking = False; s.first = True; s.side.hide()
+        s.setWindowTitle('UM 3D viewer - ' + title); s.follow.blockSignals(True); s.follow.setChecked(s.sc.n > 1); s.follow.blockSignals(False); s.show_()
     def tick(s, d):
         if s.sc.n > 1: s.go((s.t + d) % s.sc.n if s.timer.isActive() else s.t + d, None)
     def action(s, d):

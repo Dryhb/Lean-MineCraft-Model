@@ -1,0 +1,197 @@
+# COPY of problem/cubic_force for the exact-memo engine (2026-12-08): same problem, same prunes, same index space, own database (shapes/cubic_force_lazy.sqlite3).
+# Engine umcube-memo-c = umcube-c + an exact per-placement memo (ai/flat/c/drv_cube_memo.c on the engine COPY ai/flat/c/engine_memo, which records which start cells a
+# simulation accesses): a finished DEAD simulation answers every later state of the same placement and updated piston that agrees on the accessed blocks. Output is byte-identical
+# to umcube-c (checked on 1.5M simulated states, mode Y re-simulates every cache hit: 0 violations); not a prune, no case is skipped.
+# The original problem (cubic_force, umcube-c, db cubic_force.sqlite3: run 5 complete, run 6 partial) is untouched; a checkpoint is in ai/flat/archive/checkpoint_cubic_20261208.
+# Brute-force Problem config (format "um-bf-problem/1"), geometry `cube` (bruteforce/cube.py, native driver ai/flat/c/drv_cube.c).
+# Which N-block configurations in a 4x4x4 cube fly NORTH? (flying south = mirror image, so it is not searched separately.)
+# Run id = N = number of blocks placed (any N cells of the 64, not necessarily connected). Block set = the original C runner's (engine umengine.h,
+# no entities) WITHOUT honey and note blocks: sandstone, glass, slime, redstone block, lamp (unlit), cyan terracotta (ONE orientation, north),
+# observer (6), piston (6), sticky piston (6), iron trapdoor (ONE orientation: north, bottom, closed; terracotta and trapdoor behave the same in
+# every orientation here: 2026-12-07, user). K = 25 codes. No air code: a state has exactly N blocks.
+# Start: the cube centred in a 16^3 world box, blocks placed silently (no initial updates), pistons retracted, then ONE block update to ONE
+# piston (all pistons of a state are tried: the updated piston is part of the state, cf. two_way_44). Win: flying machine (state repeats shifted).
+#
+# !!! ASSUMPTIONS / prunes (all [H], native in drv_cube.c, applied together; results hold only under them):
+#   - interaction_range : every block has another block within Manhattan distance 4 (<= 3 air cells between along a shortest path).
+#   - two_ns_pistons    : >= 2 pistons facing north or south (2 north, 1 north + 1 south, 2 south).
+#   - power_source      : >= 1 observer or redstone block.
+#   - piston_reach      : some piston within reach of some source at the start. "Reach" is my reading, a superset of the powering
+#                         geometry: redstone block within Manhattan 2 (direct, through a conductor, quasi-connectivity), observer within 3
+#                         (its output cell + the same). Observers start unpowered (silent placement) but count as sources here.
+#   - translation       : (2026-12-08) one representative per translation class: the placement's bounding box touches the x = 0, y = 0, z = 0
+#                         faces of the cube; the start is centred by bounding box in the world box. Assumes the engine is translation invariant
+#                         (HashMap order): checked on 60k random states (umcube mode T), 0 mismatches.
+#   - updated_powered   : (2026-12-08) the updated piston must be powered at the start (the engine's own pistonSignal, evaluated in C), else
+#                         the update does nothing and the state is dead after 1 gt. Only a redstone block can power at the start (observers start
+#                         unpowered), so >= 1 redstone block is implied. Byte 255 (before 2026-12-08 such states were simulated / byte 1).
+#   - ns_front          : (2026-12-08) the >= 2 N/S pistons of two_ns_pistons must each have a block directly in front (north piston: the cell to
+#                         its north; south piston: to its south).
+#   - pull_support      : (2026-12-08) if a counted north-facing and a counted south-facing piston both exist (one can only pull), the state needs >= 1 sticky piston or slime block.
+#   - source_useful     : (2026-12-08) EVERY redstone block / observer is within reach of some piston (rsb <= 2, observer <= 3 Manhattan): a
+#                         source that cannot touch any piston at the start is dropped (it is a "ballast" variant of a smaller machine). Implies piston_reach.
+#   - mirror            : (2026-12-08) one representative per orbit under the east-west, north-south and combined mirrors (placement mirrored inside its
+#                         bounding box, the two facings swapped in the codes; terracotta / trapdoor unchanged). Assumes the engine is mirror invariant
+#                         (update order!): umcube modes M (east-west, 0 mismatches on ~700 states) and Z (north-south, 0 on ~210). Machines that fly
+#                         only SOUTH and never NORTH are not searched separately (user, 2026-12-08: their mirror image would be a north-flier).
+#                         pull_support is made symmetric for this (it needs sticky/slime only when both a north and a south piston count).
+#   - tc_needs_support  : (2026-12-08, user) glazed terracotta only if the state has a slime block or a sticky piston.
+#   - obs_needed        : (2026-12-08, user) trapdoor, redstone lamp, glass only if the state has an observer.
+#   - slime_adjacent    : (2026-12-08) every slime block has a face-adjacent block.
+#   - plain_attached    : (2026-12-08) every plain block (sandstone, glass, lamp, terracotta, trapdoor) has a face-adjacent active block
+#                         (piston, slime, observer, redstone block): a plain block touching nothing active is ballast.
+#   - trapdoor_observed : (2026-12-08, user) every trapdoor is in the facing cell of some observer at the start (an unobserved trapdoor acts
+#                         like glass: it gives no block updates to a buded piston). Stronger than the trapdoor half of obs_needed.
+#   - trigger           : only "one block update to one piston" is tried (no pulse / fire / poke). The trigger options of a state = which piston.
+#   - the machine must stay in the 16^3 world box until the repeat is found (else outcome out_of_world).
+
+[problem]
+name = "cubic_force_lazy"
+title = "Cubic force, LAZY search (umcube_lazy via lazyrun.py): N blocks in a 4x4x4 cube, north-flying machines"
+description = """Run N = N blocks in any cells of a 4x4x4 cube (C engine, native prunes, update to one piston). Flying machine = state repeats shifted."""
+format = "um-bf-problem/1"
+
+[results]
+db = "../../../shapes/cubic_force_lazy.sqlite3"
+run_key = "run"
+codes = { dead = "0..239 (= gt until dead)", dead_long = 240, win = 247, out_of_world = 249, flying = 250, loop_in_place = 251, undecided = 252, out_of_scope = 253, c_overflow = 254, pruned = 255 }
+special = ["period p", "start tick t0", "velocity v=dx,dy,dz", "0-tick count zt"]
+
+[defaults]
+origin = [0, 64, 0]
+world = { size = [16, 16, 16], at = [-8, -8, -8] }
+placement = "silent"
+constant = []
+alphabet_set = "K"
+alphabet = ["sa", "gl", "rs", "sl", "la", "tc", "ob_n", "ob_e", "ob_s", "ob_w", "ob_u", "ob_d", "pi_n", "pi_e", "pi_s", "pi_w", "pi_u", "pi_d", "sp_n", "sp_e", "sp_s", "sp_w", "sp_u", "sp_d", "tr"]
+trigger = { kind = "update", at = "piston" }
+win = { kind = "flying", tmax = 400 }
+record = ["gt", "period", "t0", "velocity"]
+prune = ["interaction_range", "two_ns_pistons", "power_source", "piston_reach", "translation", "updated_powered", "ns_front", "pull_support", "source_useful", "mirror", "tc_needs_support", "obs_needed", "slime_adjacent", "plain_attached", "trapdoor_observed"]
+model = { engine = "umcube-lazy", source = "ai/flat/c/engine_memo (locked umflat.c engine + access recording) + ai/flat/c/drv_cube_memo.c -DLAZYSEARCH, driver testing/bruteforce/lazyrun.py", simulator = "C transcription of UM.Tick serverTick; umtest = ground truth", version = "" }
+
+[defaults.geometry]
+kind = "cube"
+encoding = "shapes"
+size = 4                                     # cube side; the cube is centred in the world box
+count = 3                                    # N, set by each run
+
+[alphabets.K]
+sa = "sandstone"
+gl = "glass"
+rs = "redstone_block"
+sl = "slime_block"
+la = "redstone_lamp"
+tc = "cyan_glazed_terracotta[facing=north]"
+ob_n = "observer[facing=north]"
+ob_e = "observer[facing=east]"
+ob_s = "observer[facing=south]"
+ob_w = "observer[facing=west]"
+ob_u = "observer[facing=up]"
+ob_d = "observer[facing=down]"
+pi_n = "piston[facing=north]"
+pi_e = "piston[facing=east]"
+pi_s = "piston[facing=south]"
+pi_w = "piston[facing=west]"
+pi_u = "piston[facing=up]"
+pi_d = "piston[facing=down]"
+sp_n = "sticky_piston[facing=north]"
+sp_e = "sticky_piston[facing=east]"
+sp_s = "sticky_piston[facing=south]"
+sp_w = "sticky_piston[facing=west]"
+sp_u = "sticky_piston[facing=up]"
+sp_d = "sticky_piston[facing=down]"
+tr = "iron_trapdoor[facing=north,half=bottom,open=false]"
+
+[prunes]
+interaction_range = { status = "H", text = "every block has another block within Manhattan distance 4 (<= 3 air cells between)" }
+two_ns_pistons = { status = "H", text = "flying north/south needs >= 2 pistons facing north or south (east/west machines are the same by symmetry)" }
+power_source = { status = "H", text = "at least one observer or redstone block" }
+translation = { status = "H", text = "one representative per translation class (bounding box touches the x=0, y=0, z=0 cube faces); assumes the engine is translation invariant (checked, 0 mismatches on 60k random states)" }
+updated_powered = { status = "H", text = "the updated piston is powered at the start (engine pistonSignal in C), else the update does nothing (dead after 1 gt); implies >= 1 redstone block" }
+ns_front = { status = "H", text = "the >= 2 north/south pistons each have a block directly in front of them" }
+pull_support = { status = "H", text = "with both a counted north- and a counted south-facing piston one of them can only pull: the state needs >= 1 sticky piston or slime block (symmetric under the north-south mirror)" }
+source_useful = { status = "H", text = "every redstone block / observer is within reach of some piston (rsb <= 2, observer <= 3 Manhattan)" }
+mirror = { status = "H", text = "one representative per orbit under the east-west and north-south mirrors; assumes the engine is mirror invariant (checked: 0 mismatches on ~700 east-west and ~210 north-south states); south-only machines are covered by their north mirror images" }
+tc_needs_support = { status = "H", text = "glazed terracotta only if the state has a slime block or a sticky piston" }
+obs_needed = { status = "H", text = "trapdoor, redstone lamp and glass only if the state has an observer" }
+slime_adjacent = { status = "H", text = "every slime block has a face-adjacent block" }
+plain_attached = { status = "H", text = "every plain block (sandstone, glass, lamp, terracotta, trapdoor) has a face-adjacent piston, slime, observer or redstone block" }
+trapdoor_observed = { status = "H", text = "every trapdoor is in the facing cell of some observer at the start (else it acts like glass)" }
+piston_reach = { status = "H", text = "some piston within reach of a source at the start: redstone block Manhattan <= 2, observer <= 3 (superset of the powering geometry)" }
+
+[[run]]
+id = 1
+geometry = { count = 1 }
+label_note = "1 blocks in the 4x4x4 cube: raw space 1,600 (no state can pass the prunes: needs >= 2 pistons + a source)"
+
+[[run]]
+id = 2
+geometry = { count = 2 }
+label_note = "2 blocks in the 4x4x4 cube: raw space 2,520,000 (same: nothing passes)"
+
+[[run]]
+id = 3
+geometry = { count = 3 }
+label_note = "3 blocks in the 4x4x4 cube: raw space 1,953,000,000 (smallest N that can pass: 2 pistons + 1 source)"
+
+[[run]]
+id = 4
+geometry = { count = 4 }
+label_note = "4 blocks in the 4x4x4 cube: raw space 992,775,000,000 (huge: at ~3e9 indices/s about 0 h)"
+
+[[run]]
+id = 5
+geometry = { count = 5 }
+label_note = "5 blocks in the 4x4x4 cube: raw space 372,290,625,000,000 (huge: at ~3e9 indices/s about 34 h)"
+
+[[run]]
+id = 6
+geometry = { count = 6 }
+label_note = "6 blocks in the 4x4x4 cube: raw space 109,825,734,375,000,000 (huge: at ~3e9 indices/s about 10,169 h)"
+
+[[run]]
+id = 7
+geometry = { count = 6 }
+trigger = { kind = "fire", at = "observer" }
+prune = ["interaction_range", "two_ns_pistons", "power_source", "piston_reach", "translation", "ns_front", "pull_support", "source_useful", "mirror", "tc_needs_support", "obs_needed", "slime_adjacent", "plain_attached", "trapdoor_observed"]
+label_note = "6 blocks, OBSERVER-FIRE roots (2026-12-08, user): the prune updated_powered is dropped (it required a redstone block); the started block is an observer that FIRES (umtest `fire`), no redstone block needed. Contains the 10gt engine (10gt_e). Run 6 (update to a powered piston) + run 7 = both start kinds. Replaces the old N=7 stub of this problem"
+
+[[run]]
+id = 8
+geometry = { count = 8 }
+label_note = "8 blocks in the 4x4x4 cube: raw space 5,403,033,896,484,375,000,000 (PREPARED ONLY: the flat index overflows 2^63, umcube-c refuses it; needs a smarter index first)"
+
+[[run]]
+id = 9
+geometry = { count = 9 }
+label_note = "9 blocks in the 4x4x4 cube: raw space 945,530,931,884,765,625,000,000 (PREPARED ONLY: the flat index overflows 2^63, umcube-c refuses it; needs a smarter index first)"
+
+[[run]]
+id = 10
+geometry = { count = 10 }
+label_note = "10 blocks in the 4x4x4 cube: raw space 144,456,114,593,505,859,375,000,000 (PREPARED ONLY: the flat index overflows 2^63, umcube-c refuses it; needs a smarter index first)"
+
+[launcher]
+script = "../../lazyrun.py"                  # relative to this file; run with the GUI's python, unbuffered (-u)
+db_flag = "--db"                             # the tab passes [results].db with this flag
+status = ["--status"]                        # args that print the database state and exit
+progress = '\[[#-]+\]\s+(?P<pct>[\d.]+)%\s+(?P<text>.*)'   # regex of the progress line
+default_mem_gb = 12
+default_nice = 10
+
+[[launcher.option]]
+flag = "--start-run"
+type = "int"
+default = 7
+min = 1
+max = 10
+help = "run to compute (its geometry.count = N, trigger kind = root kind): 5, 6 = piston-update roots, 7 = observer-fire roots (N=6)"
+
+[[launcher.option]]
+flag = "--workers"
+type = "int"
+default = "cpus"
+min = 1
+max = 256
+help = "worker processes (one engine each); default all hardware threads"

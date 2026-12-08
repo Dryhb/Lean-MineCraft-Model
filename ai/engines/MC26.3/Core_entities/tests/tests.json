@@ -1,0 +1,974 @@
+[
+ {
+  "name": "sand_falls_entity",
+  "why": "FallingBlock.onPlace tick in 2 gt [FallingBlock:25-27]; FallingBlock.tick -> FallingBlockEntity.fall [FallingBlock:45-50, FallingBlockEntity:94-105], ticked the same gt (blockTicks before entities [ServerLevel:395-457]); per tick v.y += -0.04, move, v *= 0.98F [FallingBlockEntity:149-250]: at gt 2 the cell is air and one entity exists (no floor: later it leaves the C box -> abort-box)",
+  "start": [],
+  "trigger": [
+   "poke 0 1 0 sand"
+  ],
+  "tick": 3,
+  "expect": {
+   "0 1 0": "air"
+  },
+  "nent": 1
+ },
+ {
+  "name": "sand_falls_4_lands_t16",
+  "why": "FallingBlock.onPlace tick in 2 gt [FallingBlock:25-27]; FallingBlock.tick -> FallingBlockEntity.fall [FallingBlock:45-50, FallingBlockEntity:94-105], ticked the same gt (blockTicks before entities [ServerLevel:395-457]); per tick v.y += -0.04, move, v *= 0.98F [FallingBlockEntity:149-250]. Python recurrence (doubles, 0.98F): from y=5 onto the sandstone top y=1 the move is clipped on fall tick 15 = gt 16 -> onGround, cell air, below non-air -> setBlockAndUpdate + discard",
+  "start": [
+   "0 0 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 5 0 sand"
+  ],
+  "tick": 16,
+  "expect": {
+   "0 1 0": "sand",
+   "0 5 0": "air"
+  },
+  "nent": 0,
+  "at": {
+   "15": {
+    "expect": {
+     "0 1 0": "air"
+    },
+    "nent": 1
+   }
+  }
+ },
+ {
+  "name": "sand_falls_1_lands_t8",
+  "why": "FallingBlock.onPlace tick in 2 gt [FallingBlock:25-27]; FallingBlock.tick -> FallingBlockEntity.fall [FallingBlock:45-50, FallingBlockEntity:94-105], ticked the same gt (blockTicks before entities [ServerLevel:395-457]); per tick v.y += -0.04, move, v *= 0.98F [FallingBlockEntity:149-250]: 1-block drop lands on fall tick 7 = gt 8 (recurrence)",
+  "start": [
+   "0 0 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 2 0 sand"
+  ],
+  "tick": 8,
+  "expect": {
+   "0 1 0": "sand"
+  },
+  "nent": 0,
+  "at": {
+   "7": {
+    "expect": {
+     "0 1 0": "air"
+    },
+    "nent": 1
+   }
+  }
+ },
+ {
+  "name": "sand_onto_slime_placed",
+  "why": "landing on slime: verticalCollisionBelow -> onGround (restitution only changes deltaMovement [Entity:841-892]) -> placed like on any block, same tick as on sandstone (gt 16)",
+  "start": [
+   "0 0 0 slime_block"
+  ],
+  "trigger": [
+   "poke 0 5 0 sand"
+  ],
+  "tick": 16,
+  "expect": {
+   "0 1 0": "sand",
+   "0 0 0": "slime_block"
+  },
+  "nent": 0
+ },
+ {
+  "name": "sand_onto_bottom_slab_breaks",
+  "why": "lands on y = 0.5: blockPosition = the slab cell; slab not replaceable without a slab item [SlabBlock:77-81] -> discard (item ignored)",
+  "start": [
+   "0 0 0 oak_slab type=bottom"
+  ],
+  "trigger": [
+   "poke 0 5 0 sand"
+  ],
+  "tick": 20,
+  "expect": {
+   "0 0 0": "oak_slab[type=bottom]",
+   "0 1 0": "air"
+  },
+  "nent": 0
+ },
+ {
+  "name": "sand_onto_rail_breaks",
+  "why": "rails have no collision [Blocks:1509]: lands on the sandstone, blockPosition = rail cell, rail not replaceable -> discard",
+  "start": [
+   "0 0 0 sandstone",
+   "0 1 0 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 0 5 0 sand"
+  ],
+  "tick": 20,
+  "expect": {
+   "0 1 0": "rail[shape=north_south]"
+  },
+  "nent": 0
+ },
+ {
+  "name": "anvil_short_fall_no_roll",
+  "why": "1-block drop: fallDistance = 1.0 -> Mth.ceil(fd - 1) = 0 -> damage 0, no random roll [FallingBlockEntity:257-285]; placed at gt 8",
+  "start": [
+   "0 0 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 2 0 anvil facing=north"
+  ],
+  "tick": 8,
+  "expect": {
+   "0 1 0": "anvil[facing=north]"
+  },
+  "nent": 0
+ },
+ {
+  "name": "anvil_long_fall_roll_oos",
+  "why": "2-block drop: fallDistance 2.0 -> k = 1, damage 2 > 0 -> anvil random.nextFloat (nanoTime seed) -> out of scope (253) at the landing gt 11",
+  "start": [
+   "0 0 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 3 0 anvil facing=north"
+  ],
+  "tick": 12,
+  "oos": "abort-oos"
+ },
+ {
+  "name": "piston_pushes_falling_block",
+  "why": "entity at x 1.5 falling past an extending head: moveCollidedEntities [PistonMovingBlockEntity:118-174] pushes it by min(mv.maxX - e.minX, 0.5) + 0.01 = 0.5 in gt 1 and 2 (x -> ~2.5), it lands on the sandstone at x = 2",
+  "start": [
+   "1 0 0 sandstone",
+   "2 0 0 sandstone",
+   "3 0 0 sandstone",
+   "0 5 0 piston sticky=0 facing=east extended=0",
+   "entity falling_block 1.5 6 0.5 sand 0 0 0"
+  ],
+  "trigger": [
+   "poke 0 4 0 redstone_block"
+  ],
+  "tick": 20,
+  "expect": {
+   "2 1 0": "sand",
+   "1 1 0": "air"
+  },
+  "nent": 0
+ },
+ {
+  "name": "machine_push_sand_off_ledge",
+  "why": "smoke test: piston pushes sand off its support; after the move the sand is re-placed (onPlace -> tick in 2), falls 3 blocks and lands on the floor",
+  "start": [
+   "1 0 0 sandstone",
+   "1 1 0 sand",
+   "0 1 0 piston sticky=0 facing=east extended=0",
+   "2 -3 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 0 0 redstone_block"
+  ],
+  "tick": 30,
+  "expect": {
+   "2 -2 0": "sand",
+   "2 1 0": "air",
+   "1 1 0": "piston_head[facing=east,short=false,type=normal]"
+  },
+  "nent": 0
+ },
+ {
+  "name": "sand_supported_stays",
+  "why": "FallingBlock.tick: block below not free -> nothing",
+  "start": [
+   "0 0 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 1 0 sand"
+  ],
+  "tick": 3,
+  "expect": {
+   "0 1 0": "sand"
+  }
+ },
+ {
+  "name": "anvil_blocks_piston",
+  "why": "ANVIL pushReaction IMMOVEABLE [Blocks ANVIL] -> resolver fails, piston stays retracted",
+  "start": [
+   "0 0 0 piston sticky=0 facing=east extended=0",
+   "1 0 0 anvil facing=north"
+  ],
+  "trigger": [
+   "poke 0 0 1 redstone_block"
+  ],
+  "tick": 3,
+  "expect": {
+   "0 0 0": "piston[extended=false,facing=east]",
+   "1 0 0": "anvil[facing=north]"
+  }
+ },
+ {
+  "name": "sand_pushed",
+  "why": "sand is PUSH_PULL; lands on sandstone, onPlace tick finds support",
+  "start": [
+   "0 0 0 piston sticky=0 facing=east extended=0",
+   "1 0 0 sand",
+   "1 -1 0 sandstone",
+   "2 -1 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 0 1 redstone_block"
+  ],
+  "tick": 6,
+  "expect": {
+   "0 0 0": "piston[extended=true,facing=east]",
+   "2 0 0": "sand"
+  }
+ },
+ {
+  "name": "rail_pops_when_support_removed",
+  "why": "BaseRailBlock.neighborChanged: !canSupportRigidBlock(below) -> removeBlock",
+  "start": [
+   "0 0 0 sandstone",
+   "0 1 0 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 0 0 0 air"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 1 0": "air"
+  }
+ },
+ {
+  "name": "rail_on_bottom_slab_pops",
+  "why": "bottom slab UP face is empty -> not RIGID; a neighbour update removes the rail",
+  "start": [
+   "0 0 0 oak_slab type=bottom",
+   "0 1 0 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 1 1 0 sandstone"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 1 0": "air"
+  }
+ },
+ {
+  "name": "rail_on_top_slab_stays",
+  "why": "top slab UP face is full -> RIGID support",
+  "start": [
+   "0 0 0 oak_slab type=top",
+   "0 1 0 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 1 1 0 sandstone"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 1 0": "rail[shape=north_south]"
+  }
+ },
+ {
+  "name": "rails_connect",
+  "why": "RailState.place: new rail east of a rail -> both east_west",
+  "start": [
+   "0 -1 0 sandstone",
+   "1 -1 0 sandstone",
+   "0 0 0 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 1 0 0 rail shape=north_south"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "rail[shape=east_west]",
+   "1 0 0": "rail[shape=east_west]"
+  }
+ },
+ {
+  "name": "rail_curve",
+  "why": "RailState.place: rails to the south and east -> south_east curve (normal rail only)",
+  "start": [
+   "0 -1 0 sandstone",
+   "1 -1 0 sandstone",
+   "0 -1 1 sandstone",
+   "1 0 0 rail shape=east_west",
+   "0 0 1 rail shape=north_south"
+  ],
+  "trigger": [
+   "poke 0 0 0 rail shape=north_south"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "rail[shape=south_east]"
+  }
+ },
+ {
+  "name": "powered_rail_chain_8",
+  "why": "PoweredRailBlock.findPoweredRailSignal: depth < 8 -> rails 0..8 powered, rail 9 not",
+  "start": [
+   "0 -1 0 sandstone",
+   "1 -1 0 sandstone",
+   "2 -1 0 sandstone",
+   "3 -1 0 sandstone",
+   "4 -1 0 sandstone",
+   "5 -1 0 sandstone",
+   "6 -1 0 sandstone",
+   "7 -1 0 sandstone",
+   "8 -1 0 sandstone",
+   "9 -1 0 sandstone",
+   "0 0 0 powered_rail shape=east_west powered=0",
+   "1 0 0 powered_rail shape=east_west powered=0",
+   "2 0 0 powered_rail shape=east_west powered=0",
+   "3 0 0 powered_rail shape=east_west powered=0",
+   "4 0 0 powered_rail shape=east_west powered=0",
+   "5 0 0 powered_rail shape=east_west powered=0",
+   "6 0 0 powered_rail shape=east_west powered=0",
+   "7 0 0 powered_rail shape=east_west powered=0",
+   "8 0 0 powered_rail shape=east_west powered=0",
+   "9 0 0 powered_rail shape=east_west powered=0"
+  ],
+  "trigger": [
+   "poke 0 0 1 redstone_block"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "powered_rail[powered=true,shape=east_west]",
+   "1 0 0": "powered_rail[powered=true,shape=east_west]",
+   "2 0 0": "powered_rail[powered=true,shape=east_west]",
+   "3 0 0": "powered_rail[powered=true,shape=east_west]",
+   "4 0 0": "powered_rail[powered=true,shape=east_west]",
+   "5 0 0": "powered_rail[powered=true,shape=east_west]",
+   "6 0 0": "powered_rail[powered=true,shape=east_west]",
+   "7 0 0": "powered_rail[powered=true,shape=east_west]",
+   "8 0 0": "powered_rail[powered=true,shape=east_west]",
+   "9 0 0": "powered_rail[powered=false,shape=east_west]"
+  }
+ },
+ {
+  "name": "activator_not_powered_by_powered_rail",
+  "why": "isSameRailWithPower: state.is(this) -> activator rails do not pass power through powered rails",
+  "start": [
+   "0 -1 0 sandstone",
+   "1 -1 0 sandstone",
+   "0 0 0 powered_rail shape=east_west powered=0",
+   "1 0 0 activator_rail shape=east_west powered=0"
+  ],
+  "trigger": [
+   "poke 0 0 1 redstone_block"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "powered_rail[powered=true,shape=east_west]",
+   "1 0 0": "activator_rail[powered=false,shape=east_west]"
+  }
+ },
+ {
+  "name": "detector_rail_unpowers",
+  "why": "DetectorRailBlock.onPlace -> checkPressed: no minecart -> powered false",
+  "start": [
+   "0 -1 0 sandstone"
+  ],
+  "trigger": [
+   "poke 0 0 0 detector_rail shape=north_south powered=1"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "detector_rail[powered=false,shape=north_south]"
+  }
+ },
+ {
+  "name": "fence_gate_opens",
+  "why": "FenceGateBlock.neighborChanged: signal -> open = powered = true",
+  "start": [
+   "0 0 0 oak_fence_gate facing=north open=0 powered=0 in_wall=0"
+  ],
+  "trigger": [
+   "poke 1 0 0 redstone_block"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "oak_fence_gate[facing=north,in_wall=false,open=true,powered=true]"
+  }
+ },
+ {
+  "name": "wall_connects_low",
+  "why": "WallBlock.sideUpdate: sturdy sandstone face north -> north=low; corner rule -> up",
+  "start": [
+   "0 0 0 cobblestone_wall up=1 north=none east=none south=none west=none"
+  ],
+  "trigger": [
+   "poke 0 0 -1 sandstone"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "cobblestone_wall[east=none,north=low,south=none,up=true,west=none]"
+  }
+ },
+ {
+  "name": "wall_tall_under_block",
+  "why": "WallBlock.topUpdate: full block above covers the side tests -> tall; n=s=tall -> no post",
+  "start": [
+   "0 0 0 cobblestone_wall up=1 north=low east=none south=low west=none",
+   "0 0 -1 sandstone",
+   "0 0 1 sandstone"
+  ],
+  "trigger": [
+   "poke 0 1 0 sandstone"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "cobblestone_wall[east=none,north=tall,south=tall,up=false,west=none]"
+  }
+ },
+ {
+  "name": "wall_low_under_top_slab",
+  "why": "top slab: DOWN face empty -> sides stay low; straight N-S, no corner -> post from POST test: not covered -> up=false",
+  "start": [
+   "0 0 0 cobblestone_wall up=1 north=low east=none south=low west=none",
+   "0 0 -1 sandstone",
+   "0 0 1 sandstone"
+  ],
+  "trigger": [
+   "poke 0 1 0 oak_slab type=top"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "cobblestone_wall[east=none,north=low,south=low,up=false,west=none]"
+  }
+ },
+ {
+  "name": "wall_connects_gate",
+  "why": "WallBlock.connectsTo: fence gate facing north (east of the wall) connects across -> east=low",
+  "start": [
+   "0 0 0 cobblestone_wall up=1 north=none east=none south=none west=none"
+  ],
+  "trigger": [
+   "poke 1 0 0 oak_fence_gate facing=north open=0 powered=0 in_wall=0"
+  ],
+  "tick": 1,
+  "expect": {
+   "0 0 0": "cobblestone_wall[east=low,north=none,south=none,up=true,west=none]"
+  }
+ },
+ {
+  "name": "gate_in_wall",
+  "why": "FenceGateBlock.updateShape: wall on the gate's side axis -> in_wall=true",
+  "start": [
+   "1 0 0 oak_fence_gate facing=north open=0 powered=0 in_wall=0"
+  ],
+  "trigger": [
+   "poke 0 0 0 cobblestone_wall up=1 north=none east=low south=none west=none"
+  ],
+  "tick": 1,
+  "expect": {
+   "1 0 0": "oak_fence_gate[facing=north,in_wall=true,open=false,powered=false]"
+  }
+ },
+ {
+  "name": "cart_slope_onto_powered_rail",
+  "why": "OldMinecartBehavior.moveAlongTrack [OldMinecartBehavior:95-263]: on the slope (ascending_west) slideSpeed 0.0078125 is added towards the low side and the height drop (oldPos.y - newPos.y) * 0.05 accelerates; the powered rail (powered=true) adds 0.06 along the motion [232-237]; flat rails then only slow by 0.96 per tick [AbstractMinecart:484-492]. The cart from rest on the slope reaches the flat track and passes x = 9 by t = 60 [H: hand bound; trajectory transcribed, oracle-checked mechanics]",
+  "start": [
+   "0 0 0 sandstone",
+   "1 0 0 sandstone",
+   "2 0 0 redstone_block",
+   "3 0 0 sandstone",
+   "4 0 0 sandstone",
+   "5 0 0 sandstone",
+   "6 0 0 sandstone",
+   "7 0 0 sandstone",
+   "8 0 0 sandstone",
+   "9 0 0 sandstone",
+   "10 0 0 sandstone",
+   "11 0 0 sandstone",
+   "12 0 0 sandstone",
+   "0 1 0 sandstone",
+   "0 2 0 rail shape=east_west",
+   "1 1 0 rail shape=ascending_west",
+   "2 1 0 powered_rail shape=east_west powered=1",
+   "3 1 0 rail shape=east_west",
+   "4 1 0 rail shape=east_west",
+   "5 1 0 rail shape=east_west",
+   "6 1 0 rail shape=east_west",
+   "7 1 0 rail shape=east_west",
+   "8 1 0 rail shape=east_west",
+   "9 1 0 rail shape=east_west",
+   "10 1 0 rail shape=east_west",
+   "11 1 0 rail shape=east_west",
+   "12 1 0 rail shape=east_west",
+   "entity minecart 1.5 1.5625 0.5 0 0 0"
+  ],
+  "trigger": [],
+  "tick": 60,
+  "ent": [
+   {
+    "t": 60,
+    "i": 0,
+    "f": "x",
+    "op": ">",
+    "v": 9.0
+   },
+   {
+    "t": 60,
+    "i": 0,
+    "f": "vx",
+    "op": ">",
+    "v": 0.0
+   }
+  ]
+ },
+ {
+  "name": "cart_slope_onto_unpowered_powered_rail_halts",
+  "why": "same track with powered=false: haltTrack [OldMinecartBehavior:170-177] halves the speed per tick and zeroes it below 0.03 -> the cart stops on the powered rail cell (2 <= x < 3)",
+  "start": [
+   "0 0 0 sandstone",
+   "1 0 0 sandstone",
+   "2 0 0 redstone_block",
+   "3 0 0 sandstone",
+   "4 0 0 sandstone",
+   "5 0 0 sandstone",
+   "6 0 0 sandstone",
+   "7 0 0 sandstone",
+   "8 0 0 sandstone",
+   "9 0 0 sandstone",
+   "10 0 0 sandstone",
+   "11 0 0 sandstone",
+   "12 0 0 sandstone",
+   "0 1 0 sandstone",
+   "0 2 0 rail shape=east_west",
+   "1 1 0 rail shape=ascending_west",
+   "2 1 0 powered_rail shape=east_west powered=0",
+   "3 1 0 rail shape=east_west",
+   "4 1 0 rail shape=east_west",
+   "5 1 0 rail shape=east_west",
+   "6 1 0 rail shape=east_west",
+   "7 1 0 rail shape=east_west",
+   "8 1 0 rail shape=east_west",
+   "9 1 0 rail shape=east_west",
+   "10 1 0 rail shape=east_west",
+   "11 1 0 rail shape=east_west",
+   "12 1 0 rail shape=east_west",
+   "entity minecart 1.5 1.5625 0.5 0 0 0"
+  ],
+  "trigger": [],
+  "tick": 60,
+  "ent": [
+   {
+    "t": 60,
+    "i": 0,
+    "f": "x",
+    "op": "<",
+    "v": 3.0
+   },
+   {
+    "t": 60,
+    "i": 0,
+    "f": "x",
+    "op": ">",
+    "v": 2.0
+   },
+   {
+    "t": 60,
+    "i": 0,
+    "f": "vx",
+    "op": "==",
+    "v": 0
+   }
+  ]
+ },
+ {
+  "name": "detector_rail_cart_powers_piston",
+  "why": "cart (v = 0.3, slowdown 0.96) reaches the detector search box AABB(6.2, 1, 0.2, 6.8, 1.8, 0.8) [DetectorRailBlock:154-163] at gt 21 (box maxX = x + 0.49 = 6.3076 > 6.2; gt 20: 6.175): entityInside -> checkPressed -> POWERED + updateNeighborsAt [DetectorRailBlock:48-108] -> the piston beside it extends (block event, gt 22); scheduled tick in 20 (gt 41): cart gone -> unpowered -> piston retracts",
+  "start": [
+   "0 0 0 sandstone",
+   "1 0 0 sandstone",
+   "2 0 0 sandstone",
+   "3 0 0 sandstone",
+   "4 0 0 sandstone",
+   "5 0 0 sandstone",
+   "6 0 0 sandstone",
+   "7 0 0 sandstone",
+   "8 0 0 sandstone",
+   "9 0 0 sandstone",
+   "10 0 0 sandstone",
+   "11 0 0 sandstone",
+   "12 0 0 sandstone",
+   "0 1 0 rail shape=east_west",
+   "1 1 0 rail shape=east_west",
+   "2 1 0 rail shape=east_west",
+   "3 1 0 rail shape=east_west",
+   "4 1 0 rail shape=east_west",
+   "5 1 0 rail shape=east_west",
+   "6 1 0 detector_rail shape=east_west powered=0",
+   "7 1 0 rail shape=east_west",
+   "8 1 0 rail shape=east_west",
+   "9 1 0 rail shape=east_west",
+   "10 1 0 rail shape=east_west",
+   "11 1 0 rail shape=east_west",
+   "12 1 0 rail shape=east_west",
+   "6 1 1 piston sticky=0 facing=south extended=0",
+   "6 0 1 sandstone",
+   "entity minecart 1.5 1.0625 0.5 0.3 0 0"
+  ],
+  "trigger": [],
+  "tick": 44,
+  "expect": {
+   "6 1 0": "detector_rail[powered=false,shape=east_west]",
+   "6 1 1": "piston[extended=false,facing=south]"
+  },
+  "at": {
+   "20": {
+    "expect": {
+     "6 1 0": "detector_rail[powered=false,shape=east_west]"
+    }
+   },
+   "21": {
+    "expect": {
+     "6 1 0": "detector_rail[powered=true,shape=east_west]"
+    }
+   },
+   "22": {
+    "expect": {
+     "6 1 1": "piston[extended=true,facing=south]"
+    }
+   },
+   "40": {
+    "expect": {
+     "6 1 0": "detector_rail[powered=true,shape=east_west]"
+    }
+   },
+   "41": {
+    "expect": {
+     "6 1 0": "detector_rail[powered=false,shape=east_west]"
+    }
+   }
+  }
+ },
+ {
+  "name": "furnace_cart_pushes_cart",
+  "why": "fuelled furnace cart (push = (1, 0)): applyNaturalSlowdown adds the push each tick [MinecartFurnace:84-106], speed capped at getMaxSpeed 0.2 per move [MinecartFurnace:69-72]; when the carts' boxes (inflated 0.2F) touch, pushAndPickupEntities -> push -> pushOtherMinecart furnace branch [AbstractMinecart:514-583] gives the resting cart the furnace's velocity -> the cart ahead (initially at rest at x = 3.5) moves east",
+  "start": [
+   "0 0 0 sandstone",
+   "0 1 0 rail shape=east_west",
+   "1 0 0 sandstone",
+   "1 1 0 rail shape=east_west",
+   "2 0 0 sandstone",
+   "2 1 0 rail shape=east_west",
+   "3 0 0 sandstone",
+   "3 1 0 rail shape=east_west",
+   "4 0 0 sandstone",
+   "4 1 0 rail shape=east_west",
+   "5 0 0 sandstone",
+   "5 1 0 rail shape=east_west",
+   "6 0 0 sandstone",
+   "6 1 0 rail shape=east_west",
+   "7 0 0 sandstone",
+   "7 1 0 rail shape=east_west",
+   "8 0 0 sandstone",
+   "8 1 0 rail shape=east_west",
+   "9 0 0 sandstone",
+   "9 1 0 rail shape=east_west",
+   "10 0 0 sandstone",
+   "10 1 0 rail shape=east_west",
+   "11 0 0 sandstone",
+   "11 1 0 rail shape=east_west",
+   "12 0 0 sandstone",
+   "12 1 0 rail shape=east_west",
+   "13 0 0 sandstone",
+   "13 1 0 rail shape=east_west",
+   "14 0 0 sandstone",
+   "14 1 0 rail shape=east_west",
+   "entity furnace_minecart 1.5 1.0625 0.5 0 0 0 fuel=200 push=1,0",
+   "entity minecart 3.5 1.0625 0.5 0 0 0"
+  ],
+  "trigger": [],
+  "tick": 30,
+  "ent": [
+   {
+    "t": 30,
+    "i": 1,
+    "f": "x",
+    "op": ">",
+    "v": 8.0
+   },
+   {
+    "t": 30,
+    "i": 0,
+    "f": "fuel",
+    "op": "==",
+    "v": 170
+   }
+  ]
+ },
+ {
+  "name": "chest_cart_slower_than_empty",
+  "why": "flat rails, v0 = 0.4: per tick v *= keep with keep = 0.98F + (15 - signal) * 0.001F (float) for chest carts [AbstractMinecartContainer:100-113] (empty: signal 0 -> 0.995F, full: signal 15 -> 0.98F) and 0.96 for a plain minecart [AbstractMinecart:484-492] -> after 20 ticks vx = 0.4 * keep * ... * keep (20 double multiplications by the float keep widened; y is multiplied by 0)",
+  "start": [
+   "0 0 0 sandstone",
+   "0 1 0 rail shape=east_west",
+   "1 0 0 sandstone",
+   "1 1 0 rail shape=east_west",
+   "2 0 0 sandstone",
+   "2 1 0 rail shape=east_west",
+   "3 0 0 sandstone",
+   "3 1 0 rail shape=east_west",
+   "4 0 0 sandstone",
+   "4 1 0 rail shape=east_west",
+   "5 0 0 sandstone",
+   "5 1 0 rail shape=east_west",
+   "6 0 0 sandstone",
+   "6 1 0 rail shape=east_west",
+   "7 0 0 sandstone",
+   "7 1 0 rail shape=east_west",
+   "8 0 0 sandstone",
+   "8 1 0 rail shape=east_west",
+   "9 0 0 sandstone",
+   "9 1 0 rail shape=east_west",
+   "10 0 0 sandstone",
+   "10 1 0 rail shape=east_west",
+   "11 0 0 sandstone",
+   "11 1 0 rail shape=east_west",
+   "12 0 0 sandstone",
+   "12 1 0 rail shape=east_west",
+   "13 0 0 sandstone",
+   "13 1 0 rail shape=east_west",
+   "14 0 0 sandstone",
+   "14 1 0 rail shape=east_west",
+   "15 0 0 sandstone",
+   "15 1 0 rail shape=east_west",
+   "16 0 0 sandstone",
+   "16 1 0 rail shape=east_west",
+   "17 0 0 sandstone",
+   "17 1 0 rail shape=east_west",
+   "18 0 0 sandstone",
+   "18 1 0 rail shape=east_west",
+   "19 0 0 sandstone",
+   "19 1 0 rail shape=east_west",
+   "20 0 0 sandstone",
+   "20 1 0 rail shape=east_west",
+   "0 0 2 sandstone",
+   "0 1 2 rail shape=east_west",
+   "1 0 2 sandstone",
+   "1 1 2 rail shape=east_west",
+   "2 0 2 sandstone",
+   "2 1 2 rail shape=east_west",
+   "3 0 2 sandstone",
+   "3 1 2 rail shape=east_west",
+   "4 0 2 sandstone",
+   "4 1 2 rail shape=east_west",
+   "5 0 2 sandstone",
+   "5 1 2 rail shape=east_west",
+   "6 0 2 sandstone",
+   "6 1 2 rail shape=east_west",
+   "7 0 2 sandstone",
+   "7 1 2 rail shape=east_west",
+   "8 0 2 sandstone",
+   "8 1 2 rail shape=east_west",
+   "9 0 2 sandstone",
+   "9 1 2 rail shape=east_west",
+   "10 0 2 sandstone",
+   "10 1 2 rail shape=east_west",
+   "11 0 2 sandstone",
+   "11 1 2 rail shape=east_west",
+   "12 0 2 sandstone",
+   "12 1 2 rail shape=east_west",
+   "13 0 2 sandstone",
+   "13 1 2 rail shape=east_west",
+   "14 0 2 sandstone",
+   "14 1 2 rail shape=east_west",
+   "15 0 2 sandstone",
+   "15 1 2 rail shape=east_west",
+   "16 0 2 sandstone",
+   "16 1 2 rail shape=east_west",
+   "17 0 2 sandstone",
+   "17 1 2 rail shape=east_west",
+   "18 0 2 sandstone",
+   "18 1 2 rail shape=east_west",
+   "19 0 2 sandstone",
+   "19 1 2 rail shape=east_west",
+   "20 0 2 sandstone",
+   "20 1 2 rail shape=east_west",
+   "0 0 4 sandstone",
+   "0 1 4 rail shape=east_west",
+   "1 0 4 sandstone",
+   "1 1 4 rail shape=east_west",
+   "2 0 4 sandstone",
+   "2 1 4 rail shape=east_west",
+   "3 0 4 sandstone",
+   "3 1 4 rail shape=east_west",
+   "4 0 4 sandstone",
+   "4 1 4 rail shape=east_west",
+   "5 0 4 sandstone",
+   "5 1 4 rail shape=east_west",
+   "6 0 4 sandstone",
+   "6 1 4 rail shape=east_west",
+   "7 0 4 sandstone",
+   "7 1 4 rail shape=east_west",
+   "8 0 4 sandstone",
+   "8 1 4 rail shape=east_west",
+   "9 0 4 sandstone",
+   "9 1 4 rail shape=east_west",
+   "10 0 4 sandstone",
+   "10 1 4 rail shape=east_west",
+   "11 0 4 sandstone",
+   "11 1 4 rail shape=east_west",
+   "12 0 4 sandstone",
+   "12 1 4 rail shape=east_west",
+   "13 0 4 sandstone",
+   "13 1 4 rail shape=east_west",
+   "14 0 4 sandstone",
+   "14 1 4 rail shape=east_west",
+   "15 0 4 sandstone",
+   "15 1 4 rail shape=east_west",
+   "16 0 4 sandstone",
+   "16 1 4 rail shape=east_west",
+   "17 0 4 sandstone",
+   "17 1 4 rail shape=east_west",
+   "18 0 4 sandstone",
+   "18 1 4 rail shape=east_west",
+   "19 0 4 sandstone",
+   "19 1 4 rail shape=east_west",
+   "20 0 4 sandstone",
+   "20 1 4 rail shape=east_west",
+   "entity chest_minecart 1.5 1.0625 0.5 0.4 0 0",
+   "entity chest_minecart 1.5 1.0625 2.5 0.4 0 0 slots=stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64,stone*64",
+   "entity minecart 1.5 1.0625 4.5 0.4 0 0"
+  ],
+  "trigger": [],
+  "tick": 20,
+  "ent": [
+   {
+    "t": 20,
+    "i": 0,
+    "f": "vx",
+    "op": "~",
+    "v": 0.36184422679140765
+   },
+   {
+    "t": 20,
+    "i": 1,
+    "f": "vx",
+    "op": "~",
+    "v": 0.2670432926499063
+   },
+   {
+    "t": 20,
+    "i": 2,
+    "f": "vx",
+    "op": "~",
+    "v": 0.176800973551763
+   },
+   {
+    "t": 20,
+    "i": 0,
+    "f": "x",
+    "op": ">",
+    "v": 9.0
+   },
+   {
+    "t": 20,
+    "i": 1,
+    "f": "x",
+    "op": "<",
+    "v": 8.5
+   },
+   {
+    "t": 20,
+    "i": 2,
+    "f": "x",
+    "op": "<",
+    "v": 7.5
+   }
+  ]
+ },
+ {
+  "name": "piston_pushes_cart",
+  "why": "PistonMovingBlockEntity.moveCollidedEntities [PistonMovingBlockEntity:118-174] moves the off-rail cart (box x 1.01..1.99) with the extending head; +0.01 per push -> it ends 0.01 beyond the head face at x = 2: centre x = 2.5 up to float progress rounding [H: hand value of the final rest position]",
+  "start": [
+   "0 0 0 sandstone",
+   "1 0 0 sandstone",
+   "2 0 0 sandstone",
+   "3 0 0 sandstone",
+   "4 0 0 sandstone",
+   "5 0 0 sandstone",
+   "6 0 0 sandstone",
+   "0 1 0 piston sticky=0 facing=east extended=0",
+   "entity minecart 1.5 1 0.5 0 0 0"
+  ],
+  "trigger": [
+   "poke 0 1 1 redstone_block"
+  ],
+  "tick": 12,
+  "expect": {
+   "1 1 0": "piston_head[facing=east,short=false,type=normal]"
+  },
+  "ent": [
+   {
+    "t": 12,
+    "i": 0,
+    "f": "x",
+    "op": ">",
+    "v": 2.49
+   },
+   {
+    "t": 12,
+    "i": 0,
+    "f": "x",
+    "op": "<",
+    "v": 2.51
+   }
+  ]
+ },
+ {
+  "name": "hopper_cart_pulls_from_chest_cart_above",
+  "why": "MinecartHopper.tryConsumeItems [MinecartHopper:97-117] -> HopperBlockEntity.suckInItems [217-264]: the only container entity in AABB(x-0.5, y+1, z-0.5, x+0.5, y+2, z+0.5) is the chest cart resting on the hopper cart (minecart-minecart collision): one item per tick from the first non-empty slot into the first free / mergeable hopper slot",
+  "start": [
+   "0 0 0 sandstone",
+   "1 0 0 sandstone",
+   "2 0 0 sandstone",
+   "3 0 0 sandstone",
+   "entity hopper_minecart 1.5 1 0.5 0 0 0",
+   "entity chest_minecart 1.5 1.7 0.5 0 0 0 slots=,stone*3,dirt*1"
+  ],
+  "trigger": [],
+  "tick": 4,
+  "ent": [
+   {
+    "t": 3,
+    "i": 0,
+    "f": "slots",
+    "op": "==",
+    "v": "stone*3,,,,"
+   },
+   {
+    "t": 4,
+    "i": 0,
+    "f": "slots",
+    "op": "==",
+    "v": "stone*3,dirt*1,,,"
+   },
+   {
+    "t": 4,
+    "i": 1,
+    "f": "signal",
+    "op": "==",
+    "v": 0
+   }
+  ]
+ },
+ {
+  "name": "hopper_cart_two_sources_oos",
+  "why": "two container minecarts in the hopper cart's pull box: HopperBlockEntity.getEntityContainer picks one with level.getRandom().nextInt(2) [HopperBlockEntity:392-397], a nanoTime-seeded random -> out of scope (253)",
+  "start": [
+   "0 0 0 sandstone",
+   "1 0 0 sandstone",
+   "2 0 0 sandstone",
+   "3 0 0 sandstone",
+   "entity hopper_minecart 1.5 1 0.5 0 0 0",
+   "entity chest_minecart 1.5 1.7 0.5 0 0 0 slots=stone*3",
+   "entity chest_minecart 1.7 2.5 0.5 0 0 0 slots=stone*3"
+  ],
+  "trigger": [],
+  "tick": 3,
+  "oos": "abort-oos"
+ }
+]
