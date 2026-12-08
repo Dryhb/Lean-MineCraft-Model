@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
 import run_case, viewer, litematic, watcher
 sys.path.insert(0, os.path.join(HERE, 'bruteforce')); from resultstab import ResultsTab   # read-only browser of a brute-force results db (Problem config)
 from extracttab import ExtractTab   # brute-force candidates -> small shareable file
+from posttab import PostTab   # brute-force results -> irreducible equivalence classes (postanalysis.py, C runner umpost)
 from managetab import ManageTab   # start / watch / stop brute-force searches
 from problemtab import ProblemTab   # define brute-force Problems and Runs (problem.toml editor)
 from render3d import view3d, textures
@@ -405,7 +406,8 @@ HELP_TABS = {   # Others > Help > Tabs (2 lines max per tab)
     'BF problems': 'Define brute-force Problems and Runs (alphabet, geometry, constant blocks, trigger, win, records, prunes, engine), saved as problem.toml.\nLive validation, preview / sample simulation of any state, Launch hands the run to BF manage.',
     'BF manage': 'Start / stop a brute-force search of a Problem (problem.toml [launcher]) with memory/CPU caps; console with progress bar and y/n answers.\nDatabase files, sizes, per-run breakdown, status, backup copy.',
     'BF results': 'Read-only browser of a Problem\'s results db (problem.toml): runs vs config, death-time histogram, queries.\nDouble-click replays a state in 3D, right-click adds it as a test.',
-    'BF extract': 'Pick candidates of a finished brute force (all flying machines + N random others per run) and export them\nwith fully built states (Problem config) to a small JSON to share; reopen such files to replay/add as tests.'}
+    'BF extract': 'Pick candidates of a finished brute force (all flying machines + N random others per run) and export them\nwith fully built states (Problem config) to a small JSON to share; reopen such files to replay/add as tests.',
+    'BF post analysis': 'Select results of a Problem\'s db and collapse them into irreducible equivalence classes (every trigger, each block removed /\nreplaced; same period + displacement). Double-click a class: replay its representative; dropdown: its original results.'}
 HELP_USE = ('Menus: Alt + underlined letter, then the item letter. Tabs menu: go to / reopen any tab, Ctrl+W closes, Ctrl+Tab cycles.\n'
             'Add a test from start (+ optional end) .litematic, then Run tests > Run selected (F5); verdicts update live.\n'
             'Viewers open the start/end schematic or the simulated trace of the selected case; in the 3D view, pick a block to set the trigger.\n'
@@ -424,7 +426,7 @@ class Win(QMainWindow):
         s.tx = TexTab(); s.wt = WatcherTab(); s.wt.added = lambda ns: (s.refresh(), s.bg(ns))
         s.pages = {'Tests': s.split, 'Statistics': s.st, 'Textures': scroll(s.tx), 'Watcher': scroll(s.wt)}
         # brute-force tabs: placeholders now, built after the window shows, once their results-db summaries are preloaded in parallel
-        for t in ('BF problems', 'BF manage', 'BF results', 'BF extract'): s.pages[t] = QLabel('loading %s ...' % t, alignment=Qt.AlignCenter)
+        for t in ('BF problems', 'BF manage', 'BF results', 'BF extract', 'BF post analysis'): s.pages[t] = QLabel('loading %s ...' % t, alignment=Qt.AlignCenter)
         [s.tab(t) for t in s.pages]; s.tabs.setCurrentIndex(0); s.lazy_start()
         QShortcut(QKeySequence('Ctrl+Tab'), s, activated=lambda: s.tabs.setCurrentIndex((s.tabs.currentIndex() + 1) % max(1, s.tabs.count())))
         QShortcut(QKeySequence('Ctrl+Shift+Tab'), s, activated=lambda: s.tabs.setCurrentIndex((s.tabs.currentIndex() - 1) % max(1, s.tabs.count())))
@@ -445,14 +447,15 @@ class Win(QMainWindow):
         s.pool = ThreadPoolExecutor(8); fs = problems.problem_files()
         s.pre = {w: [s.pool.submit(pre, f, w) for f in fs] for w in 'bs'}
         s.todo = [('BF manage', 'b', lambda: ManageTab(s.log)), ('BF problems', 'b', lambda: ProblemTab(s.show_trace, s.log, s.bf_launch, s.add_state_test)),
-                  ('BF results', 's', lambda: ResultsTab(s.show_trace, s.log, s.add_state_test)), ('BF extract', 'b', lambda: ExtractTab(s.show_trace, s.log, s.add_state_test))]
+                  ('BF results', 's', lambda: ResultsTab(s.show_trace, s.log, s.add_state_test, mkview)), ('BF extract', 'b', lambda: ExtractTab(s.show_trace, s.log, s.add_state_test)),
+                  ('BF post analysis', 's', lambda: PostTab(s.show_trace, s.log, s.add_state_test, mkview))]
         s.lt = QTimer(s); s.lt.timeout.connect(s.lazy_step); s.lt.start(30)
     def lazy_step(s):
         if not s.todo: s.lt.stop(); s.pool.shutdown(wait=False); return
         name, need, make = s.todo[0]
         if not all(f.done() for f in s.pre[need]): return
         s.todo.pop(0); w = make(); ph = s.pages[name]; s.pages[name] = w
-        attr = {'BF manage': 'bm', 'BF problems': 'bp', 'BF results': 'ph', 'BF extract': 'ex'}[name]; setattr(s, attr, w)
+        attr = {'BF manage': 'bm', 'BF problems': 'bp', 'BF results': 'ph', 'BF extract': 'ex', 'BF post analysis': 'pp'}[name]; setattr(s, attr, w)
         i = s.tabs.indexOf(ph)
         if i >= 0:
             cur = s.tabs.currentIndex(); s.tabs.removeTab(i); s.tabs.insertTab(i, w, name); s.tabs.setCurrentIndex(cur)
@@ -636,7 +639,7 @@ class Win(QMainWindow):
         s.log('BF problems: run %s ready in BF manage (press Start)' % run)
 
     def show_trace(s, path):
-        w = mkview(path); s.views.append(w); w.show()
+        w = mkview(path); s.views.append(w); w.show(); return w
 
     def view(s, f):
         sel = s.sel()

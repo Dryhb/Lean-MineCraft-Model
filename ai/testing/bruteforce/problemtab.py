@@ -244,7 +244,7 @@ class ConstantW(QWidget):
 class TriggerW(QWidget):
     changed = Signal()
     def __init__(s):
-        super().__init__(); f = QFormLayout(s); f.setContentsMargins(0, 0, 0, 0); s.extra = {}
+        super().__init__(); f = QFormLayout(s); f.setContentsMargins(0, 0, 0, 0); s.extra = {}; s.keep = None
         s.kind = QComboBox(); s.kind.addItems(problems.TRIGGERS); s.kind.setToolTip("\n".join(f"{k}: {v}" for k, v in problems.TRIGGERS.items()))
         s.block = QLineEdit(); pb = QPushButton("Pick..."); pb.clicked.connect(lambda: (lambda b: b and s.block.setText(b))(pick_block(s, s.block.text())))
         bw = QWidget(); bh = QHBoxLayout(bw); bh.setContentsMargins(0, 0, 0, 0); bh.addWidget(s.block, 1); bh.addWidget(pb)
@@ -255,9 +255,9 @@ class TriggerW(QWidget):
         for w in (s.kind.currentTextChanged, s.block.textChanged, s.at.changed, s.dur.valueChanged, s.pist.toggled): w.connect(lambda *_: (s.vis(), s.changed.emit()))
     def vis(s):
         k = s.kind.currentText(); s.block.setEnabled(k in ("pulse", "poke")); s.dur.setEnabled(k == "pulse"); s.desc.setText(problems.TRIGGERS.get(k, ""))
-        s.pist.setEnabled(k == "update"); s.at.setEnabled(not (k == "update" and s.pist.isChecked()))
+        s.pist.setEnabled(k == "update"); s.at.setEnabled(not (k == "update" and s.pist.isChecked()) and not s.keep)
     def get(s):
-        d = dict(s.extra); k = s.kind.currentText(); d.update(kind=k, at="piston" if k == "update" and s.pist.isChecked() else s.at.get())
+        d = dict(s.extra); k = s.kind.currentText(); d.update(kind=k, at=s.keep if s.keep and k == "fire" else "piston" if k == "update" and s.pist.isChecked() else s.at.get())
         if k in ("pulse", "poke"): d["block"] = s.block.text().strip()
         else: d.pop("block", None)
         if k == "pulse": d.update(placed_before_tick=1, removed_after_tick=s.dur.value())
@@ -266,7 +266,7 @@ class TriggerW(QWidget):
     def set(s, v):
         v = v or {}; s.extra = dict(v)
         for w in (s.kind, s.block, s.dur, s.pist): w.blockSignals(True)
-        at = v.get("at", [0, -1, 0]); s.pist.setChecked(at == "piston")
+        at = v.get("at", [0, -1, 0]); s.pist.setChecked(at == "piston"); s.keep = at if at == "observer" else None   # observer = the observer that fires, chosen per state (kept as is)
         s.kind.setCurrentText(v.get("kind", "pulse")); s.block.setText(v.get("block", "redstone_block")); s.at.set(at if isinstance(at, list) else [0, 0, 0]); s.dur.setValue(int(v.get("removed_after_tick", 1)))
         for w in (s.kind, s.block, s.dur, s.pist): w.blockSignals(False)
         s.vis()

@@ -18,11 +18,12 @@ out_of_world (leaving the [world] box) is native-only: Lean has no world box, it
 import argparse, base64, json, os, queue, random, subprocess, sys, tempfile, threading, time, zlib
 import numpy as np   # per-byte work (histograms, notable scans, sampling) in C: a Python loop per index caps the driver at one core
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(os.path.dirname(HERE), "pinhole"))
-import problems, prunes
+import problems, prunes, chunkz
 from pinhole import SCHEMA, fmt_n, fmt_t, gaps, complete, writer_lock   # same db schema and helpers as the pin-hole search
 import shutil
 
 MAX_CHUNK = 1 << 20
+MAX_RANGE = 1 << 24   # range workers with sparse replies: the Python side costs nothing per index, so big chunks
 SCHEMA2 = "CREATE TABLE IF NOT EXISTS traces(run INTEGER, idx INTEGER, data BLOB, PRIMARY KEY(run, idx));"
 
 
@@ -77,7 +78,7 @@ class RunLogic:
         w = c["win"]; s.kind = w.get("kind", "flying"); s.min_gt = int(w.get("min_gt", 0))
         s.hook = problems.load_hook(w["hook"]) if s.kind == "custom" else None
         s.trace = "trace" in c.get("record", []); s.trace_limit = int(w.get("trace_limit", 100))
-        s.budget = dict(c.get("budget", {})) if c["geometry"].get("kind") != "shapes" else {}
+        s.budget = dict(c.get("budget", {})) if c["geometry"].get("kind") not in ("shapes", "cube") else {}
 
     def keep(s, codes):
         if s.new is not None and not any(x in s.new for x in codes): return False
@@ -148,6 +149,23 @@ class Recheck:
         t = p.trigger_at(s.run, idx); tl = None if not t else f"{t['kind']} {t['at'][0] + o[0]} {t['at'][1] + o[1]} {t['at'][2] + o[2]}"
         return [idx, p.decode(s.run, idx), {"blocks": bl, "trigger_line": tl}]
 
+    def sparse(s, lean, lo, hi, m):
+        """Recheck.__call__ for a range worker that already picked the bytes to re-run: m["forced"] / m["cand"] = [[offset, byte], ...] (notable / sampled), m["oow"] = offsets
+        of out_of_world bytes -> (rows, forced, sampled, mismatches, {offset: new byte})."""
+        byte = {i: b for i, b in m["forced"] + m["cand"]}; idxs = [lo + i for i, _ in m["forced"] + m["cand"]]
+        sp, mism, ch = [], [], {}
+        if idxs:
+            r = lean.call({"op": "sim", "items": [s.item(i) for i in idxs]})
+            for idx, out, gt, info in r["results"]:
+                cb = byte[idx - lo]; codes = s.prob.decode(s.run, idx)
+                b, row, _ = s.L.judge(idx, codes, out, int(gt), info or "")
+                if s.cls(b) != s.cls(cb): mism.append((idx, cb, b))
+                elif s.cls(b) == "dead": b = cb; row = None if cb < s.L.DL else row   # keep the native gt (umbrute's definition)
+                if b != cb: ch[idx - lo] = b
+                if row: sp.append(row)
+        for i in m["oow"]: sp.append((s.run, lo + i, ".".join(s.prob.decode(s.run, lo + i)), s.oow, -1, "native only: left the world box"))
+        return sp, len(m["forced"]), len(m["cand"]), mism, ch
+
     def cls(s, b): return "dead" if b <= s.L.DL else b
 
     def __call__(s, lean, lo, hi, data):
@@ -204,7 +222,18 @@ def execute_run(db, prob, run, a, log):
                 if j is None: break
                 lo, hi = j; t0 = time.time()
                 if RC:
-                    m = w.call({"op": "range", "lo": lo, "hi": hi}); data = bytearray(base64.b64decode(m["data"]))
+                    m = w.call({"op": "range", "lo": lo, "hi": hi, "frac": RC.frac})
+                    if "z" in m:   # sparse reply (worker did the zlib / histogram work in its own process): no per-byte Python work here
+                        blob = base64.b64decode(m["z"]); sp, nf, ns, mism, ch = RC.sparse(w.lean, lo, hi, m)
+                        if ch:   # Lean changed bytes (rare): patch the chunk
+                            n_, offs, vals = chunkz.sparse(blob); vals = vals.copy(); pos = np.searchsorted(offs, np.array(list(ch), np.int64))   # Lean compares simulated (stored) bytes only
+                            vals[pos] = np.array(list(ch.values()), np.uint8); blob = chunkz.pack_sparse(n_, offs, vals)
+                            bc = np.bincount(vals, minlength=256); bc[255] += n_ - len(vals); hist = {int(k): int(v) for k, v in enumerate(bc) if v}
+                        else: hist = {int(k): v for k, v in m["hist"].items()}
+                        wins = sum(1 for r in sp if r[3] == L.BYTE["flying"])
+                        results.put(((lo, hi), (blob, hist), sp, [], m.get("ms", 0), m.get("nsim", hi - lo), wins, (nf, ns, mism)))
+                        el = time.time() - t0; size = int(min(h.get("max_range", MAX_RANGE), max(16, size * min(4.0, a.chunk_sec / max(el, 0.01))))); continue
+                    data = bytearray(base64.b64decode(m["data"]))
                     if len(data) != hi - lo: raise RuntimeError("range worker returned another number of bytes")
                     sp, nf, ns, mism = RC(w.lean, lo, hi, data)
                     wins = sum(1 for r in sp if r[3] == L.BYTE["flying"])
@@ -242,14 +271,18 @@ def execute_run(db, prob, run, a, log):
     for t in threads: t.start()
     alive, t0, s_done, s_sim, last, rate, interrupted, wins = len(threads), time.time(), 0, 0, 0, [], False, 0
 
+    lastc = [time.time()]
+
     def store(r):
         nonlocal done, sim, busy, s_done, s_sim, wins
         (lo, hi), data, sp, tr, ms, nsim, nw, chk = r
-        bc = np.bincount(np.frombuffer(data, dtype=np.uint8), minlength=256)
-        for v in np.flatnonzero(bc): hist[int(v)] = hist.get(int(v), 0) + int(bc[v])
+        if isinstance(data, tuple): blob, hc = data   # sparse range reply: (zlib blob, histogram) made by the worker
+        else:
+            bc = np.bincount(np.frombuffer(data, dtype=np.uint8), minlength=256); hc = {int(v): int(bc[v]) for v in np.flatnonzero(bc)}; blob = zlib.compress(data, 6)
+        for v, n in hc.items(): hist[v] = hist.get(v, 0) + n
         done += hi - lo; sim += nsim; busy += ms; s_done += hi - lo; s_sim += nsim; wins += nw
-        with db:
-            db.execute("INSERT INTO chunks VALUES(?,?,?,?)", (run, lo, hi, zlib.compress(data, 6)))
+        if True:   # one transaction per ~0.5 s (a commit per chunk was the driver's bottleneck: ~1800 chunks/s once the workers are fast)
+            db.execute("INSERT INTO chunks VALUES(?,?,?,?)", (run, lo, hi, blob))
             db.executemany("INSERT OR REPLACE INTO special VALUES(?,?,?,?,?,?)", sp)
             db.executemany("INSERT OR REPLACE INTO traces VALUES(?,?,?)", [(run, i, zlib.compress(json.dumps(t).encode(), 6)) for i, t in tr])
             db.execute("UPDATE runs SET done_raw=?, sim=?, busy_ms=?, hist=? WHERE run=?", (done, sim, busy, json.dumps(hist), run))
@@ -258,6 +291,7 @@ def execute_run(db, prob, run, a, log):
                 db.execute("INSERT OR IGNORE INTO ccheck(run) VALUES(?)", (run,))
                 db.execute("UPDATE ccheck SET forced=forced+?, sampled=sampled+?, mismatches=mismatches+? WHERE run=?", (nf, ns, len(mism), run))
                 db.executemany("INSERT OR REPLACE INTO cmismatch VALUES(?,?,?,?)", [(run, i, cb, lb) for i, cb, lb in mism])
+        if time.time() - lastc[0] >= 0.5 or (chk and chk[2]): db.commit(); lastc[0] = time.time()
         if chk and chk[2]:
             for i, cb, lb in chk[2]: print(f"\n    CRITICAL: native/Lean mismatch run {run} idx {i}: native {cb}, Lean {lb} (Lean kept, table cmismatch)", flush=True)
     try:

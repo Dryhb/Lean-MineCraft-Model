@@ -5,9 +5,10 @@
    d[0..L-1] at y = y0+2+i. Trigger = a redstone block placed at y0-1 before tick 1 and removed right after tick 1
    (a 1 gt pulse under P0).
 
-   argv: series(0 = A, 1 = B) k newmask lmax tmax y0 [s1prune = 1 | 0]
+   argv: series(0 = A, 1 = B, 2 = C) k newmask lmax tmax y0 [s1prune = 1 | 0 [fixlen]]
      series A digits: 0 observer-down 1 observer-up 2 note block 3 glass 4 lamp 5 sandstone
      series B digits: 0 observer-down 1 observer-up 2 piston-up 3 air 4 piston-down 5 redstone block 6 note block
+     series C digits: `seriesC` below (45 blocks, no air); fixlen n: exactly n blocks
    An attempt = a tower of length 1..lmax over digits 0..k-1 containing at least one digit of `newmask`.
    Raw index of a tower = (sum of k^l for l < L) + sum_i d[i] k^i   (little endian, d[0] = lowest block).
 
@@ -39,6 +40,7 @@ structure Cfg where
   tmax : Nat
   y0 : Int
   s1 : Bool := true   -- series A: skip towers where S1 can never be powered (see `keep`)
+  fixLen : Nat := 0   -- series C runs: 0 = towers of length 1..lmax; n > 0 = exactly n blocks (index = base-k digits only, k^n indices)
 
 /-! ### snapshots (same notion as umsearch: cells normalised to the min corner, live moving data, pending ticks) -/
 
@@ -123,8 +125,20 @@ def fastHash (s : St) (cands : Std.HashSet Pos) : UInt64 := Id.run do
 
 /-! ### the world of a tower -/
 
+/-- series C (2): every block of the engine in every orientation, no air (digits = alphabet C of problem/pinhole_c) -/
+def seriesC : Array BS :=
+  let h : List Dir := [.north, .east, .south, .west]
+  let six : List Dir := [.north, .east, .south, .west, .up, .down]
+  (#[BS.sandstone, .glass, .redstoneBlock, .slime, .honey, .noteBlock .harp 0 false, .lamp false]
+    ++ (h.map fun f => BS.terracotta f).toArray
+    ++ (six.map fun f => BS.observer f false).toArray
+    ++ (six.map fun f => BS.piston false f false).toArray
+    ++ (six.map fun f => BS.piston true f false).toArray
+    ++ (h.flatMap fun f => [false, true].flatMap fun top => [false, true].map fun o => BS.trapdoor f top o false).toArray)
+
 def digitBS (series d : Nat) : BS :=
-  if series == 0 then
+  if series == 2 then seriesC[d]!
+  else if series == 0 then
     match d with
     | 0 => .observer .down false | 1 => .observer .up false | 2 => .noteBlock .harp 0 false
     | 3 => .glass | 4 => .lamp false | _ => .sandstone
@@ -261,13 +275,13 @@ def keep (c : Cfg) (d : Array Nat) (L : Nat) : Bool := Id.run do
 
 def pw (k : Nat) (e : Nat) : Nat := k ^ e
 
-def rawTotal (c : Cfg) : Nat := (List.range c.lmax).foldl (fun a l => a + pw c.k (l + 1)) 0
+def rawTotal (c : Cfg) : Nat := if c.fixLen > 0 then pw c.k c.fixLen else (List.range c.lmax).foldl (fun a l => a + pw c.k (l + 1)) 0
 
 /-- raw index -> (L, digits). -/
 def unrank (c : Cfg) (idx : Nat) : Nat × Array Nat := Id.run do
   let mut rem := idx
-  let mut L := 1
-  while rem ≥ pw c.k L do
+  let mut L := if c.fixLen > 0 then c.fixLen else 1
+  while c.fixLen == 0 && rem ≥ pw c.k L do
     rem := rem - pw c.k L
     L := L + 1
   let mut d : Array Nat := Array.replicate L 0
@@ -402,7 +416,7 @@ def main (args : List String) : IO UInt32 := do
   match args with
   | a :: b :: m :: l :: t :: y :: more =>
     let c : Cfg := { series := a.toNat!, k := b.toNat!, newMask := m.toNat!, lmax := l.toNat!, tmax := t.toNat!, y0 := y.toInt!,
-                     s1 := more != ["0"] }
+                     s1 := more.head? != some "0", fixLen := (more.getD 1 "0").toNat! }
     let stdin ← IO.getStdin
     repeat
       let line ← stdin.getLine

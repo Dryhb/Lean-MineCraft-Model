@@ -13,14 +13,22 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LEAN = HERE.parent.parent / "lean"
 BIN = LEAN / ".lake/build/bin/umbrute"
-CBIN = HERE.parent.parent / "flat/c/umpinhole"  # C engine, split build engine/ + drv_pinhole.c (byte-identical to the locked umflat: compare_split.py)
+CBIN_A = HERE.parent.parent / "flat/c/umpinhole"   # C engine, split build engine/ + drv_pinhole.c (byte-identical to the locked umflat: compare_split.py)
+CBIN_X = HERE.parent.parent / "flat/c/umpinhole_x"  # same + series C and fixlen (drv_pinhole_x.c), engine umflat-cx
+CBIN = CBIN_A
 
-ALPHA = {"A": ["od", "ou", "nb", "gl", "la", "ss"], "B": ["od", "ou", "pu", "ai", "pd", "rs", "nb"]}
+# series C (runs 9-10): every block of the engine in every orientation, no air = alphabet C of problem/pinhole_c, same digit order
+ALPHA = {"A": ["od", "ou", "nb", "gl", "la", "ss"], "B": ["od", "ou", "pu", "ai", "pd", "rs", "nb"],
+         "C": ["sa", "gl", "rs", "sl", "ho", "nb", "la"] + [f"tc_{d}" for d in "nesw"] + [f"{b}_{d}" for b in ("ob", "pi", "sp") for d in "neswud"]
+              + [f"tr_{d}{h}{o}" for d in "nesw" for h in "bt" for o in "co"]}
 LONG = {"od": "observer down", "ou": "observer up", "nb": "note block", "gl": "glass", "la": "lamp", "ss": "sandstone",
         "pu": "piston up", "ai": "air", "pd": "piston down", "rs": "redstone block"}
 # run -> (series, k = alphabet size, new digits: a tower must contain one, so run i never repeats run i-1)
 RUNS = {1: ("A", 2, [0, 1]), 2: ("A", 4, [2, 3]), 3: ("A", 5, [4]), 4: ("A", 6, [5]),
-        5: ("B", 4, [2, 3]), 6: ("B", 5, [4]), 7: ("B", 6, [5]), 8: ("B", 7, [6])}
+        5: ("B", 4, [2, 3]), 6: ("B", 5, [4]), 7: ("B", 6, [5]), 8: ("B", 7, [6]),
+        9: ("C", 45, list(range(45))), 10: ("C", 45, list(range(45)))}
+SERIES_ARG = {"A": "0", "B": "1", "C": "2"}   # first argument of umbrute / umpinhole_x
+C_RUNS = {9: (2, 0), 10: (3, 3)}              # series C: run -> (lmax, fixlen: n = exactly n blocks, index = n base-k digits; 0 = heights 1..lmax)
 SKIP, DEAD_LONG, FLY, LOOP, TIMEOUT, OOS, C_OVF = 255, 240, 250, 251, 252, 253, 254   # 254: C box/array overflow
 SPECIAL_NAME = {DEAD_LONG: "dead after >= 240 gt", FLY: "FLYING MACHINE", LOOP: "loops in place", TIMEOUT: "undecided (tmax)", OOS: "out of scope"}
 MAX_CHUNK = 1 << 22
@@ -37,17 +45,20 @@ CREATE TABLE IF NOT EXISTS cmismatch(run INTEGER, idx INTEGER, c_code INTEGER, l
 
 def params(run, a):
     s, k, new = RUNS[run]
+    if s == "C":
+        return {"series": s, "k": k, "new": new, "lmax": C_RUNS[run][0], "fixlen": C_RUNS[run][1], "tmax": a.tmax, "y0": a.y0, "filter": 1, "s1": False}
     return {"series": s, "k": k, "new": new, "lmax": 11 if s == "A" else a.lmax_b, "tmax": a.tmax, "y0": a.y0, "filter": 1, "s1": not a.no_s1_prune}
 
 
 def raw_total(p):
+    if p.get("fixlen"): return p["k"] ** p["fixlen"]
     return sum(p["k"] ** l for l in range(1, p["lmax"] + 1))
 
 
 def decode(p, idx):
     """raw index -> digit list (bottom block first, y = y0+2+i)."""
-    L = 1
-    while idx >= p["k"] ** L:
+    L = p.get("fixlen") or 1
+    while not p.get("fixlen") and idx >= p["k"] ** L:
         idx -= p["k"] ** L
         L += 1
     d = []
@@ -58,6 +69,7 @@ def decode(p, idx):
 
 def encode(p, d):
     k = p["k"]
+    if p.get("fixlen"): return sum(x * k ** i for i, x in enumerate(d))
     return sum(k ** l for l in range(1, len(d))) + sum(x * k ** i for i, x in enumerate(d))
 
 
@@ -134,8 +146,8 @@ def complete(db, run):
 
 # ---------------------------------------------------------------- worker processes
 def cfg_args(p):
-    return ["0" if p["series"] == "A" else "1", str(p["k"]), str(sum(1 << d for d in p["new"])),
-            str(p["lmax"]), str(p["tmax"]), str(p["y0"]), "1" if p.get("s1") else "0"]
+    return [SERIES_ARG[p["series"]], str(p["k"]), str(sum(1 << d for d in p["new"])),
+            str(p["lmax"]), str(p["tmax"]), str(p["y0"]), "1" if p.get("s1") else "0"] + ([str(p["fixlen"])] if p.get("fixlen") else [])
 
 
 def histogram(data):
@@ -239,6 +251,7 @@ def expand(tokens, lo, hi):
 # ---------------------------------------------------------------- one run
 def execute_run(db, run, a, log):
     p = params(run, a)
+    if p["series"] == "C" and a.engine == "c" and CBIN != CBIN_X: sys.exit("series C (runs 9-10) needs --engine umflat-cx (or umbrute): umflat-c does not know it")
     ensure_run(db, run, p)
     total = raw_total(p)
     todo = gaps(db, run, total)
@@ -290,9 +303,9 @@ def execute_run(db, run, a, log):
         with db:
             db.execute("INSERT INTO chunks VALUES(?,?,?,?)", (run, lo, hi, blob))
             for s in sp:
-                idx, code, gt, dig, info = int(s[1]), int(s[2]), int(s[3]), s[4], s[5] if len(s) > 5 else ""
+                idx, code, gt, dig, info = int(s[1]), int(s[2]), int(s[3]), s[4], " ".join(s[5:])   # info = p= t0= v= zt= (was s[5]: only p=)
                 db.execute("INSERT OR REPLACE INTO special VALUES(?,?,?,?,?,?)",
-                           (run, idx, tower_name(p, [int(c) for c in dig]), code, -1 if code == FLY else gt, info))
+                           (run, idx, tower_name(p, [ord(c) - 48 for c in dig]), code, -1 if code == FLY else gt, info))   # umbrute prints digit d as chr(48 + d)
             if chk:
                 db.execute("UPDATE ccheck SET forced=forced+?, sampled=sampled+?, mismatches=mismatches+? WHERE run=?",
                            (chk[0], chk[1], len(chk[2]), run))
@@ -447,7 +460,7 @@ def lookup(db, a):
     row = db.execute("SELECT lo, hi, data FROM chunks WHERE run=? AND lo<=? ORDER BY lo DESC LIMIT 1", (run, idx)).fetchone()
     print(f"run {run} index {idx} tower (bottom first) {tower_name(p, d)}")
     if not row or row[1] <= idx: print("  not computed yet"); return
-    v = zlib.decompress(row[2])[idx - row[0]]
+    v = (zlib.decompress(zlib.decompress(row[2][4:])) if bytes(row[2][:4]) == b"UMZ2" else zlib.decompress(row[2]))[idx - row[0]]
     sp = db.execute("SELECT gt, info FROM special WHERE run=? AND idx=?", (run, idx)).fetchone()
     print("  " + ("pruned (not simulated)" if v == SKIP else f"dead after {v} gt" if v < DEAD_LONG else
           f"{SPECIAL_NAME[v]}  gt={sp[0] if sp else '?'}  {sp[1] if sp else ''}"))
@@ -471,7 +484,7 @@ def main():
     ap.add_argument("--no-s1-prune", action="store_true", help="series A: also simulate towers where S1 can never be powered (they cannot fly)")
     ap.add_argument("--est-sec", type=float, default=6.0, help="seconds all workers spend measuring the next run for the estimate")
     ap.add_argument("--start-run", type=int, help="first run (default: first incomplete)")
-    ap.add_argument("--engine", choices=["lean", "c", "umbrute", "umflat-c"], default="lean",
+    ap.add_argument("--engine", choices=["lean", "c", "umbrute", "umflat-c", "umflat-cx"], default="lean",
                     help="lean: umbrute only. c: C engine + umbrute re-runs of all notable results and of --check-frac of the rest")
     ap.add_argument("--check-frac", type=float, default=1e-4,
                     help="--engine c: fraction of the non-notable results (dead, loop in place, pruned) re-run on umbrute")
@@ -480,7 +493,8 @@ def main():
     ap.add_argument("--status", action="store_true", help="print the state of the database and exit")
     ap.add_argument("--lookup", nargs=2, metavar=("RUN", "INDEX|od.ou.gl"), help="look up one tower in the database")
     a = ap.parse_args()
-    a.engine = {"umbrute": "lean", "umflat-c": "c"}.get(a.engine, a.engine)   # BF problems registry names (problems.ENGINES)
+    if a.engine == "umflat-cx": globals()["CBIN"] = CBIN_X
+    a.engine = {"umbrute": "lean", "umflat-c": "c", "umflat-cx": "c"}.get(a.engine, a.engine)   # BF problems registry names (problems.ENGINES)
     if a.engine == "c" and not CBIN.exists(): sys.exit(f"{CBIN} missing: cd {CBIN.parent} && ./build.sh")
     if not BIN.exists(): sys.exit(f"{BIN} missing: cd {LEAN} && systemd-run --user --scope -q -p MemoryMax=12G -p MemorySwapMax=0 lake build umbrute")
     db = open_db(a.db)

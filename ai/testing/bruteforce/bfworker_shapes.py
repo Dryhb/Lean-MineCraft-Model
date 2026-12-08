@@ -8,26 +8,36 @@ import base64, hashlib, json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import shapes, workerlib
 
-C = os.path.join(HERE, "..", "..", "flat", "c")
+C = os.path.join(HERE, "..", "..", "flat", "c")          # default: the locked engine (umshapes-c)
 BIN = os.path.join(C, "umshapes")
+ENGINE = "umshapes-c"
+
+
+def use_model(model):
+    """--model MC26.3/Core_entities: run that ai/engines model's umshapes instead (engine umshapes-ent-c)"""
+    global C, BIN, ENGINE
+    C = os.path.join(HERE, "..", "..", "engines", *model.split("/"), "c"); BIN = os.path.join(C, "umshapes"); ENGINE = "umshapes-ent-c"
 
 
 def version():
     h = hashlib.sha256()
-    for f in ("engine/umengine.h", "engine/umrun.h", "drv_shapes.c"): h.update(open(os.path.join(C, f), "rb").read())
+    for f in sorted(os.listdir(os.path.join(C, "engine"))): h.update(open(os.path.join(C, "engine", f), "rb").read())
+    h.update(open(os.path.join(C, "drv_shapes.c"), "rb").read())
     return h.hexdigest()[:12]
 
 
 def main():
     import argparse
-    ap = argparse.ArgumentParser(); ap.add_argument("--config", required=True); cfg = json.load(open(ap.parse_args().config))
+    ap = argparse.ArgumentParser(); ap.add_argument("--config", required=True); ap.add_argument("--model")
+    a = ap.parse_args(); cfg = json.load(open(a.config))
+    if a.model: use_model(a.model)
     g = cfg["geometry"]; w = cfg["world"]
     tab = shapes.table_of({"geometry": g, "world": w, "budget": cfg["budget"], "blocks": cfg["blocks"], "prune": cfg.get("prune", [])})
     o = cfg["origin"]; at = w.get("at", [-8, -8, -8]); wo = [o[i] + at[i] for i in range(3)]
     args = [BIN, tab.path, str(cfg["tmax"]), *map(str, wo), *map(str, w["size"])]
     out = sys.stdout
     def send(d): out.write(json.dumps(d) + "\n"); out.flush()
-    send({"op": "hello", "protocol": workerlib.PROTOCOL, "engine": "umshapes-c", "version": version(), "ranges": True})
+    send({"op": "hello", "protocol": workerlib.PROTOCOL, "engine": ENGINE, "version": version(), "ranges": True})
     for line in sys.stdin:
         if not line.strip(): continue
         try:
