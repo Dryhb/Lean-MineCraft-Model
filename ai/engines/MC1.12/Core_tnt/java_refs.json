@@ -1,0 +1,5341 @@
+{
+ "summary": {
+  "lean_refs": 135,
+  "direct_refs": 125,
+  "mapped": 125,
+  "none": 135,
+  "unmapped": 0,
+  "java_checked": true,
+  "java_unresolved": [],
+  "c_functions": 180,
+  "lean_mapped": 0,
+  "java_direct": 125,
+  "c_only": 55,
+  "unmapped_functions": [],
+  "errors": []
+ },
+ "refs": [
+  {
+   "key": "Basic.lean:7 Direction:35-40",
+   "lean": "Basic.lean:7",
+   "class": "Direction",
+   "lines": "35-40",
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Basic.lean:19 Direction:35-40",
+   "lean": "Basic.lean:19",
+   "class": "Direction",
+   "lines": "35-40",
+   "label": "dx, dy, dz)",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Basic.lean:27 Direction:35-40",
+   "lean": "Basic.lean:27",
+   "class": "Direction",
+   "lines": "35-40",
+   "label": "get3DDataValue",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Basic.lean:31 Direction:62",
+   "lean": "Basic.lean:31",
+   "class": "Direction",
+   "lines": "62",
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Basic.lean:36 Direction:35-40",
+   "lean": "Basic.lean:36",
+   "class": "Direction",
+   "lines": "35-40",
+   "label": "Direction.values )",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Basic.lean:41 NeighborUpdater:18",
+   "lean": "Basic.lean:41",
+   "class": "NeighborUpdater",
+   "lines": "18",
+   "label": "NeighborUpdater.UPDATE_ORDER",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Basic.lean:44 BlockBehaviour:85-87",
+   "lean": "Basic.lean:44",
+   "class": "BlockBehaviour",
+   "lines": "85-87",
+   "label": "BlockBehaviour.UPDATE_SHAPE_ORDER",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Basic.lean:67 Vec3i:53-55",
+   "lean": "Basic.lean:67",
+   "class": "Vec3i",
+   "lines": "53-55",
+   "label": "Vec3i.hashCode",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:3 BlockBehaviour:1022-1030",
+   "lean": "Block.lean:3",
+   "class": "BlockBehaviour",
+   "lines": "1022-1030",
+   "label": "property defaults",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:9 NoteBlockInstrument:9-35",
+   "lean": "Block.lean:9",
+   "class": "NoteBlockInstrument",
+   "lines": "9-35",
+   "label": "NoteBlockInstrument",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:17 NoteBlockInstrument:63-65",
+   "lean": "Block.lean:17",
+   "class": "NoteBlockInstrument",
+   "lines": "63-65",
+   "label": "worksAboveNoteBlock = type != BASE_BLOCK",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:37 ObserverBlock:24-27",
+   "lean": "Block.lean:37",
+   "class": "ObserverBlock",
+   "lines": "24-27",
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:38 NoteBlock:42-45",
+   "lean": "Block.lean:38",
+   "class": "NoteBlock",
+   "lines": "42-45",
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:39 RedstoneLampBlock:18-21",
+   "lean": "Block.lean:39",
+   "class": "RedstoneLampBlock",
+   "lines": "18-21",
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:55 Blocks:66,4249-4251",
+   "lean": "Block.lean:55",
+   "class": "Blocks",
+   "lines": "66,4249-4251",
+   "label": "isAir: AIR  .air ) property)",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:63 BlockBehaviour:1022",
+   "lean": "Block.lean:63",
+   "class": "BlockBehaviour",
+   "lines": "1022",
+   "label": "getPistonPushReaction: default PUSH_PULL",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:64 Blocks:5661-5668",
+   "lean": "Block.lean:64",
+   "class": "Blocks",
+   "lines": "5661-5668",
+   "label": "pistons IMMOVEABLE",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:64 Blocks:869-873",
+   "lean": "Block.lean:64",
+   "class": "Blocks",
+   "lines": "869-873",
+   "label": "head IMMOVEABLE",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:64 Blocks:3780",
+   "lean": "Block.lean:64",
+   "class": "Blocks",
+   "lines": "3780",
+   "label": "glazed terracotta PUSH",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:70 Blocks:891-897",
+   "lean": "Block.lean:70",
+   "class": "Blocks",
+   "lines": "891-897",
+   "label": "destroySpeed == -1: only MOVING_PISTON  strength -1)",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:80 BlockBehaviour:1030",
+   "lean": "Block.lean:80",
+   "class": "BlockBehaviour",
+   "lines": "1030",
+   "label": "RedstoneConductor. Default = collision shape is a full block",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:81 Blocks:675",
+   "lean": "Block.lean:81",
+   "class": "Blocks",
+   "lines": "675",
+   "label": "never: glass",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:81 Blocks:2973",
+   "lean": "Block.lean:81",
+   "class": "Blocks",
+   "lines": "2973",
+   "label": "redstone block",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:81 Blocks:3762",
+   "lean": "Block.lean:81",
+   "class": "Blocks",
+   "lines": "3762",
+   "label": "observer",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:81 Blocks:5665",
+   "lean": "Block.lean:81",
+   "class": "Blocks",
+   "lines": "5665",
+   "label": "pistons",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:82 Blocks:891-902",
+   "lean": "Block.lean:82",
+   "class": "Blocks",
+   "lines": "891-902",
+   "label": "moving piston",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:82 HoneyBlock:29,40",
+   "lean": "Block.lean:82",
+   "class": "HoneyBlock",
+   "lines": "29,40",
+   "label": "Not full shape: air, honey",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:88 ObserverBlock:108-111",
+   "lean": "Block.lean:88",
+   "class": "ObserverBlock",
+   "lines": "108-111",
+   "label": "getSignal state, dir): observer",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:88 PoweredBlock:19-21",
+   "lean": "Block.lean:88",
+   "class": "PoweredBlock",
+   "lines": "19-21",
+   "label": "redstone block = ownSignal 15",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:88 BlockBehaviour:367-369",
+   "lean": "Block.lean:88",
+   "class": "BlockBehaviour",
+   "lines": "367-369",
+   "label": "redstone block = ownSignal 15",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:95 ObserverBlock:103-106",
+   "lean": "Block.lean:95",
+   "class": "ObserverBlock",
+   "lines": "103-106",
+   "label": "getDirectSignal: observer = getSignal",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:95 BlockBehaviour:380-382",
+   "lean": "Block.lean:95",
+   "class": "BlockBehaviour",
+   "lines": "380-382",
+   "label": "default 0",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:101 BlockBehaviour:1024",
+   "lean": "Block.lean:101",
+   "class": "BlockBehaviour",
+   "lines": "1024",
+   "label": "default HARP",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:102 Blocks:670",
+   "lean": "Block.lean:102",
+   "class": "Blocks",
+   "lines": "670",
+   "label": "glass HAT",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:102 Blocks:698",
+   "lean": "Block.lean:102",
+   "class": "Blocks",
+   "lines": "698",
+   "label": "sandstone BASEDRUM",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:102 Blocks:711",
+   "lean": "Block.lean:102",
+   "class": "Blocks",
+   "lines": "711",
+   "label": "note block BASS",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:103 Blocks:3759",
+   "lean": "Block.lean:103",
+   "class": "Blocks",
+   "lines": "3759",
+   "label": "observer BASEDRUM",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:103 Blocks:3777",
+   "lean": "Block.lean:103",
+   "class": "Blocks",
+   "lines": "3777",
+   "label": "glazed terracotta BASEDRUM",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:40 PistonBaseBlock",
+   "lean": "Block.lean:40",
+   "class": "PistonBaseBlock",
+   "lines": null,
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:41 PistonHeadBlock",
+   "lean": "Block.lean:41",
+   "class": "PistonHeadBlock",
+   "lines": null,
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:42 MovingPistonBlock",
+   "lean": "Block.lean:42",
+   "class": "MovingPistonBlock",
+   "lines": null,
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Block.lean:43 TrapDoorBlock",
+   "lean": "Block.lean:43",
+   "class": "TrapDoorBlock",
+   "lines": null,
+   "label": "iron trapdoor",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:8 PistonMovingBlockEntity:38-65",
+   "lean": "State.lean:8",
+   "class": "PistonMovingBlockEntity",
+   "lines": "38-65",
+   "label": "PistonMovingBlockEntity",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:41 CollectingNeighborUpdater:114-215",
+   "lean": "State.lean:41",
+   "class": "CollectingNeighborUpdater",
+   "lines": "114-215",
+   "label": "CollectingNeighborUpdater entries",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:86 Level:353-360",
+   "lean": "State.lean:86",
+   "class": "Level",
+   "lines": "353-360",
+   "label": "Level.getBlockState",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:92 SignalGetter:17-46",
+   "lean": "State.lean:92",
+   "class": "SignalGetter",
+   "lines": "17-46",
+   "label": "SignalGetter.getDirectSignalTo",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:96 SignalGetter:65-69",
+   "lean": "State.lean:96",
+   "class": "SignalGetter",
+   "lines": "65-69",
+   "label": "SignalGetter.getSignal",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:103 SignalGetter:76-88",
+   "lean": "State.lean:103",
+   "class": "SignalGetter",
+   "lines": "76-88",
+   "label": "SignalGetter.hasNeighborSignal",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:107 PistonBaseBlock:116-136",
+   "lean": "State.lean:107",
+   "class": "PistonBaseBlock",
+   "lines": "116-136",
+   "label": "PistonBaseBlock.getNeighborSignal",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:113 PistonBaseBlock:213-255",
+   "lean": "State.lean:113",
+   "class": "PistonBaseBlock",
+   "lines": "213-255",
+   "label": "PistonBaseBlock.isPushable",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:115 PistonBaseBlock:218-229",
+   "lean": "State.lean:115",
+   "class": "PistonBaseBlock",
+   "lines": "218-229",
+   "label": "world = Z^3  user decision): height/border checks",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:127 PistonHeadBlock:57-60",
+   "lean": "State.lean:127",
+   "class": "PistonHeadBlock",
+   "lines": "57-60",
+   "label": "PistonHeadBlock.isFittingBase",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:133 PistonHeadBlock:99-102",
+   "lean": "State.lean:133",
+   "class": "PistonHeadBlock",
+   "lines": "99-102",
+   "label": "PistonHeadBlock.canSurvive",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:139 NoteBlock:47-56",
+   "lean": "State.lean:139",
+   "class": "NoteBlock",
+   "lines": "47-56",
+   "label": "NoteBlock.setInstrument",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:24 ScheduledTick",
+   "lean": "State.lean:24",
+   "class": "ScheduledTick",
+   "lines": null,
+   "label": "ScheduledTick",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:24 TickPriority",
+   "lean": "State.lean:24",
+   "class": "TickPriority",
+   "lines": null,
+   "label": "ScheduledTick [ScheduledTick]; priority NORMAL = 0",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "State.lean:33 BlockEventData",
+   "lean": "State.lean:33",
+   "class": "BlockEventData",
+   "lines": null,
+   "label": "BlockEventData (value equality",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:2 PistonStructureResolver:12-204",
+   "lean": "Resolver.lean:2",
+   "class": "PistonStructureResolver",
+   "lines": "12-204",
+   "label": "UM.Resolver : PistonStructureResolver",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:11 PistonStructureResolver:64-66",
+   "lean": "Resolver.lean:11",
+   "class": "PistonStructureResolver",
+   "lines": "64-66",
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:16 PistonStructureResolver:68-74",
+   "lean": "Resolver.lean:16",
+   "class": "PistonStructureResolver",
+   "lines": "68-74",
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:33 PistonStructureResolver:164-175",
+   "lean": "Resolver.lean:33",
+   "class": "PistonStructureResolver",
+   "lines": "164-175",
+   "label": "reorderListAtCollision",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:46 PistonStructureResolver:99-113",
+   "lean": "Resolver.lean:46",
+   "class": "PistonStructureResolver",
+   "lines": "99-113",
+   "label": "Backward sticky-chain loop of addBlockLine",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:62 PistonStructureResolver:76-162",
+   "lean": "Resolver.lean:62",
+   "class": "PistonStructureResolver",
+   "lines": "76-162",
+   "label": "addBlockLine",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:80 PistonStructureResolver:122-161",
+   "lean": "Resolver.lean:80",
+   "class": "PistonStructureResolver",
+   "lines": "122-161",
+   "label": "`while  true)` loop of addBlockLine",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:113 PistonStructureResolver:177-191",
+   "lean": "Resolver.lean:113",
+   "class": "PistonStructureResolver",
+   "lines": "177-191",
+   "label": "addBranchingBlocks",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:133 PistonStructureResolver:53-58",
+   "lean": "Resolver.lean:133",
+   "class": "PistonStructureResolver",
+   "lines": "53-58",
+   "label": "in resolve",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:149 PistonStructureResolver:23-35",
+   "lean": "Resolver.lean:149",
+   "class": "PistonStructureResolver",
+   "lines": "23-35",
+   "label": "Constructor",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Resolver.lean:153 PistonStructureResolver:37-62",
+   "lean": "Resolver.lean:153",
+   "class": "PistonStructureResolver",
+   "lines": "37-62",
+   "label": "resolve )",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "HashOrder.lean:3 PistonBaseBlock:268-276,300-316,320-332",
+   "lean": "HashOrder.lean:3",
+   "class": "PistonBaseBlock",
+   "lines": "268-276,300-316,320-332",
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:35 ScheduledTickAccess:21-23",
+   "lean": "Engine.lean:35",
+   "class": "ScheduledTickAccess",
+   "lines": "21-23",
+   "label": "ScheduledTickAccess.scheduleTick",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:35 LevelAccessor:36-38",
+   "lean": "Engine.lean:35",
+   "class": "LevelAccessor",
+   "lines": "36-38",
+   "label": "createTick",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:36 Level:1090-1092",
+   "lean": "Engine.lean:36",
+   "class": "Level",
+   "lines": "1090-1092",
+   "label": "subTickOrder = Level.subTickCount",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:37 LevelChunkTicks:53-57",
+   "lean": "Engine.lean:37",
+   "class": "LevelChunkTicks",
+   "lines": "53-57",
+   "label": "LevelChunkTicks.schedule",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:45 ServerLevel:1266-1268",
+   "lean": "Engine.lean:45",
+   "class": "ServerLevel",
+   "lines": "1266-1268",
+   "label": "ServerLevel.blockEvent",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:56 Level:691-699",
+   "lean": "Engine.lean:56",
+   "class": "Level",
+   "lines": "691-699",
+   "label": "Level.getBlockEntity",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:56 LevelChunk:371-396",
+   "lean": "Engine.lean:56",
+   "class": "LevelChunk",
+   "lines": "371-396",
+   "label": "LevelChunk.getBlockEntity IMMEDIATE)",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:58 MovingPistonBlock:47-49",
+   "lean": "Engine.lean:58",
+   "class": "MovingPistonBlock",
+   "lines": "47-49",
+   "label": "returns null for MOVING_PISTON",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:69 LevelChunk:506-511",
+   "lean": "Engine.lean:69",
+   "class": "LevelChunk",
+   "lines": "506-511",
+   "label": "LevelChunk.removeBlockEntityTicker",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:75 Level:708-712",
+   "lean": "Engine.lean:75",
+   "class": "Level",
+   "lines": "708-712",
+   "label": "Level.removeBlockEntity",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:75 LevelChunk:475-489",
+   "lean": "Engine.lean:75",
+   "class": "LevelChunk",
+   "lines": "475-489",
+   "label": "LevelChunk.removeBlockEntity",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:85 LevelChunk:721-741",
+   "lean": "Engine.lean:85",
+   "class": "LevelChunk",
+   "lines": "721-741",
+   "label": "LevelChunk.updateBlockEntityTicker",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:91 MovingPistonBlock:63-66",
+   "lean": "Engine.lean:91",
+   "class": "MovingPistonBlock",
+   "lines": "63-66",
+   "label": "MovingPistonBlock.getTicker",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:102 PistonMovingBlockEntity:52-65",
+   "lean": "Engine.lean:102",
+   "class": "PistonMovingBlockEntity",
+   "lines": "52-65",
+   "label": "new PistonMovingBlockEntity",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:109 Level:701-706",
+   "lean": "Engine.lean:109",
+   "class": "Level",
+   "lines": "701-706",
+   "label": "Level.setBlockEntity",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:109 LevelChunk:398-408",
+   "lean": "Engine.lean:109",
+   "class": "LevelChunk",
+   "lines": "398-408",
+   "label": "LevelChunk.addAndRegisterBlockEntity",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:110 LevelChunk:425-454",
+   "lean": "Engine.lean:110",
+   "class": "LevelChunk",
+   "lines": "425-454",
+   "label": "LevelChunk.setBlockEntity",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:125 PistonHeadBlock:83-96",
+   "lean": "Engine.lean:125",
+   "class": "PistonHeadBlock",
+   "lines": "83-96",
+   "label": "PistonHeadBlock.updateShape",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:126 ObserverBlock:56-78",
+   "lean": "Engine.lean:126",
+   "class": "ObserverBlock",
+   "lines": "56-78",
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:126 NoteBlock:63-78",
+   "lean": "Engine.lean:126",
+   "class": "NoteBlock",
+   "lines": "63-78",
+   "label": "NoteBlock.updateShape",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:139 Block:194-204",
+   "lean": "Engine.lean:139",
+   "class": "Block",
+   "lines": "194-204",
+   "label": "Block.updateFromNeighbourShapes",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:145 NoteBlock:94-99",
+   "lean": "Engine.lean:145",
+   "class": "NoteBlock",
+   "lines": "94-99",
+   "label": "NoteBlock.playNote",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:157 Level:216-262",
+   "lean": "Engine.lean:157",
+   "class": "Level",
+   "lines": "216-262",
+   "label": "Level.setBlock pos, state, flags, limit)",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:170 LevelChunk:271-354",
+   "lean": "Engine.lean:170",
+   "class": "LevelChunk",
+   "lines": "271-354",
+   "label": "LevelChunk.setBlockState",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:182 PistonMovingBlockEntity:283-285",
+   "lean": "Engine.lean:182",
+   "class": "PistonMovingBlockEntity",
+   "lines": "283-285",
+   "label": "preRemoveSideEffects",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:194 PistonBaseBlock:79-86",
+   "lean": "Engine.lean:194",
+   "class": "PistonBaseBlock",
+   "lines": "79-86",
+   "label": "BlockState.onPlace dispatch. Piston",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:194 ObserverBlock:113-122",
+   "lean": "Engine.lean:194",
+   "class": "ObserverBlock",
+   "lines": "113-122",
+   "label": "observer",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:209 ObserverBlock:124-129",
+   "lean": "Engine.lean:209",
+   "class": "ObserverBlock",
+   "lines": "124-129",
+   "label": "affectNeighborsAfterRemoval dispatch. Observer",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:209 PistonHeadBlock:74-80",
+   "lean": "Engine.lean:209",
+   "class": "PistonHeadBlock",
+   "lines": "74-80",
+   "label": "head",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:221 NeighborUpdater:61-93",
+   "lean": "Engine.lean:221",
+   "class": "NeighborUpdater",
+   "lines": "61-93",
+   "label": "neighborChanged dispatch  NeighborUpdater.executeUpdate",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:222 PistonBaseBlock:70-77",
+   "lean": "Engine.lean:222",
+   "class": "PistonBaseBlock",
+   "lines": "70-77",
+   "label": "Piston",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:222 PistonHeadBlock:104-113",
+   "lean": "Engine.lean:222",
+   "class": "PistonHeadBlock",
+   "lines": "104-113",
+   "label": "head",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:222 RedstoneLampBlock:28-42",
+   "lean": "Engine.lean:222",
+   "class": "RedstoneLampBlock",
+   "lines": "28-42",
+   "label": "lamp",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:223 NoteBlock:80-92",
+   "lean": "Engine.lean:223",
+   "class": "NoteBlock",
+   "lines": "80-92",
+   "label": "note block",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:223 BlockBehaviour:155-158",
+   "lean": "Engine.lean:223",
+   "class": "BlockBehaviour",
+   "lines": "155-158",
+   "label": "all others: default no-op",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:246 Block:212-229",
+   "lean": "Engine.lean:246",
+   "class": "Block",
+   "lines": "212-229",
+   "label": "Block.updateOrDestroy",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:254 Level:274-293",
+   "lean": "Engine.lean:254",
+   "class": "Level",
+   "lines": "274-293",
+   "label": "Level.destroyBlock",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:261 ServerLevel:1176-1183",
+   "lean": "Engine.lean:261",
+   "class": "ServerLevel",
+   "lines": "1176-1183",
+   "label": "ServerLevel.updateNeighborsAt",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:266 BlockBehaviour:735-742",
+   "lean": "Engine.lean:266",
+   "class": "BlockBehaviour",
+   "lines": "735-742",
+   "label": "BlockStateBase.updateNeighbourShapes",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:266 Level:320-329",
+   "lean": "Engine.lean:266",
+   "class": "Level",
+   "lines": "320-329",
+   "label": "Level.neighborShapeChanged",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:272 CollectingNeighborUpdater:68-85",
+   "lean": "Engine.lean:272",
+   "class": "CollectingNeighborUpdater",
+   "lines": "68-85",
+   "label": "CollectingNeighborUpdater.addAndRun",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:284 CollectingNeighborUpdater:87-112",
+   "lean": "Engine.lean:284",
+   "class": "CollectingNeighborUpdater",
+   "lines": "87-112",
+   "label": "runUpdates",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:297 CollectingNeighborUpdater:95-105",
+   "lean": "Engine.lean:297",
+   "class": "CollectingNeighborUpdater",
+   "lines": "95-105",
+   "label": "break } }`",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:311 CollectingNeighborUpdater:147-169,192-194,205-208",
+   "lean": "Engine.lean:311",
+   "class": "CollectingNeighborUpdater",
+   "lines": "147-169,192-194,205-208",
+   "label": "runNext of the three update kinds",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:326 NeighborUpdater:36-59",
+   "lean": "Engine.lean:326",
+   "class": "NeighborUpdater",
+   "lines": "36-59",
+   "label": "NeighborUpdater.executeShapeUpdate",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:332 ObserverBlock:80-86",
+   "lean": "Engine.lean:332",
+   "class": "ObserverBlock",
+   "lines": "80-86",
+   "label": "ObserverBlock.updateNeighborsInFront",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:341 PistonBaseBlock:93-114",
+   "lean": "Engine.lean:341",
+   "class": "PistonBaseBlock",
+   "lines": "93-114",
+   "label": "PistonBaseBlock.checkIfExtend",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:371 PistonBaseBlock:139-211",
+   "lean": "Engine.lean:371",
+   "class": "PistonBaseBlock",
+   "lines": "139-211",
+   "label": "BlockState.triggerEvent dispatch: piston",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:372 NoteBlock:140-168",
+   "lean": "Engine.lean:372",
+   "class": "NoteBlock",
+   "lines": "140-168",
+   "label": "",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:372 BaseEntityBlock:19-23",
+   "lean": "Engine.lean:372",
+   "class": "BaseEntityBlock",
+   "lines": "19-23",
+   "label": "moving piston = BaseEntityBlock",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:373 BlockBehaviour:214",
+   "lean": "Engine.lean:373",
+   "class": "BlockBehaviour",
+   "lines": "214",
+   "label": "others false",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:417 Level:268-271",
+   "lean": "Engine.lean:417",
+   "class": "Level",
+   "lines": "268-271",
+   "label": "removeBlock",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:427 PistonBaseBlock:257-357",
+   "lean": "Engine.lean:427",
+   "class": "PistonBaseBlock",
+   "lines": "257-357",
+   "label": "PistonBaseBlock.moveBlocks",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:487 PistonMovingBlockEntity:259-280",
+   "lean": "Engine.lean:487",
+   "class": "PistonMovingBlockEntity",
+   "lines": "259-280",
+   "label": "PistonMovingBlockEntity.finalTick",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:504 PistonMovingBlockEntity:291-324",
+   "lean": "Engine.lean:504",
+   "class": "PistonMovingBlockEntity",
+   "lines": "291-324",
+   "label": "PistonMovingBlockEntity.tick",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:527 ServerLevel:829-834",
+   "lean": "Engine.lean:527",
+   "class": "ServerLevel",
+   "lines": "829-834",
+   "label": "ServerLevel.tickBlock",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:527 ObserverBlock:44-54",
+   "lean": "Engine.lean:527",
+   "class": "ObserverBlock",
+   "lines": "44-54",
+   "label": "BlockState.tick: observer",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:528 RedstoneLampBlock:44-49",
+   "lean": "Engine.lean:528",
+   "class": "RedstoneLampBlock",
+   "lines": "44-49",
+   "label": "lamp",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Engine.lean:241 TrapDoorBlock neighborChanged",
+   "lean": "Engine.lean:241",
+   "class": "TrapDoorBlock",
+   "lines": null,
+   "label": "neighborChanged",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Tick.lean:2 ServerLevel:363-478",
+   "lean": "Tick.lean:2",
+   "class": "ServerLevel",
+   "lines": "363-478",
+   "label": "UM.Tick : one server game tick, ServerLevel.tick",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Tick.lean:10 LevelTicks:81-91",
+   "lean": "Tick.lean:10",
+   "class": "LevelTicks",
+   "lines": "81-91",
+   "label": "LevelTicks.tick",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Tick.lean:22 ServerLevel:1270-1295",
+   "lean": "Tick.lean:22",
+   "class": "ServerLevel",
+   "lines": "1270-1295",
+   "label": "runBlockEvents",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Tick.lean:22 ServerLevel:1297-1300",
+   "lean": "Tick.lean:22",
+   "class": "ServerLevel",
+   "lines": "1297-1300",
+   "label": "doBlockEvent",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Tick.lean:35 LevelChunk:757-787",
+   "lean": "Tick.lean:35",
+   "class": "LevelChunk",
+   "lines": "757-787",
+   "label": "BoundTickingBlockEntity.tick",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Tick.lean:39 LevelChunk:414-421",
+   "lean": "Tick.lean:39",
+   "class": "LevelChunk",
+   "lines": "414-421",
+   "label": "isTicking",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "Tick.lean:44 Level:527-547",
+   "lean": "Tick.lean:44",
+   "class": "Level",
+   "lines": "527-547",
+   "label": "Level.tickBlockEntities",
+   "status": "none",
+   "why_none": "26.3 code cited by the Lean model; the 1.12 engine is a separate transcription linked directly (\"_java\")"
+  },
+  {
+   "key": "java Block:377 isNormalCube",
+   "lean": null,
+   "class": "Block",
+   "lines": "377",
+   "label": "isNormalCube",
+   "java": true,
+   "path": "net/minecraft/block/Block.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     132,
+     136
+    ]
+   ]
+  },
+  {
+   "key": "java TileEntityNote:44-95 noteIdOf",
+   "lean": null,
+   "class": "TileEntityNote",
+   "lines": "44-95",
+   "label": "noteIdOf",
+   "java": true,
+   "path": "net/minecraft/tileentity/TileEntityNote.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     176,
+     179
+    ]
+   ]
+  },
+  {
+   "key": "java BlockObserver:145-148 weakPower",
+   "lean": null,
+   "class": "BlockObserver",
+   "lines": "145-148",
+   "label": "weakPower",
+   "java": true,
+   "path": "net/minecraft/block/BlockObserver.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     186,
+     192
+    ]
+   ]
+  },
+  {
+   "key": "java BlockObserver:136-139 strongPower",
+   "lean": null,
+   "class": "BlockObserver",
+   "lines": "136-139",
+   "label": "strongPower",
+   "java": true,
+   "path": "net/minecraft/block/BlockObserver.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     194,
+     198
+    ]
+   ]
+  },
+  {
+   "key": "java World:264-267 validPos",
+   "lean": null,
+   "class": "World",
+   "lines": "264-267",
+   "label": "validPos",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     270,
+     270
+    ]
+   ]
+  },
+  {
+   "key": "java World:996-1010 get",
+   "lean": null,
+   "class": "World",
+   "lines": "996-1010",
+   "label": "get",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     277,
+     277
+    ]
+   ]
+  },
+  {
+   "key": "java World:3243-3293 getStrongPowerAt",
+   "lean": null,
+   "class": "World",
+   "lines": "3243-3293",
+   "label": "getStrongPowerAt",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     287,
+     291
+    ]
+   ]
+  },
+  {
+   "key": "java World:2410-2423 pendingTEAt",
+   "lean": null,
+   "class": "World",
+   "lines": "2410-2423",
+   "label": "pendingTEAt",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     350,
+     353
+    ]
+   ]
+  },
+  {
+   "key": "java World:1917-1934 worldAddTE",
+   "lean": null,
+   "class": "World",
+   "lines": "1917-1934",
+   "label": "worldAddTE",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     355,
+     358
+    ]
+   ]
+  },
+  {
+   "key": "java Chunk:910-925 chunkAddTE",
+   "lean": null,
+   "class": "Chunk",
+   "lines": "910-925",
+   "label": "chunkAddTE",
+   "java": true,
+   "path": "net/minecraft/world/chunk/Chunk.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     360,
+     366
+    ]
+   ]
+  },
+  {
+   "key": "java Chunk:927-938 chunkRemoveTE",
+   "lean": null,
+   "class": "Chunk",
+   "lines": "927-938",
+   "label": "chunkRemoveTE",
+   "java": true,
+   "path": "net/minecraft/world/chunk/Chunk.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     368,
+     371
+    ]
+   ]
+  },
+  {
+   "key": "java Chunk:875-898 chunkGetTE",
+   "lean": null,
+   "class": "Chunk",
+   "lines": "875-898",
+   "label": "chunkGetTE",
+   "java": true,
+   "path": "net/minecraft/world/chunk/Chunk.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     374,
+     382
+    ]
+   ]
+  },
+  {
+   "key": "java World:2380-2407 getTileEntity",
+   "lean": null,
+   "class": "World",
+   "lines": "2380-2407",
+   "label": "getTileEntity",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     384,
+     391
+    ]
+   ]
+  },
+  {
+   "key": "java World:2425-2456 setTileEntity",
+   "lean": null,
+   "class": "World",
+   "lines": "2425-2456",
+   "label": "setTileEntity",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     393,
+     407
+    ]
+   ]
+  },
+  {
+   "key": "java World:2458-2478 removeTileEntity",
+   "lean": null,
+   "class": "World",
+   "lines": "2458-2478",
+   "label": "removeTileEntity",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     409,
+     417
+    ]
+   ]
+  },
+  {
+   "key": "java WorldServer:702-712 isUpdateScheduled",
+   "lean": null,
+   "class": "WorldServer",
+   "lines": "702-712",
+   "label": "isUpdateScheduled",
+   "java": true,
+   "path": "net/minecraft/world/WorldServer.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     421,
+     424
+    ]
+   ]
+  },
+  {
+   "key": "java NextTickListEntry:59-81 nteLess",
+   "lean": null,
+   "class": "NextTickListEntry",
+   "lines": "59-81",
+   "label": "nteLess",
+   "java": true,
+   "path": "net/minecraft/world/NextTickListEntry.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     434,
+     438
+    ]
+   ]
+  },
+  {
+   "key": "java WorldServer:1459-1473 addBlockEvent",
+   "lean": null,
+   "class": "WorldServer",
+   "lines": "1459-1473",
+   "label": "addBlockEvent",
+   "java": true,
+   "path": "net/minecraft/world/WorldServer.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     461,
+     466
+    ]
+   ]
+  },
+  {
+   "key": "java World:576-606 notifyNeighbors",
+   "lean": null,
+   "class": "World",
+   "lines": "576-606",
+   "label": "notifyNeighbors",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     506,
+     509
+    ]
+   ]
+  },
+  {
+   "key": "java World:608-677 notifyNeighborsExcept",
+   "lean": null,
+   "class": "World",
+   "lines": "608-677",
+   "label": "notifyNeighborsExcept",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     511,
+     513
+    ]
+   ]
+  },
+  {
+   "key": "java World:555-563 updateObservingBlocksAt",
+   "lean": null,
+   "class": "World",
+   "lines": "555-563",
+   "label": "updateObservingBlocksAt",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     516,
+     518
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonBase:263-297 shouldBeExtended",
+   "lean": null,
+   "class": "BlockPistonBase",
+   "lines": "263-297",
+   "label": "shouldBeExtended",
+   "java": true,
+   "path": "net/minecraft/block/BlockPistonBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     522,
+     528
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonBase:409-466 canPush",
+   "lean": null,
+   "class": "BlockPistonBase",
+   "lines": "409-466",
+   "label": "canPush",
+   "java": true,
+   "path": "net/minecraft/block/BlockPistonBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     530,
+     546
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonStructureHelper:211-222 addBranching",
+   "lean": null,
+   "class": "BlockPistonStructureHelper",
+   "lines": "211-222",
+   "label": "addBranching",
+   "java": true,
+   "path": "net/minecraft/block/state/BlockPistonStructureHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     552,
+     555
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonStructureHelper:84-195 addBlockLine",
+   "lean": null,
+   "class": "BlockPistonStructureHelper",
+   "lines": "84-195",
+   "label": "addBlockLine",
+   "java": true,
+   "path": "net/minecraft/block/state/BlockPistonStructureHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     565,
+     597
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonStructureHelper:29-82 canMove",
+   "lean": null,
+   "class": "BlockPistonStructureHelper",
+   "lines": "29-82",
+   "label": "canMove",
+   "java": true,
+   "path": "net/minecraft/block/state/BlockPistonStructureHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     599,
+     611
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonBase:177-238 checkForMove",
+   "lean": null,
+   "class": "BlockPistonBase",
+   "lines": "177-238",
+   "label": "checkForMove",
+   "java": true,
+   "path": "net/minecraft/block/BlockPistonBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     614,
+     618
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonBase:476-598 doMove",
+   "lean": null,
+   "class": "BlockPistonBase",
+   "lines": "476-598",
+   "label": "doMove",
+   "java": true,
+   "path": "net/minecraft/block/BlockPistonBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     620,
+     650
+    ]
+   ]
+  },
+  {
+   "key": "java BlockObserver:115-121 observerFront",
+   "lean": null,
+   "class": "BlockObserver",
+   "lines": "115-121",
+   "label": "observerFront",
+   "java": true,
+   "path": "net/minecraft/block/BlockObserver.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     710,
+     714
+    ]
+   ]
+  },
+  {
+   "key": "java World:724-770 observedNeighborChanged",
+   "lean": null,
+   "class": "World",
+   "lines": "724-770",
+   "label": "observedNeighborChanged",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     726,
+     733
+    ]
+   ]
+  },
+  {
+   "key": "java BlockWall:136-148 wallConnects",
+   "lean": null,
+   "class": "BlockWall",
+   "lines": "136-148",
+   "label": "wallConnects",
+   "java": true,
+   "path": "net/minecraft/block/BlockWall.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     737,
+     742
+    ]
+   ]
+  },
+  {
+   "key": "java BlockWall:190-198 actualState",
+   "lean": null,
+   "class": "BlockWall",
+   "lines": "190-198",
+   "label": "actualState",
+   "java": true,
+   "path": "net/minecraft/block/BlockWall.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     744,
+     758
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailPowered:37-151 poweredFind",
+   "lean": null,
+   "class": "BlockRailPowered",
+   "lines": "37-151",
+   "label": "poweredFind",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailPowered.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     887,
+     901
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRail:22-28 railUpdateState",
+   "lean": null,
+   "class": "BlockRail",
+   "lines": "22-28",
+   "label": "railUpdateState",
+   "java": true,
+   "path": "net/minecraft/block/BlockRail.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     913,
+     927
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailDetector:118-153 detectorUpdate",
+   "lean": null,
+   "class": "BlockRailDetector",
+   "lines": "118-153",
+   "label": "detectorUpdate",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailDetector.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     930,
+     940
+    ]
+   ]
+  },
+  {
+   "key": "java World:1802-1904 tileEntityPhase",
+   "lean": null,
+   "class": "World",
+   "lines": "1802-1904",
+   "label": "tileEntityPhase",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     1065,
+     1086
+    ]
+   ]
+  },
+  {
+   "key": "java AxisAlignedBB:25-33 bbMk",
+   "lean": null,
+   "class": "AxisAlignedBB",
+   "lines": "25-33",
+   "label": "bbMk",
+   "java": true,
+   "path": "net/minecraft/util/math/AxisAlignedBB.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     62,
+     65
+    ]
+   ]
+  },
+  {
+   "key": "java AxisAlignedBB:347-455 bbCalc",
+   "lean": null,
+   "class": "AxisAlignedBB",
+   "lines": "347-455",
+   "label": "bbCalc",
+   "java": true,
+   "path": "net/minecraft/util/math/AxisAlignedBB.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     86,
+     92
+    ]
+   ]
+  },
+  {
+   "key": "java TileEntityPiston:553-587 pistonTEBoxes",
+   "lean": null,
+   "class": "TileEntityPiston",
+   "lines": "553-587",
+   "label": "pistonTEBoxes",
+   "java": true,
+   "path": "net/minecraft/tileentity/TileEntityPiston.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     118,
+     132
+    ]
+   ]
+  },
+  {
+   "key": "java Chunk:801-831 chunkAdd",
+   "lean": null,
+   "class": "Chunk",
+   "lines": "801-831",
+   "label": "chunkAdd",
+   "java": true,
+   "path": "net/minecraft/world/chunk/Chunk.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     155,
+     158
+    ]
+   ]
+  },
+  {
+   "key": "java World:1423-1537 collisionBoxes",
+   "lean": null,
+   "class": "World",
+   "lines": "1423-1537",
+   "label": "collisionBoxes",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     189,
+     206
+    ]
+   ]
+  },
+  {
+   "key": "java Entity:1111-1145 doBlockCollisions",
+   "lean": null,
+   "class": "Entity",
+   "lines": "1111-1145",
+   "label": "doBlockCollisions",
+   "java": true,
+   "path": "net/minecraft/entity/Entity.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     219,
+     229
+    ]
+   ]
+  },
+  {
+   "key": "java EntityFallingBlock:326-361 entFall",
+   "lean": null,
+   "class": "EntityFallingBlock",
+   "lines": "326-361",
+   "label": "entFall",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityFallingBlock.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     231,
+     234
+    ]
+   ]
+  },
+  {
+   "key": "java Entity:630-1091 entMove",
+   "lean": null,
+   "class": "Entity",
+   "lines": "630-1091",
+   "label": "entMove",
+   "java": true,
+   "path": "net/minecraft/entity/Entity.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     237,
+     277
+    ]
+   ]
+  },
+  {
+   "key": "java World:1282-1311 spawnEntity",
+   "lean": null,
+   "class": "World",
+   "lines": "1282-1311",
+   "label": "spawnEntity",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     288,
+     288
+    ]
+   ]
+  },
+  {
+   "key": "java EntityFallingBlock:72-91 fallingBlockSpawn",
+   "lean": null,
+   "class": "EntityFallingBlock",
+   "lines": "72-91",
+   "label": "fallingBlockSpawn",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityFallingBlock.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     290,
+     298
+    ]
+   ]
+  },
+  {
+   "key": "java Container:809-834 calcRedstone",
+   "lean": null,
+   "class": "Container",
+   "lines": "809-834",
+   "label": "calcRedstone",
+   "java": true,
+   "path": "net/minecraft/inventory/Container.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     366,
+     371
+    ]
+   ]
+  },
+  {
+   "key": "java EntityMinecart:713-776 cartGetPos",
+   "lean": null,
+   "class": "EntityMinecart",
+   "lines": "713-776",
+   "label": "cartGetPos",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityMinecart.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     379,
+     396
+    ]
+   ]
+  },
+  {
+   "key": "java EntityMinecartContainer:255-268 cartApplyDrag",
+   "lean": null,
+   "class": "EntityMinecartContainer",
+   "lines": "255-268",
+   "label": "cartApplyDrag",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityMinecartContainer.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     398,
+     412
+    ]
+   ]
+  },
+  {
+   "key": "java EntityMinecart:470-681 cartMoveAlongTrack",
+   "lean": null,
+   "class": "EntityMinecart",
+   "lines": "470-681",
+   "label": "cartMoveAlongTrack",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityMinecart.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     414,
+     484
+    ]
+   ]
+  },
+  {
+   "key": "java EntityMinecart:446-468 cartMoveDerailed",
+   "lean": null,
+   "class": "EntityMinecart",
+   "lines": "446-468",
+   "label": "cartMoveDerailed",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityMinecart.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     486,
+     493
+    ]
+   ]
+  },
+  {
+   "key": "java EntityMinecart:825-915 cartCollide",
+   "lean": null,
+   "class": "EntityMinecart",
+   "lines": "825-915",
+   "label": "cartCollide",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityMinecart.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     497,
+     526
+    ]
+   ]
+  },
+  {
+   "key": "java TileEntityPiston:345-367 moveArea",
+   "lean": null,
+   "class": "TileEntityPiston",
+   "lines": "345-367",
+   "label": "moveArea",
+   "java": true,
+   "path": "net/minecraft/tileentity/TileEntityPiston.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     592,
+     602
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailDetector:225-229 detectorHasCart",
+   "lean": null,
+   "class": "BlockRailDetector",
+   "lines": "225-229",
+   "label": "detectorHasCart",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailDetector.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     674,
+     678
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:240-243 isAscending",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "240-243",
+   "label": "isAscending",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     96,
+     96
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonBase:432-440 pushReaction",
+   "lean": null,
+   "class": "BlockPistonBase",
+   "lines": "432-440",
+   "label": "pushReaction",
+   "java": true,
+   "path": "net/minecraft/block/BlockPistonBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     139,
+     145
+    ]
+   ]
+  },
+  {
+   "key": "java Block:161-165 isTopSolid",
+   "lean": null,
+   "class": "Block",
+   "lines": "161-165",
+   "label": "isTopSolid",
+   "java": true,
+   "path": "net/minecraft/block/Block.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     148,
+     157
+    ]
+   ]
+  },
+  {
+   "key": "java BlockFenceGate:262-268 faceShape",
+   "lean": null,
+   "class": "BlockFenceGate",
+   "lines": "262-268",
+   "label": "faceShape",
+   "java": true,
+   "path": "net/minecraft/block/BlockFenceGate.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     162,
+     173
+    ]
+   ]
+  },
+  {
+   "key": "java Block:476-479 hasTileEntity",
+   "lean": null,
+   "class": "Block",
+   "lines": "476-479",
+   "label": "hasTileEntity",
+   "java": true,
+   "path": "net/minecraft/block/Block.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     181,
+     181
+    ]
+   ]
+  },
+  {
+   "key": "java Block:839-842 canProvidePowerT",
+   "lean": null,
+   "class": "Block",
+   "lines": "839-842",
+   "label": "canProvidePowerT",
+   "java": true,
+   "path": "net/minecraft/block/Block.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     183,
+     183
+    ]
+   ]
+  },
+  {
+   "key": "java World:3300-3304 getRedstonePower",
+   "lean": null,
+   "class": "World",
+   "lines": "3300-3304",
+   "label": "getRedstonePower",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     293,
+     296
+    ]
+   ]
+  },
+  {
+   "key": "java World:3295-3298 isSidePowered",
+   "lean": null,
+   "class": "World",
+   "lines": "3295-3298",
+   "label": "isSidePowered",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     298,
+     298
+    ]
+   ]
+  },
+  {
+   "key": "java World:3306-3332 isBlockPowered",
+   "lean": null,
+   "class": "World",
+   "lines": "3306-3332",
+   "label": "isBlockPowered",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     300,
+     303
+    ]
+   ]
+  },
+  {
+   "key": "java WorldServer:714-771 scheduleUpdate",
+   "lean": null,
+   "class": "WorldServer",
+   "lines": "714-771",
+   "label": "scheduleUpdate",
+   "java": true,
+   "path": "net/minecraft/world/WorldServer.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     426,
+     432
+    ]
+   ]
+  },
+  {
+   "key": "java WorldServer:895-985 tickUpdates",
+   "lean": null,
+   "class": "WorldServer",
+   "lines": "895-985",
+   "label": "tickUpdates",
+   "java": true,
+   "path": "net/minecraft/world/WorldServer.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     440,
+     457
+    ]
+   ]
+  },
+  {
+   "key": "java WorldServer:1475-1505 sendQueuedBlockEvents",
+   "lean": null,
+   "class": "WorldServer",
+   "lines": "1475-1505",
+   "label": "sendQueuedBlockEvents",
+   "java": true,
+   "path": "net/minecraft/world/WorldServer.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     469,
+     479
+    ]
+   ]
+  },
+  {
+   "key": "java World:387-455 setBlockState",
+   "lean": null,
+   "class": "World",
+   "lines": "387-455",
+   "label": "setBlockState",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     485,
+     502
+    ]
+   ]
+  },
+  {
+   "key": "java World:457-460 setBlockToAir",
+   "lean": null,
+   "class": "World",
+   "lines": "457-460",
+   "label": "setBlockToAir",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     504,
+     504
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonStructureHelper:101-104 resIdx",
+   "lean": null,
+   "class": "BlockPistonStructureHelper",
+   "lines": "101-104",
+   "label": "resIdx",
+   "java": true,
+   "path": "net/minecraft/block/state/BlockPistonStructureHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     549,
+     549
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonStructureHelper:197-209 reorder",
+   "lean": null,
+   "class": "BlockPistonStructureHelper",
+   "lines": "197-209",
+   "label": "reorder",
+   "java": true,
+   "path": "net/minecraft/block/state/BlockPistonStructureHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     557,
+     563
+    ]
+   ]
+  },
+  {
+   "key": "java BlockPistonBase:306-389 pistonEvent",
+   "lean": null,
+   "class": "BlockPistonBase",
+   "lines": "306-389",
+   "label": "pistonEvent",
+   "java": true,
+   "path": "net/minecraft/block/BlockPistonBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     653,
+     677
+    ]
+   ]
+  },
+  {
+   "key": "java TileEntityPiston:408-441 clearPistonTE",
+   "lean": null,
+   "class": "TileEntityPiston",
+   "lines": "408-441",
+   "label": "clearPistonTE",
+   "java": true,
+   "path": "net/minecraft/tileentity/TileEntityPiston.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     679,
+     688
+    ]
+   ]
+  },
+  {
+   "key": "java TileEntityPiston:446-498 pistonTEUpdate",
+   "lean": null,
+   "class": "TileEntityPiston",
+   "lines": "446-498",
+   "label": "pistonTEUpdate",
+   "java": true,
+   "path": "net/minecraft/tileentity/TileEntityPiston.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     690,
+     706
+    ]
+   ]
+  },
+  {
+   "key": "java BlockObserver:93-113 observerStart",
+   "lean": null,
+   "class": "BlockObserver",
+   "lines": "93-113",
+   "label": "observerStart",
+   "java": true,
+   "path": "net/minecraft/block/BlockObserver.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     716,
+     718
+    ]
+   ]
+  },
+  {
+   "key": "java BlockObserver:61-74 observerTick",
+   "lean": null,
+   "class": "BlockObserver",
+   "lines": "61-74",
+   "label": "observerTick",
+   "java": true,
+   "path": "net/minecraft/block/BlockObserver.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     720,
+     724
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:294-340 railConns",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "294-340",
+   "label": "railConns",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     762,
+     778
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:278-287 railInit",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "278-287",
+   "label": "railInit",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     780,
+     780
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:365-389 findRailAt",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "365-389",
+   "label": "findRailAt",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     782,
+     787
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:391-409 railConnectedTo",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "391-409",
+   "label": "railConnectedTo",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     791,
+     791
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:342-357 railRemoveSoft",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "342-357",
+   "label": "railRemoveSoft",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     793,
+     799
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:359-362 railHasRailAt",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "359-362",
+   "label": "railHasRailAt",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     803,
+     803
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:414-427 railCountAdjacent",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "414-427",
+   "label": "railCountAdjacent",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     805,
+     808
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:429-432 railCanConnectTo",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "429-432",
+   "label": "railCanConnectTo",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     810,
+     810
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:434-513 railConnectTo",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "434-513",
+   "label": "railConnectTo",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     812,
+     831
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:515-528 railHasNeighborRail",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "515-528",
+   "label": "railHasNeighborRail",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     833,
+     837
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:530-691 railPlace",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "530-691",
+   "label": "railPlace",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     839,
+     882
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailBase:173-176 railUpdateDir",
+   "lean": null,
+   "class": "BlockRailBase",
+   "lines": "173-176",
+   "label": "railUpdateDir",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailBase.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     884,
+     884
+    ]
+   ]
+  },
+  {
+   "key": "java BlockRailPowered:153-188 poweredSame",
+   "lean": null,
+   "class": "BlockRailPowered",
+   "lines": "153-188",
+   "label": "poweredSame",
+   "java": true,
+   "path": "net/minecraft/block/BlockRailPowered.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     903,
+     910
+    ]
+   ]
+  },
+  {
+   "key": "java World:679-722 neighborChanged",
+   "lean": null,
+   "class": "World",
+   "lines": "679-722",
+   "label": "neighborChanged",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     942,
+     942
+    ]
+   ]
+  },
+  {
+   "key": "java World:686-693 stateNeighborChanged",
+   "lean": null,
+   "class": "World",
+   "lines": "686-693",
+   "label": "stateNeighborChanged",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     944,
+     986
+    ]
+   ]
+  },
+  {
+   "key": "java Chunk:617-627 breakBlock",
+   "lean": null,
+   "class": "Chunk",
+   "lines": "617-627",
+   "label": "breakBlock",
+   "java": true,
+   "path": "net/minecraft/world/chunk/Chunk.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     988,
+     1014
+    ]
+   ]
+  },
+  {
+   "key": "java Chunk:675-678 onBlockAdded",
+   "lean": null,
+   "class": "Chunk",
+   "lines": "675-678",
+   "label": "onBlockAdded",
+   "java": true,
+   "path": "net/minecraft/world/chunk/Chunk.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     1016,
+     1033
+    ]
+   ]
+  },
+  {
+   "key": "java WorldServer:955-963 blockTickDispatch",
+   "lean": null,
+   "class": "WorldServer",
+   "lines": "955-963",
+   "label": "blockTickDispatch",
+   "java": true,
+   "path": "net/minecraft/world/WorldServer.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     1035,
+     1047
+    ]
+   ]
+  },
+  {
+   "key": "java WorldServer:1507-1516 eventReceived",
+   "lean": null,
+   "class": "WorldServer",
+   "lines": "1507-1516",
+   "label": "eventReceived",
+   "java": true,
+   "path": "net/minecraft/world/WorldServer.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     1049,
+     1059
+    ]
+   ]
+  },
+  {
+   "key": "java WorldServer:284-356 serverTick",
+   "lean": null,
+   "class": "WorldServer",
+   "lines": "284-356",
+   "label": "serverTick",
+   "java": true,
+   "path": "net/minecraft/world/WorldServer.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/umengine.h",
+     1090,
+     1097
+    ]
+   ]
+  },
+  {
+   "key": "java MathHelper:27-33 mhSin",
+   "lean": null,
+   "class": "MathHelper",
+   "lines": "27-33",
+   "label": "mhSin",
+   "java": true,
+   "path": "net/minecraft/util/math/MathHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     17,
+     17
+    ]
+   ]
+  },
+  {
+   "key": "java MathHelper:35-38 mhCos",
+   "lean": null,
+   "class": "MathHelper",
+   "lines": "35-38",
+   "label": "mhCos",
+   "java": true,
+   "path": "net/minecraft/util/math/MathHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     19,
+     19
+    ]
+   ]
+  },
+  {
+   "key": "java MathHelper:45-48 mhSqrt",
+   "lean": null,
+   "class": "MathHelper",
+   "lines": "45-48",
+   "label": "mhSqrt",
+   "java": true,
+   "path": "net/minecraft/util/math/MathHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     21,
+     21
+    ]
+   ]
+  },
+  {
+   "key": "java MathHelper:62-66 mhFloor",
+   "lean": null,
+   "class": "MathHelper",
+   "lines": "62-66",
+   "label": "mhFloor",
+   "java": true,
+   "path": "net/minecraft/util/math/MathHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     23,
+     23
+    ]
+   ]
+  },
+  {
+   "key": "java MathHelper:90-94 mhCeilF",
+   "lean": null,
+   "class": "MathHelper",
+   "lines": "90-94",
+   "label": "mhCeilF",
+   "java": true,
+   "path": "net/minecraft/util/math/MathHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     25,
+     25
+    ]
+   ]
+  },
+  {
+   "key": "java MathHelper:96-100 mhCeil",
+   "lean": null,
+   "class": "MathHelper",
+   "lines": "96-100",
+   "label": "mhCeil",
+   "java": true,
+   "path": "net/minecraft/util/math/MathHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     27,
+     27
+    ]
+   ]
+  },
+  {
+   "key": "java MathHelper:471-478 fastInvSqrt",
+   "lean": null,
+   "class": "MathHelper",
+   "lines": "471-478",
+   "label": "fastInvSqrt",
+   "java": true,
+   "path": "net/minecraft/util/math/MathHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     31,
+     34
+    ]
+   ]
+  },
+  {
+   "key": "java MathHelper:403-464 mhAtan2",
+   "lean": null,
+   "class": "MathHelper",
+   "lines": "403-464",
+   "label": "mhAtan2",
+   "java": true,
+   "path": "net/minecraft/util/math/MathHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     36,
+     51
+    ]
+   ]
+  },
+  {
+   "key": "java MathHelper:206-220 wrapDeg",
+   "lean": null,
+   "class": "MathHelper",
+   "lines": "206-220",
+   "label": "wrapDeg",
+   "java": true,
+   "path": "net/minecraft/util/math/MathHelper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     53,
+     53
+    ]
+   ]
+  },
+  {
+   "key": "java AxisAlignedBB:327-330 bbOff",
+   "lean": null,
+   "class": "AxisAlignedBB",
+   "lines": "327-330",
+   "label": "bbOff",
+   "java": true,
+   "path": "net/minecraft/util/math/AxisAlignedBB.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     67,
+     67
+    ]
+   ]
+  },
+  {
+   "key": "java AxisAlignedBB:204-241 bbExpand",
+   "lean": null,
+   "class": "AxisAlignedBB",
+   "lines": "204-241",
+   "label": "bbExpand",
+   "java": true,
+   "path": "net/minecraft/util/math/AxisAlignedBB.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     69,
+     73
+    ]
+   ]
+  },
+  {
+   "key": "java AxisAlignedBB:275-284 bbGrow",
+   "lean": null,
+   "class": "AxisAlignedBB",
+   "lines": "275-284",
+   "label": "bbGrow",
+   "java": true,
+   "path": "net/minecraft/util/math/AxisAlignedBB.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     75,
+     75
+    ]
+   ]
+  },
+  {
+   "key": "java AxisAlignedBB:313-322 bbUnion",
+   "lean": null,
+   "class": "AxisAlignedBB",
+   "lines": "313-322",
+   "label": "bbUnion",
+   "java": true,
+   "path": "net/minecraft/util/math/AxisAlignedBB.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     77,
+     77
+    ]
+   ]
+  },
+  {
+   "key": "java AxisAlignedBB:302-311 bbIntersect",
+   "lean": null,
+   "class": "AxisAlignedBB",
+   "lines": "302-311",
+   "label": "bbIntersect",
+   "java": true,
+   "path": "net/minecraft/util/math/AxisAlignedBB.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     79,
+     79
+    ]
+   ]
+  },
+  {
+   "key": "java AxisAlignedBB:457-465 bbHits",
+   "lean": null,
+   "class": "AxisAlignedBB",
+   "lines": "457-465",
+   "label": "bbHits",
+   "java": true,
+   "path": "net/minecraft/util/math/AxisAlignedBB.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     81,
+     83
+    ]
+   ]
+  },
+  {
+   "key": "java Block:509-535 stateBoxes",
+   "lean": null,
+   "class": "Block",
+   "lines": "509-535",
+   "label": "stateBoxes",
+   "java": true,
+   "path": "net/minecraft/block/Block.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     134,
+     149
+    ]
+   ]
+  },
+  {
+   "key": "java World:3035-3110 entQuery",
+   "lean": null,
+   "class": "World",
+   "lines": "3035-3110",
+   "label": "entQuery",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     169,
+     185
+    ]
+   ]
+  },
+  {
+   "key": "java EntityMinecart:702-710 setPosition",
+   "lean": null,
+   "class": "EntityMinecart",
+   "lines": "702-710",
+   "label": "setPosition",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityMinecart.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     210,
+     214
+    ]
+   ]
+  },
+  {
+   "key": "java Entity:1093-1099 resetPositionToBB",
+   "lean": null,
+   "class": "Entity",
+   "lines": "1093-1099",
+   "label": "resetPositionToBB",
+   "java": true,
+   "path": "net/minecraft/entity/Entity.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     216,
+     216
+    ]
+   ]
+  },
+  {
+   "key": "java BlockTNT:89-101 tntPrimeAt",
+   "lean": null,
+   "class": "BlockTNT",
+   "lines": "89-101",
+   "label": "tntPrimeAt",
+   "java": true,
+   "path": "net/minecraft/block/BlockTNT.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     300,
+     309
+    ]
+   ]
+  },
+  {
+   "key": "java EntityFallingBlock:132-324 fallingUpdate",
+   "lean": null,
+   "class": "EntityFallingBlock",
+   "lines": "132-324",
+   "label": "fallingUpdate",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityFallingBlock.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     313,
+     345
+    ]
+   ]
+  },
+  {
+   "key": "java EntityTNTPrimed:113-207 tntUpdate",
+   "lean": null,
+   "class": "EntityTNTPrimed",
+   "lines": "113-207",
+   "label": "tntUpdate",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityTNTPrimed.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     347,
+     356
+    ]
+   ]
+  },
+  {
+   "key": "java EntityMinecartHopper:57-60 cartSize",
+   "lean": null,
+   "class": "EntityMinecartHopper",
+   "lines": "57-60",
+   "label": "cartSize",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityMinecartHopper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     364,
+     364
+    ]
+   ]
+  },
+  {
+   "key": "java EntityMinecart:431-434 cartMaxSpeed",
+   "lean": null,
+   "class": "EntityMinecart",
+   "lines": "431-434",
+   "label": "cartMaxSpeed",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityMinecart.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     375,
+     375
+    ]
+   ]
+  },
+  {
+   "key": "java TileEntityHopper:439-537 hopperPull",
+   "lean": null,
+   "class": "TileEntityHopper",
+   "lines": "439-537",
+   "label": "hopperPull",
+   "java": true,
+   "path": "net/minecraft/tileentity/TileEntityHopper.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     528,
+     552
+    ]
+   ]
+  },
+  {
+   "key": "java EntityMinecart:241-427 cartUpdate",
+   "lean": null,
+   "class": "EntityMinecart",
+   "lines": "241-427",
+   "label": "cartUpdate",
+   "java": true,
+   "path": "net/minecraft/entity/item/EntityMinecart.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     554,
+     588
+    ]
+   ]
+  },
+  {
+   "key": "java TileEntityPiston:325-337 getMovement",
+   "lean": null,
+   "class": "TileEntityPiston",
+   "lines": "325-337",
+   "label": "getMovement",
+   "java": true,
+   "path": "net/minecraft/tileentity/TileEntityPiston.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     604,
+     607
+    ]
+   ]
+  },
+  {
+   "key": "java TileEntityPiston:339-343 moveByPos",
+   "lean": null,
+   "class": "TileEntityPiston",
+   "lines": "339-343",
+   "label": "moveByPos",
+   "java": true,
+   "path": "net/minecraft/tileentity/TileEntityPiston.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     609,
+     613
+    ]
+   ]
+  },
+  {
+   "key": "java TileEntityPiston:139-215 pistonMoveEntities",
+   "lean": null,
+   "class": "TileEntityPiston",
+   "lines": "139-215",
+   "label": "pistonMoveEntities",
+   "java": true,
+   "path": "net/minecraft/tileentity/TileEntityPiston.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     615,
+     670
+    ]
+   ]
+  },
+  {
+   "key": "java World:1735-1793 entityPhase",
+   "lean": null,
+   "class": "World",
+   "lines": "1735-1793",
+   "label": "entityPhase",
+   "java": true,
+   "path": "net/minecraft/world/World.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/ument.h",
+     682,
+     699
+    ]
+   ]
+  }
+ ],
+ "functions": [
+  {
+   "c": "opp",
+   "file": "engine/umengine.h",
+   "lines": [
+    24,
+    24
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "EnumFacing.getOpposite as index xor 1 (D U N S W E order)"
+  },
+  {
+   "c": "rel",
+   "file": "engine/umengine.h",
+   "lines": [
+    44,
+    44
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "BlockPos.offset(dir, k) on grid indices"
+  },
+  {
+   "c": "mk",
+   "file": "engine/umengine.h",
+   "lines": [
+    66,
+    66
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packs a block state in 32 bits (type 5 | facing 3 | 3 booleans | 9-bit field); injective, so BS == BS is state identity"
+  },
+  {
+   "c": "mkx",
+   "file": "engine/umengine.h",
+   "lines": [
+    68,
+    68
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "mk with the 9-bit field"
+  },
+  {
+   "c": "setB1",
+   "file": "engine/umengine.h",
+   "lines": [
+    70,
+    70
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "sets the first boolean property of a packed state"
+  },
+  {
+   "c": "PISTONB",
+   "file": "engine/umengine.h",
+   "lines": [
+    73,
+    73
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packs piston / sticky_piston[facing, extended]"
+  },
+  {
+   "c": "HEADB",
+   "file": "engine/umengine.h",
+   "lines": [
+    75,
+    75
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packs piston_head[facing, short, type]"
+  },
+  {
+   "c": "MOVINGB",
+   "file": "engine/umengine.h",
+   "lines": [
+    77,
+    77
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packs piston_extension[facing, type]"
+  },
+  {
+   "c": "OBSB",
+   "file": "engine/umengine.h",
+   "lines": [
+    79,
+    79
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packs observer[facing, powered]"
+  },
+  {
+   "c": "TRAPB",
+   "file": "engine/umengine.h",
+   "lines": [
+    81,
+    81
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packs iron_trapdoor[facing, half, open]"
+  },
+  {
+   "c": "isPistonT",
+   "file": "engine/umengine.h",
+   "lines": [
+    83,
+    83
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "Block is piston or sticky piston"
+  },
+  {
+   "c": "isRailT",
+   "file": "engine/umengine.h",
+   "lines": [
+    90,
+    90
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "Block is one of the four rails"
+  },
+  {
+   "c": "RAILB",
+   "file": "engine/umengine.h",
+   "lines": [
+    92,
+    92
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packs a rail state [shape, powered]"
+  },
+  {
+   "c": "withShape",
+   "file": "engine/umengine.h",
+   "lines": [
+    94,
+    94
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "sets the rail shape of a packed state"
+  },
+  {
+   "c": "isAscending",
+   "file": "engine/umengine.h",
+   "lines": [
+    96,
+    96
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "GATEB",
+   "file": "engine/umengine.h",
+   "lines": [
+    98,
+    98
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packs fence_gate[facing, in_wall, open, powered]"
+  },
+  {
+   "c": "WALLB",
+   "file": "engine/umengine.h",
+   "lines": [
+    100,
+    100
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packs cobblestone_wall[up, n, e, s, w] (stored state may carry actual properties)"
+  },
+  {
+   "c": "LEAVESB",
+   "file": "engine/umengine.h",
+   "lines": [
+    102,
+    102
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packs leaves[check_decay, decayable] (variant oak)"
+  },
+  {
+   "c": "bsStr",
+   "file": "engine/umengine.h",
+   "lines": [
+    105,
+    128
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "state string exactly as oracle/WSim prints it (registry path + sorted properties)"
+  },
+  {
+   "c": "isNormalCube",
+   "file": "engine/umengine.h",
+   "lines": [
+    132,
+    136
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "pushReaction",
+   "file": "engine/umengine.h",
+   "lines": [
+    139,
+    145
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "isTopSolid",
+   "file": "engine/umengine.h",
+   "lines": [
+    148,
+    157
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "rotY",
+   "file": "engine/umengine.h",
+   "lines": [
+    160,
+    160
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "EnumFacing.rotateY on horizontal directions"
+  },
+  {
+   "c": "faceShape",
+   "file": "engine/umengine.h",
+   "lines": [
+    162,
+    173
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "noteIdOf",
+   "file": "engine/umengine.h",
+   "lines": [
+    176,
+    179
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "hasTileEntity",
+   "file": "engine/umengine.h",
+   "lines": [
+    181,
+    181
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "canProvidePowerT",
+   "file": "engine/umengine.h",
+   "lines": [
+    183,
+    183
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "weakPower",
+   "file": "engine/umengine.h",
+   "lines": [
+    186,
+    192
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "strongPower",
+   "file": "engine/umengine.h",
+   "lines": [
+    194,
+    198
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "toP3",
+   "file": "engine/umengine.h",
+   "lines": [
+    255,
+    255
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "grid index -> absolute BlockPos"
+  },
+  {
+   "c": "inner",
+   "file": "engine/umengine.h",
+   "lines": [
+    257,
+    260
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "cell keeps MG cells to the box faces"
+  },
+  {
+   "c": "toIx",
+   "file": "engine/umengine.h",
+   "lines": [
+    262,
+    266
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "absolute BlockPos -> grid index (outside the box -> 254)"
+  },
+  {
+   "c": "worldY",
+   "file": "engine/umengine.h",
+   "lines": [
+    268,
+    268
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "world y of a grid index"
+  },
+  {
+   "c": "validPos",
+   "file": "engine/umengine.h",
+   "lines": [
+    270,
+    270
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "cmut",
+   "file": "engine/umengine.h",
+   "lines": [
+    272,
+    275
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "cell write access; records touched cells; a write outside the inner box region -> 254"
+  },
+  {
+   "c": "get",
+   "file": "engine/umengine.h",
+   "lines": [
+    277,
+    277
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "writeCell",
+   "file": "engine/umengine.h",
+   "lines": [
+    279,
+    279
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "silent cell write (start states; the engine writes through setBlockState)"
+  },
+  {
+   "c": "teAt",
+   "file": "engine/umengine.h",
+   "lines": [
+    281,
+    281
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "chunk tile-entity map lookup"
+  },
+  {
+   "c": "teSet",
+   "file": "engine/umengine.h",
+   "lines": [
+    283,
+    283
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "chunk tile-entity map write"
+  },
+  {
+   "c": "getStrongPowerAt",
+   "file": "engine/umengine.h",
+   "lines": [
+    287,
+    291
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "getRedstonePower",
+   "file": "engine/umengine.h",
+   "lines": [
+    293,
+    296
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "isSidePowered",
+   "file": "engine/umengine.h",
+   "lines": [
+    298,
+    298
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "isBlockPowered",
+   "file": "engine/umengine.h",
+   "lines": [
+    300,
+    303
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "enter",
+   "file": "engine/umengine.h",
+   "lines": [
+    323,
+    323
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "update recursion depth counter (deeper than MAXDEPTH -> 253: Java would overflow its stack)"
+  },
+  {
+   "c": "leave",
+   "file": "engine/umengine.h",
+   "lines": [
+    325,
+    325
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "decrements the recursion depth counter"
+  },
+  {
+   "c": "newTE",
+   "file": "engine/umengine.h",
+   "lines": [
+    329,
+    333
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "allocates a tile entity record (never reused in a run)"
+  },
+  {
+   "c": "newPistonTE",
+   "file": "engine/umengine.h",
+   "lines": [
+    335,
+    339
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "BlockPistonMoving.createTilePiston (new TileEntityPiston)"
+  },
+  {
+   "c": "listAdd",
+   "file": "engine/umengine.h",
+   "lines": [
+    341,
+    341
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "ArrayList.add with fixed capacity"
+  },
+  {
+   "c": "listRemove",
+   "file": "engine/umengine.h",
+   "lines": [
+    343,
+    346
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "ArrayList.remove(Object): first occurrence"
+  },
+  {
+   "c": "listHas",
+   "file": "engine/umengine.h",
+   "lines": [
+    348,
+    348
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "ArrayList.contains"
+  },
+  {
+   "c": "pendingTEAt",
+   "file": "engine/umengine.h",
+   "lines": [
+    350,
+    353
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "worldAddTE",
+   "file": "engine/umengine.h",
+   "lines": [
+    355,
+    358
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "chunkAddTE",
+   "file": "engine/umengine.h",
+   "lines": [
+    360,
+    366
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "chunkRemoveTE",
+   "file": "engine/umengine.h",
+   "lines": [
+    368,
+    371
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "chunkGetTE",
+   "file": "engine/umengine.h",
+   "lines": [
+    374,
+    382
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "getTileEntity",
+   "file": "engine/umengine.h",
+   "lines": [
+    384,
+    391
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "setTileEntity",
+   "file": "engine/umengine.h",
+   "lines": [
+    393,
+    407
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "removeTileEntity",
+   "file": "engine/umengine.h",
+   "lines": [
+    409,
+    417
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "isUpdateScheduled",
+   "file": "engine/umengine.h",
+   "lines": [
+    421,
+    424
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "scheduleUpdate",
+   "file": "engine/umengine.h",
+   "lines": [
+    426,
+    432
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "nteLess",
+   "file": "engine/umengine.h",
+   "lines": [
+    434,
+    438
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "tickUpdates",
+   "file": "engine/umengine.h",
+   "lines": [
+    440,
+    457
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "addBlockEvent",
+   "file": "engine/umengine.h",
+   "lines": [
+    461,
+    466
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "sendQueuedBlockEvents",
+   "file": "engine/umengine.h",
+   "lines": [
+    469,
+    479
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "setBlockState",
+   "file": "engine/umengine.h",
+   "lines": [
+    485,
+    502
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "setBlockToAir",
+   "file": "engine/umengine.h",
+   "lines": [
+    504,
+    504
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "notifyNeighbors",
+   "file": "engine/umengine.h",
+   "lines": [
+    506,
+    509
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "notifyNeighborsExcept",
+   "file": "engine/umengine.h",
+   "lines": [
+    511,
+    513
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "updateObservingBlocksAt",
+   "file": "engine/umengine.h",
+   "lines": [
+    516,
+    518
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "shouldBeExtended",
+   "file": "engine/umengine.h",
+   "lines": [
+    522,
+    528
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "canPush",
+   "file": "engine/umengine.h",
+   "lines": [
+    530,
+    546
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "resIdx",
+   "file": "engine/umengine.h",
+   "lines": [
+    549,
+    549
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "addBranching",
+   "file": "engine/umengine.h",
+   "lines": [
+    552,
+    555
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "reorder",
+   "file": "engine/umengine.h",
+   "lines": [
+    557,
+    563
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "addBlockLine",
+   "file": "engine/umengine.h",
+   "lines": [
+    565,
+    597
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "canMove",
+   "file": "engine/umengine.h",
+   "lines": [
+    599,
+    611
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "checkForMove",
+   "file": "engine/umengine.h",
+   "lines": [
+    614,
+    618
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "doMove",
+   "file": "engine/umengine.h",
+   "lines": [
+    620,
+    650
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "pistonEvent",
+   "file": "engine/umengine.h",
+   "lines": [
+    653,
+    677
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "clearPistonTE",
+   "file": "engine/umengine.h",
+   "lines": [
+    679,
+    688
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "pistonTEUpdate",
+   "file": "engine/umengine.h",
+   "lines": [
+    690,
+    706
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "observerFront",
+   "file": "engine/umengine.h",
+   "lines": [
+    710,
+    714
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "observerStart",
+   "file": "engine/umengine.h",
+   "lines": [
+    716,
+    718
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "observerTick",
+   "file": "engine/umengine.h",
+   "lines": [
+    720,
+    724
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "observedNeighborChanged",
+   "file": "engine/umengine.h",
+   "lines": [
+    726,
+    733
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "wallConnects",
+   "file": "engine/umengine.h",
+   "lines": [
+    737,
+    742
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "actualState",
+   "file": "engine/umengine.h",
+   "lines": [
+    744,
+    758
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "railConns",
+   "file": "engine/umengine.h",
+   "lines": [
+    762,
+    778
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "railInit",
+   "file": "engine/umengine.h",
+   "lines": [
+    780,
+    780
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "findRailAt",
+   "file": "engine/umengine.h",
+   "lines": [
+    782,
+    787
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "sameXZ",
+   "file": "engine/umengine.h",
+   "lines": [
+    789,
+    789
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "same x and z of two grid indices"
+  },
+  {
+   "c": "railConnectedTo",
+   "file": "engine/umengine.h",
+   "lines": [
+    791,
+    791
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "railRemoveSoft",
+   "file": "engine/umengine.h",
+   "lines": [
+    793,
+    799
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "isRailAt",
+   "file": "engine/umengine.h",
+   "lines": [
+    801,
+    801
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "BlockRailBase.isRailBlock(world, pos)"
+  },
+  {
+   "c": "railHasRailAt",
+   "file": "engine/umengine.h",
+   "lines": [
+    803,
+    803
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "railCountAdjacent",
+   "file": "engine/umengine.h",
+   "lines": [
+    805,
+    808
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "railCanConnectTo",
+   "file": "engine/umengine.h",
+   "lines": [
+    810,
+    810
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "railConnectTo",
+   "file": "engine/umengine.h",
+   "lines": [
+    812,
+    831
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "railHasNeighborRail",
+   "file": "engine/umengine.h",
+   "lines": [
+    833,
+    837
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "railPlace",
+   "file": "engine/umengine.h",
+   "lines": [
+    839,
+    882
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "railUpdateDir",
+   "file": "engine/umengine.h",
+   "lines": [
+    884,
+    884
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "poweredFind",
+   "file": "engine/umengine.h",
+   "lines": [
+    887,
+    901
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "poweredSame",
+   "file": "engine/umengine.h",
+   "lines": [
+    903,
+    910
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "railUpdateState",
+   "file": "engine/umengine.h",
+   "lines": [
+    913,
+    927
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "detectorUpdate",
+   "file": "engine/umengine.h",
+   "lines": [
+    930,
+    940
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "neighborChanged",
+   "file": "engine/umengine.h",
+   "lines": [
+    942,
+    942
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "stateNeighborChanged",
+   "file": "engine/umengine.h",
+   "lines": [
+    944,
+    986
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "breakBlock",
+   "file": "engine/umengine.h",
+   "lines": [
+    988,
+    1014
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "onBlockAdded",
+   "file": "engine/umengine.h",
+   "lines": [
+    1016,
+    1033
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "blockTickDispatch",
+   "file": "engine/umengine.h",
+   "lines": [
+    1035,
+    1047
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "eventReceived",
+   "file": "engine/umengine.h",
+   "lines": [
+    1049,
+    1059
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "tileEntityPhase",
+   "file": "engine/umengine.h",
+   "lines": [
+    1065,
+    1086
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "serverTick",
+   "file": "engine/umengine.h",
+   "lines": [
+    1090,
+    1097
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "resetSt",
+   "file": "engine/umengine.h",
+   "lines": [
+    1100,
+    1108
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "clears the world for a new run"
+  },
+  {
+   "c": "u2f",
+   "file": "engine/ument.h",
+   "lines": [
+    13,
+    13
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "raw bits -> float"
+  },
+  {
+   "c": "u2d",
+   "file": "engine/ument.h",
+   "lines": [
+    15,
+    15
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "raw bits -> double"
+  },
+  {
+   "c": "mhSin",
+   "file": "engine/ument.h",
+   "lines": [
+    17,
+    17
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "mhCos",
+   "file": "engine/ument.h",
+   "lines": [
+    19,
+    19
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "mhSqrt",
+   "file": "engine/ument.h",
+   "lines": [
+    21,
+    21
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "mhFloor",
+   "file": "engine/ument.h",
+   "lines": [
+    23,
+    23
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "mhCeilF",
+   "file": "engine/ument.h",
+   "lines": [
+    25,
+    25
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "mhCeil",
+   "file": "engine/ument.h",
+   "lines": [
+    27,
+    27
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "mhClamp",
+   "file": "engine/ument.h",
+   "lines": [
+    29,
+    29
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "MathHelper.clamp(double, double, double)"
+  },
+  {
+   "c": "fastInvSqrt",
+   "file": "engine/ument.h",
+   "lines": [
+    31,
+    34
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "mhAtan2",
+   "file": "engine/ument.h",
+   "lines": [
+    36,
+    51
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "wrapDeg",
+   "file": "engine/ument.h",
+   "lines": [
+    53,
+    53
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "jmin",
+   "file": "engine/ument.h",
+   "lines": [
+    57,
+    57
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "Java Math.min(double, double) incl. signed zeros"
+  },
+  {
+   "c": "jmax",
+   "file": "engine/ument.h",
+   "lines": [
+    59,
+    59
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "Java Math.max(double, double) incl. signed zeros"
+  },
+  {
+   "c": "bbMk",
+   "file": "engine/ument.h",
+   "lines": [
+    62,
+    65
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "bbOff",
+   "file": "engine/ument.h",
+   "lines": [
+    67,
+    67
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "bbExpand",
+   "file": "engine/ument.h",
+   "lines": [
+    69,
+    73
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "bbGrow",
+   "file": "engine/ument.h",
+   "lines": [
+    75,
+    75
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "bbUnion",
+   "file": "engine/ument.h",
+   "lines": [
+    77,
+    77
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "bbIntersect",
+   "file": "engine/ument.h",
+   "lines": [
+    79,
+    79
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "bbHits",
+   "file": "engine/ument.h",
+   "lines": [
+    81,
+    83
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "bbCalc",
+   "file": "engine/ument.h",
+   "lines": [
+    86,
+    92
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "boxRow",
+   "file": "engine/ument.h",
+   "lines": [
+    98,
+    110
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "packed state -> row of the boxes12.h table generated from the jar (matched by state string)"
+  },
+  {
+   "c": "addBox",
+   "file": "engine/ument.h",
+   "lines": [
+    114,
+    114
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "appends to a fixed-capacity box list (overflow -> 254)"
+  },
+  {
+   "c": "pistonTEBoxes",
+   "file": "engine/ument.h",
+   "lines": [
+    118,
+    132
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "stateBoxes",
+   "file": "engine/ument.h",
+   "lines": [
+    134,
+    149
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "posAt",
+   "file": "engine/ument.h",
+   "lines": [
+    151,
+    151
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "absolute BlockPos -> grid index"
+  },
+  {
+   "c": "chunkAdd",
+   "file": "engine/ument.h",
+   "lines": [
+    155,
+    158
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "entCmp",
+   "file": "engine/ument.h",
+   "lines": [
+    160,
+    163
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "order of Chunk entity lists: chunk x, chunk z, section, insertion (seq)"
+  },
+  {
+   "c": "isCart",
+   "file": "engine/ument.h",
+   "lines": [
+    165,
+    165
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "entity is one of the four minecart types"
+  },
+  {
+   "c": "entQuery",
+   "file": "engine/ument.h",
+   "lines": [
+    169,
+    185
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "collisionBoxes",
+   "file": "engine/ument.h",
+   "lines": [
+    189,
+    206
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "setPosition",
+   "file": "engine/ument.h",
+   "lines": [
+    210,
+    214
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "resetPositionToBB",
+   "file": "engine/ument.h",
+   "lines": [
+    216,
+    216
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "doBlockCollisions",
+   "file": "engine/ument.h",
+   "lines": [
+    219,
+    229
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "entFall",
+   "file": "engine/ument.h",
+   "lines": [
+    231,
+    234
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "entMove",
+   "file": "engine/ument.h",
+   "lines": [
+    237,
+    277
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "entNew",
+   "file": "engine/ument.h",
+   "lines": [
+    281,
+    286
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "allocates an entity record (fixed capacity, overflow -> 254)"
+  },
+  {
+   "c": "spawnEntity",
+   "file": "engine/ument.h",
+   "lines": [
+    288,
+    288
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "fallingBlockSpawn",
+   "file": "engine/ument.h",
+   "lines": [
+    290,
+    298
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "tntPrimeAt",
+   "file": "engine/ument.h",
+   "lines": [
+    300,
+    309
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "fallingUpdate",
+   "file": "engine/ument.h",
+   "lines": [
+    313,
+    345
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "tntUpdate",
+   "file": "engine/ument.h",
+   "lines": [
+    347,
+    356
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "cartSize",
+   "file": "engine/ument.h",
+   "lines": [
+    364,
+    364
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "calcRedstone",
+   "file": "engine/ument.h",
+   "lines": [
+    366,
+    371
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "cartMaxSpeed",
+   "file": "engine/ument.h",
+   "lines": [
+    375,
+    375
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "getAt",
+   "file": "engine/ument.h",
+   "lines": [
+    377,
+    377
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "block state at absolute coordinates (air outside y 0..255)"
+  },
+  {
+   "c": "cartGetPos",
+   "file": "engine/ument.h",
+   "lines": [
+    379,
+    396
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "cartApplyDrag",
+   "file": "engine/ument.h",
+   "lines": [
+    398,
+    412
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "cartMoveAlongTrack",
+   "file": "engine/ument.h",
+   "lines": [
+    414,
+    484
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "cartMoveDerailed",
+   "file": "engine/ument.h",
+   "lines": [
+    486,
+    493
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "vnorm",
+   "file": "engine/ument.h",
+   "lines": [
+    495,
+    495
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "Vec3d.normalize (MathHelper.sqrt, < 1.0E-4 -> zero)"
+  },
+  {
+   "c": "cartCollide",
+   "file": "engine/ument.h",
+   "lines": [
+    497,
+    526
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "hopperPull",
+   "file": "engine/ument.h",
+   "lines": [
+    528,
+    552
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "cartUpdate",
+   "file": "engine/ument.h",
+   "lines": [
+    554,
+    588
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "moveArea",
+   "file": "engine/ument.h",
+   "lines": [
+    592,
+    602
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "getMovement",
+   "file": "engine/ument.h",
+   "lines": [
+    604,
+    607
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "moveByPos",
+   "file": "engine/ument.h",
+   "lines": [
+    609,
+    613
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "pistonMoveEntities",
+   "file": "engine/ument.h",
+   "lines": [
+    615,
+    670
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "detectorHasCart",
+   "file": "engine/ument.h",
+   "lines": [
+    674,
+    678
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "entityPhase",
+   "file": "engine/ument.h",
+   "lines": [
+    682,
+    699
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "entReset",
+   "file": "engine/ument.h",
+   "lines": [
+    701,
+    701
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "empties the entity list for a new run"
+  },
+  {
+   "c": "entParse",
+   "file": "engine/ument.h",
+   "lines": [
+    708,
+    717
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "parses `entity ...` start lines (driver)"
+  },
+  {
+   "c": "entInit",
+   "file": "engine/ument.h",
+   "lines": [
+    721,
+    749
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "builds start-file entities with the same constructors as WSim"
+  },
+  {
+   "c": "hexd",
+   "file": "engine/ument.h",
+   "lines": [
+    751,
+    751
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "double -> raw bits in hex (trace)"
+  },
+  {
+   "c": "entDump",
+   "file": "engine/ument.h",
+   "lines": [
+    753,
+    769
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "trace lines of entities (driver)"
+  }
+ ]
+}

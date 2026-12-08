@@ -1,0 +1,156 @@
+{
+ "id": "MC1.12/Core_tnt",
+ "version": "1.12",
+ "name": "Core TNT for Minecraft 1.12.2: pistons, observers, rails, TNT, falling blocks, minecarts",
+ "status": "in progress",
+ "summary": "Fresh C transcription of the vanilla 1.12.2 code (recursive neighbour updates, observers, NextTickListEntry ticks, double-buffered block events, World tile-entity lists, pistons, rails, TNT, falling blocks, primed TNT, four minecart types, pistons moving entities on AxisAlignedBB lists). Checked tick by tick and bit-exactly against the REAL 1.12.2 server code running headless (oracle/WSim.java). Random values taken as 0 (TNT ignition angle [H]); explosions, anvil damage roll and multi-source hopper minecarts stop the run (253).",
+ "blocks": [
+  "air",
+  "sandstone",
+  "glass",
+  "cyan_glazed_terracotta",
+  "redstone_block",
+  "slime",
+  "observer",
+  "noteblock",
+  "redstone_lamp",
+  "lit_redstone_lamp",
+  "piston",
+  "sticky_piston",
+  "piston_head",
+  "piston_extension",
+  "iron_trapdoor",
+  "obsidian",
+  "sand",
+  "anvil",
+  "wooden_slab",
+  "double_wooden_slab",
+  "fence_gate",
+  "cobblestone_wall",
+  "rail",
+  "golden_rail",
+  "activator_rail",
+  "detector_rail",
+  "tnt",
+  "leaves"
+ ],
+ "features": [
+  {
+   "name": "Pistons / sticky pistons, slime, push limit 12, quasi-connectivity, block dropping on short pulses",
+   "supported": true,
+   "note": "BlockPistonBase / BlockPistonStructureHelper / TileEntityPiston"
+  },
+  {
+   "name": "Observers, scheduled ticks (NextTickListEntry), block events (double buffer), recursive neighbour updates",
+   "supported": true,
+   "note": "no shape updates exist in 1.12"
+  },
+  {
+   "name": "World tile-entity lists (pending / tickable / invalid TEs during the TE phase)",
+   "supported": true,
+   "note": "exact bookkeeping, incl. 1.12 quirks"
+  },
+  {
+   "name": "Note block (TileEntityNote), lamps, iron trapdoor",
+   "supported": true,
+   "note": "note blocks have a TE in 1.12: immovable, no block updates when played"
+  },
+  {
+   "name": "Rails: shapes, slopes, popping, powered / activator power search, detector rail",
+   "supported": true,
+   "note": ""
+  },
+  {
+   "name": "Wooden slab, fence gate, cobblestone wall (actual states), leaves (check_decay)",
+   "supported": true,
+   "note": "leaf decay needs random ticks (off)"
+  },
+  {
+   "name": "TNT block + primed TNT",
+   "supported": "partial",
+   "note": "ignition angle taken as 0 [H]; explosion -> 253"
+  },
+  {
+   "name": "Falling sand / anvil",
+   "supported": "partial",
+   "note": "anvil landing with damage > 0 -> 253 (unseeded entity Random)"
+  },
+  {
+   "name": "Minecarts: empty, chest, hopper, furnace",
+   "supported": "partial",
+   "note": "rails, boost, collisions, container fill drag, furnace push, hopper pulling from one container; no passengers / players / item entities; >= 2 hopper sources -> 253"
+  },
+  {
+   "name": "Pistons moving entities (moveCollidedEntities_new, slime bounce, base fix)",
+   "supported": true,
+   "note": ""
+  },
+  {
+   "name": "TNT duplication",
+   "supported": true,
+   "note": "emerges from the transcription: a moved powered rail notifies an unmoved powered TNT during doMove (tests/scenarios/tnt_duper)"
+  },
+  {
+   "name": "Redstone dust, repeaters, comparators, fluids, honey, coral",
+   "supported": false,
+   "note": "not in the block set (honey and coral do not exist in 1.12)"
+  }
+ ],
+ "limits": [
+  "Assumptions: randomTickSpeed 0, doTileDrops / doEntityDrops false (drops ignored), all chunks loaded and entities always ticking (the game stops entity ticking 300 gt after the last player left), no players / mobs / fluids, carpet code ignored (vanilla).",
+  "Random: every World.rand draw is 0 (no state effect except none found); PrimedTnt ignition angle (Math.random) taken as 0 [H].",
+  "Out of scope -> 253: TNT explosion (fuse 0), anvil landing with ceil(fallDistance - 1) > 0, hopper minecart with >= 2 source inventories, update recursion deeper than 4000.",
+  "Fixed C box (umcases 96^3) and capacities (4096 ticks, 1024 block events, 65536 TEs, 256 entities): overflow -> 254.",
+  "Validated against the real game code on generated scenarios only (not in a live client; the oracle world has no players)."
+ ],
+ "entry_points": [
+  {
+   "name": "umcases (drv_cases.c)",
+   "description": "umcases start.txt trigger.txt maxTicks: canonical per-tick trace (blocks, TEs, tickable TE list, pending ticks, entities), same format as oracle/WSim.java"
+  },
+  {
+   "name": "build.sh",
+   "description": "builds c/umcases"
+  },
+  {
+   "name": "tests/wsim_check.py",
+   "description": "C vs real 1.12.2 code (oracle WSim): cases (46 ai/testing/cases converted) and random scenarios (env HEAVY / FLOOR / ENTS select generators)"
+  },
+  {
+   "name": "tests/run_scenarios.py",
+   "description": "named behaviour scenarios (QC, short pulse, rail power line, TNT duper) with expectations, run on both C and Java"
+  },
+  {
+   "name": "oracle/run.sh",
+   "description": "runs a harness on the remapped vanilla jar (Java 8): WSim, DumpProps, DumpBoxes; --remap rebuilds the jar"
+  }
+ ],
+ "validation": [
+  "oracle WSim (real 1.12.2 server code): 53 runs of the 46 test cases (2 skipped: honey), 0 differences in 60 gt",
+  "random blocks 1500 + 1500 (cubes) + 1500 heavy rails/walls + 2000 floor scenarios: 0 differences",
+  "random entity scenarios 2000 x 60 gt: 0 differences (1211 stop early at an out-of-scope event and are compared up to it)",
+  "run_scenarios.py 5/5 (QC BUD, QC update, 1-gt pulse drop, 9-rail power limit + wall push, TNT duper)",
+  "mutation checks fail as expected: observer delay (15/200), rail power limit (targeted case), minecart drag (20/150)"
+ ],
+ "java_refs": "Fresh 1.12 transcription, no Lean model (\"_no_lean\"): every C function is linked directly to ai/Other_MC_version/src_1_12 lines (\"_java\", 125) or documented C-only (55); the 135 Lean refs (26.3) are marked none. javarefs.py: 0 unmapped, 0 errors, 0 unresolved ranges.",
+ "files": [
+  "c/build.sh",
+  "c/drv_cases.c",
+  "c/engine/umengine.h",
+  "c/engine/ument.h",
+  "c/engine/ument_types.h",
+  "c/engine/boxes12.h",
+  "oracle/run.sh",
+  "oracle/Remap.java",
+  "oracle/WSim.java",
+  "oracle/DumpProps.java",
+  "oracle/DumpBoxes.java",
+  "tests/wsim_check.py",
+  "tests/run_scenarios.py",
+  "java_refs_map.json",
+  "java_refs.json",
+  "SPEC.md"
+ ],
+ "derived_from": "MC26.3/Core_tnt",
+ "updated": "2026-12-07"
+}

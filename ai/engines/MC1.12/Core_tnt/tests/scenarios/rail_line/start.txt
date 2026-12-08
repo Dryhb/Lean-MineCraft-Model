@@ -1,0 +1,28 @@
+# 12 golden rails powered from x = -1: power reaches 9 rails (limit 8 after the first) [BlockRailPowered:37-151]; a sticky piston pushes a wall (stored actual state)
+0 100 0 sandstone
+0 101 0 golden_rail shape=east_west
+1 100 0 sandstone
+1 101 0 golden_rail shape=east_west
+2 100 0 sandstone
+2 101 0 golden_rail shape=east_west
+3 100 0 sandstone
+3 101 0 golden_rail shape=east_west
+4 100 0 sandstone
+4 101 0 golden_rail shape=east_west
+5 100 0 sandstone
+5 101 0 golden_rail shape=east_west
+6 100 0 sandstone
+6 101 0 golden_rail shape=east_west
+7 100 0 sandstone
+7 101 0 golden_rail shape=east_west
+8 100 0 sandstone
+8 101 0 golden_rail shape=east_west
+9 100 0 sandstone
+9 101 0 golden_rail shape=east_west
+10 100 0 sandstone
+10 101 0 golden_rail shape=east_west
+11 100 0 sandstone
+11 101 0 golden_rail shape=east_west
+4 101 1 cobblestone_wall
+4 101 2 cobblestone_wall
+3 101 1 sticky_piston facing=east

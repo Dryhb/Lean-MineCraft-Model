@@ -1,0 +1,3465 @@
+{
+ "_doc": "Lean [Class:lines] occurrence -> C anchors in c/engine/*.h. Format: ai/engines/tools/javarefs.py docstring.",
+ "Basic.lean:7 Direction:35-40": [
+  {
+   "at": "enum { D_DOWN, D_UP",
+   "label": "Direction enum order D,U,N,S,W,E"
+  }
+ ],
+ "Basic.lean:19 Direction:35-40": [
+  {
+   "at": "static const int32_t OFF[6]",
+   "label": "(dx, dy, dz) as box-index offsets"
+  }
+ ],
+ "Basic.lean:27 Direction:35-40": [
+  {
+   "at": "enum { D_DOWN, D_UP",
+   "label": "get3DDataValue = the enum value"
+  }
+ ],
+ "Basic.lean:31 Direction:62": [
+  {
+   "fn": "triggerEvent",
+   "at": "(b1 & 7) % 6"
+  }
+ ],
+ "Basic.lean:36 Direction:35-40": [
+  {
+   "fn": "dirLoop",
+   "at": "int d = di;"
+  },
+  {
+   "fn": "directSignalTo",
+   "at": "for (int d = 0; d < 6; d++)"
+  },
+  {
+   "fn": "hasNeighborSignal",
+   "at": "for (int d = 0; d < 6; d++)"
+  }
+ ],
+ "Basic.lean:41 NeighborUpdater:18": [
+  {
+   "at": "UPDATE_ORDER[6] ="
+  }
+ ],
+ "Basic.lean:44 BlockBehaviour:85-87": [
+  {
+   "at": "SHAPE_ORDER[6] ="
+  }
+ ],
+ "Basic.lean:67 Vec3i:53-55": [
+  {
+   "fn": "bucket",
+   "at": "uint32_t h ="
+  }
+ ],
+ "Block.lean:3 BlockBehaviour:1022-1030": [
+  {
+   "fn": "pushReaction"
+  },
+  {
+   "fn": "instrument"
+  },
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:9 NoteBlockInstrument:9-35": [
+  {
+   "at": "enum { I_HARP"
+  }
+ ],
+ "Block.lean:17 NoteBlockInstrument:63-65": [
+  {
+   "fn": "noteInstrument",
+   "at": "(void)instrument(get(s, rel(p, D_UP, 1)))"
+  }
+ ],
+ "Block.lean:37 ObserverBlock:24-27": [
+  {
+   "at": "static inline BS OBS(",
+   "label": "observer state (facing, powered)"
+  }
+ ],
+ "Block.lean:38 NoteBlock:42-45": [
+  {
+   "at": "static inline BS NOTE(",
+   "label": "note block state (instrument, note, powered)"
+  }
+ ],
+ "Block.lean:39 RedstoneLampBlock:18-21": [
+  {
+   "at": "static inline BS LAMP(",
+   "label": "lamp state (lit)"
+  }
+ ],
+ "Block.lean:55 Blocks:66,4249-4251": [
+  {
+   "fn": "isAirB"
+  }
+ ],
+ "Block.lean:63 BlockBehaviour:1022": [
+  {
+   "fn": "pushReaction",
+   "at": "PR_PUSHPULL;"
+  }
+ ],
+ "Block.lean:64 Blocks:5661-5668": [
+  {
+   "fn": "pushReaction",
+   "at": "PR_PUSHPULL;"
+  },
+  {
+   "fn": "isPushable",
+   "at": "if (TY(st) == T_PISTON)"
+  }
+ ],
+ "Block.lean:64 Blocks:869-873": [
+  {
+   "fn": "pushReaction",
+   "at": "PR_PUSHPULL;"
+  }
+ ],
+ "Block.lean:64 Blocks:3780": [
+  {
+   "fn": "pushReaction",
+   "at": "PR_PUSHPULL;"
+  }
+ ],
+ "Block.lean:70 Blocks:891-897": [
+  {
+   "fn": "isPushable",
+   "at": "if (TY(st) == T_MOVING) return 0;"
+  }
+ ],
+ "Block.lean:80 BlockBehaviour:1030": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:81 Blocks:675": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:81 Blocks:2973": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:81 Blocks:3762": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:81 Blocks:5665": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:82 Blocks:891-902": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:82 HoneyBlock:29,40": [
+  {
+   "fn": "conductor"
+  }
+ ],
+ "Block.lean:88 ObserverBlock:108-111": [
+  {
+   "fn": "signalB",
+   "at": "if (TY(b) == T_OBS)",
+   "label": "getSignal: observer"
+  }
+ ],
+ "Block.lean:88 PoweredBlock:19-21": [
+  {
+   "fn": "signalB",
+   "at": "return TY(b) == T_RSB ? 15 : 0;"
+  }
+ ],
+ "Block.lean:88 BlockBehaviour:367-369": [
+  {
+   "fn": "signalB",
+   "at": "return TY(b) == T_RSB ? 15 : 0;"
+  }
+ ],
+ "Block.lean:95 ObserverBlock:103-106": [
+  {
+   "fn": "directSignalB"
+  }
+ ],
+ "Block.lean:95 BlockBehaviour:380-382": [
+  {
+   "fn": "directSignalB"
+  }
+ ],
+ "Block.lean:101 BlockBehaviour:1024": [
+  {
+   "fn": "instrument",
+   "at": "default: return I_HARP;"
+  }
+ ],
+ "Block.lean:102 Blocks:670": [
+  {
+   "fn": "instrument",
+   "at": "case T_GLASS: return I_HAT;"
+  }
+ ],
+ "Block.lean:102 Blocks:698": [
+  {
+   "fn": "instrument",
+   "at": "case T_GLASS: return I_HAT;"
+  }
+ ],
+ "Block.lean:102 Blocks:711": [
+  {
+   "fn": "instrument",
+   "at": "case T_NOTE: return I_BASS;"
+  }
+ ],
+ "Block.lean:103 Blocks:3759": [
+  {
+   "fn": "instrument",
+   "at": "case T_GLASS: return I_HAT;"
+  }
+ ],
+ "Block.lean:103 Blocks:3777": [
+  {
+   "fn": "instrument",
+   "at": "case T_GLASS: return I_HAT;"
+  }
+ ],
+ "State.lean:8 PistonMovingBlockEntity:38-65": [
+  {
+   "at": "typedef struct { Pos pos; BS cached, moved;"
+  }
+ ],
+ "State.lean:41 CollectingNeighborUpdater:114-215": [
+  {
+   "at": "enum { U_SIMPLE, U_MULTI, U_SHAPE, U_FULL };",
+   "to": "#define ULIMIT(u)"
+  }
+ ],
+ "State.lean:86 Level:353-360": [
+  {
+   "fn": "get"
+  }
+ ],
+ "State.lean:92 SignalGetter:17-46": [
+  {
+   "fn": "directSignalTo"
+  }
+ ],
+ "State.lean:96 SignalGetter:65-69": [
+  {
+   "fn": "signalAt"
+  }
+ ],
+ "State.lean:103 SignalGetter:76-88": [
+  {
+   "fn": "hasNeighborSignal"
+  }
+ ],
+ "State.lean:107 PistonBaseBlock:116-136": [
+  {
+   "fn": "pistonSignal"
+  }
+ ],
+ "State.lean:113 PistonBaseBlock:213-255": [
+  {
+   "fn": "isPushable"
+  }
+ ],
+ "State.lean:115 PistonBaseBlock:218-229": {
+  "none": "height/world-border checks removed (Lean: world = Z^3; C: box overflow -> code 254 instead)"
+ },
+ "State.lean:127 PistonHeadBlock:57-60": [
+  {
+   "fn": "fittingBase"
+  }
+ ],
+ "State.lean:133 PistonHeadBlock:99-102": [
+  {
+   "fn": "headSurvives"
+  }
+ ],
+ "State.lean:139 NoteBlock:47-56": [
+  {
+   "fn": "noteInstrument"
+  }
+ ],
+ "Resolver.lean:2 PistonStructureResolver:12-204": [
+  {
+   "at": "--- Resolver */",
+   "until": "--- HashOrder */"
+  }
+ ],
+ "Resolver.lean:11 PistonStructureResolver:64-66": [
+  {
+   "fn": "isStickyB"
+  }
+ ],
+ "Resolver.lean:16 PistonStructureResolver:68-74": [
+  {
+   "fn": "canStick"
+  }
+ ],
+ "Resolver.lean:33 PistonStructureResolver:164-175": [
+  {
+   "fn": "reorder"
+  },
+  {
+   "fn": "forward",
+   "at": "reorder(r, blocksAdded, cp)"
+  }
+ ],
+ "Resolver.lean:46 PistonStructureResolver:99-113": [
+  {
+   "fn": "stickyChain"
+  }
+ ],
+ "Resolver.lean:62 PistonStructureResolver:76-162": [
+  {
+   "fn": "addBlockLine"
+  }
+ ],
+ "Resolver.lean:80 PistonStructureResolver:122-161": [
+  {
+   "fn": "forward"
+  }
+ ],
+ "Resolver.lean:113 PistonStructureResolver:177-191": [
+  {
+   "fn": "addBranching"
+  },
+  {
+   "fn": "dirLoop"
+  }
+ ],
+ "Resolver.lean:133 PistonStructureResolver:53-58": [
+  {
+   "fn": "resolveLoop"
+  }
+ ],
+ "Resolver.lean:149 PistonStructureResolver:23-35": [
+  {
+   "fn": "resolve",
+   "at": "RCtx c = {",
+   "to": "Pos start ="
+  }
+ ],
+ "Resolver.lean:153 PistonStructureResolver:37-62": [
+  {
+   "fn": "resolve"
+  }
+ ],
+ "HashOrder.lean:3 PistonBaseBlock:268-276,300-316,320-332": [
+  {
+   "fn": "hmIterOrder"
+  },
+  {
+   "fn": "moveBlocks",
+   "at": "int m = hmIterOrder(",
+   "to": "updateNeighbourShapes(s, n, AIR, r.push[order[i]]"
+  }
+ ],
+ "Engine.lean:35 ScheduledTickAccess:21-23": [
+  {
+   "fn": "scheduleTick"
+  }
+ ],
+ "Engine.lean:35 LevelAccessor:36-38": [
+  {
+   "fn": "scheduleTick",
+   "at": "STick k = {"
+  }
+ ],
+ "Engine.lean:36 Level:1090-1092": [
+  {
+   "fn": "scheduleTick",
+   "at": "int sub = s->subTick++;"
+  }
+ ],
+ "Engine.lean:37 LevelChunkTicks:53-57": [
+  {
+   "fn": "scheduleTick",
+   "at": "int acc = !hasTick(s, p, t);"
+  },
+  {
+   "fn": "scheduleTick",
+   "at": "if (acc) {",
+   "to": "s->ticks[s->nticks++] = k;"
+  }
+ ],
+ "Engine.lean:45 ServerLevel:1266-1268": [
+  {
+   "fn": "blockEvent"
+  }
+ ],
+ "Engine.lean:56 Level:691-699": [
+  {
+   "fn": "getBE"
+  }
+ ],
+ "Engine.lean:56 LevelChunk:371-396": [
+  {
+   "fn": "getBE",
+   "at": "int id = cget(s, p)->be;",
+   "to": "return id;"
+  }
+ ],
+ "Engine.lean:58 MovingPistonBlock:47-49": [
+  {
+   "fn": "getBE",
+   "at": "if (id < 0) return -1;"
+  }
+ ],
+ "Engine.lean:69 LevelChunk:506-511": [
+  {
+   "fn": "removeTicker"
+  }
+ ],
+ "Engine.lean:75 Level:708-712": [
+  {
+   "fn": "removeBlockEntity"
+  }
+ ],
+ "Engine.lean:75 LevelChunk:475-489": [
+  {
+   "fn": "removeBlockEntity"
+  }
+ ],
+ "Engine.lean:85 LevelChunk:721-741": [
+  {
+   "fn": "updateTicker"
+  }
+ ],
+ "Engine.lean:91 MovingPistonBlock:63-66": [
+  {
+   "fn": "updateTicker",
+   "at": "if (TY(be->cached) == T_MOVING) {"
+  }
+ ],
+ "Engine.lean:102 PistonMovingBlockEntity:52-65": [
+  {
+   "fn": "newBE"
+  }
+ ],
+ "Engine.lean:109 Level:701-706": [
+  {
+   "fn": "setBlockEntity"
+  }
+ ],
+ "Engine.lean:109 LevelChunk:398-408": [
+  {
+   "fn": "setBlockEntity",
+   "at": "updateTicker(s, id);"
+  }
+ ],
+ "Engine.lean:110 LevelChunk:425-454": [
+  {
+   "fn": "setBlockEntity",
+   "at": "if (hasBE(st)) {",
+   "to": "if (prev >= 0 && prev != id)"
+  }
+ ],
+ "Engine.lean:125 PistonHeadBlock:83-96": [
+  {
+   "fn": "updateShape",
+   "at": "case T_HEAD:",
+   "until": "case T_NOTE:"
+  }
+ ],
+ "Engine.lean:126 ObserverBlock:56-78": [
+  {
+   "fn": "updateShape",
+   "at": "case T_OBS:",
+   "until": "case T_HEAD:"
+  }
+ ],
+ "Engine.lean:126 NoteBlock:63-78": [
+  {
+   "fn": "updateShape",
+   "at": "case T_NOTE:",
+   "until": "default: return st;"
+  }
+ ],
+ "Engine.lean:139 Block:194-204": [
+  {
+   "fn": "updateFromNeighbourShapes"
+  }
+ ],
+ "Engine.lean:145 NoteBlock:94-99": [
+  {
+   "fn": "playNote"
+  }
+ ],
+ "Engine.lean:157 Level:216-262": [
+  {
+   "fn": "setBlock"
+  }
+ ],
+ "Engine.lean:170 LevelChunk:271-354": [
+  {
+   "fn": "chunkSet"
+  }
+ ],
+ "Engine.lean:182 PistonMovingBlockEntity:283-285": [
+  {
+   "fn": "chunkSet",
+   "at": "if (!bit(flags, 256))"
+  }
+ ],
+ "Engine.lean:194 PistonBaseBlock:79-86": [
+  {
+   "fn": "onPlace",
+   "at": "if (TY(st) == T_PISTON) {",
+   "to": "checkIfExtend(s, n, p, st);"
+  }
+ ],
+ "Engine.lean:194 ObserverBlock:113-122": [
+  {
+   "fn": "onPlace",
+   "at": "} else if (TY(st) == T_OBS && B1(st)) {",
+   "to": "updateNeighborsInFront(s, n, p, ns);"
+  }
+ ],
+ "Engine.lean:209 ObserverBlock:124-129": [
+  {
+   "fn": "affectRemoval",
+   "at": "if (TY(st) == T_OBS && B1(st)) {",
+   "to": "if (hasTick(s, p, T_OBS))"
+  }
+ ],
+ "Engine.lean:209 PistonHeadBlock:74-80": [
+  {
+   "fn": "affectRemoval",
+   "at": "} else if (TY(st) == T_HEAD) {",
+   "to": "destroyBlock(s, n, bp, 1, 512);"
+  }
+ ],
+ "Engine.lean:221 NeighborUpdater:61-93": [
+  {
+   "fn": "neighborChanged"
+  }
+ ],
+ "Engine.lean:222 PistonBaseBlock:70-77": [
+  {
+   "fn": "neighborChanged",
+   "at": "case T_PISTON:"
+  }
+ ],
+ "Engine.lean:222 PistonHeadBlock:104-113": [
+  {
+   "fn": "neighborChanged",
+   "at": "case T_HEAD:"
+  }
+ ],
+ "Engine.lean:222 RedstoneLampBlock:28-42": [
+  {
+   "fn": "neighborChanged",
+   "at": "case T_LAMP:",
+   "until": "case T_NOTE:"
+  }
+ ],
+ "Engine.lean:223 NoteBlock:80-92": [
+  {
+   "fn": "neighborChanged",
+   "at": "case T_NOTE:",
+   "until": "case T_TRAP:"
+  }
+ ],
+ "Engine.lean:223 BlockBehaviour:155-158": [
+  {
+   "fn": "neighborChanged",
+   "at": "default: break;"
+  }
+ ],
+ "Engine.lean:246 Block:212-229": [
+  {
+   "fn": "updateOrDestroy"
+  }
+ ],
+ "Engine.lean:254 Level:274-293": [
+  {
+   "fn": "destroyBlock"
+  }
+ ],
+ "Engine.lean:261 ServerLevel:1176-1183": [
+  {
+   "fn": "updateNeighborsAt"
+  }
+ ],
+ "Engine.lean:266 BlockBehaviour:735-742": [
+  {
+   "fn": "updateNeighbourShapes"
+  }
+ ],
+ "Engine.lean:266 Level:320-329": [
+  {
+   "fn": "updateNeighbourShapes",
+   "at": "addAndRun(s, n, uShape("
+  }
+ ],
+ "Engine.lean:272 CollectingNeighborUpdater:68-85": [
+  {
+   "fn": "addAndRun"
+  }
+ ],
+ "Engine.lean:284 CollectingNeighborUpdater:87-112": [
+  {
+   "fn": "runUpdates"
+  }
+ ],
+ "Engine.lean:297 CollectingNeighborUpdater:95-105": [
+  {
+   "fn": "innerRun"
+  }
+ ],
+ "Engine.lean:311 CollectingNeighborUpdater:147-169,192-194,205-208": [
+  {
+   "fn": "runNext",
+   "at": "case U_MULTI: {",
+   "to": "return next < 6; }",
+   "show": "CollectingNeighborUpdater:147-169",
+   "label": "MultiNeighborUpdate.runNext"
+  },
+  {
+   "fn": "runNext",
+   "at": "default: {",
+   "to": "return 0; }",
+   "show": "CollectingNeighborUpdater:192-194",
+   "label": "ShapeUpdate.runNext"
+  },
+  {
+   "fn": "runNext",
+   "at": "case U_SIMPLE:",
+   "show": "CollectingNeighborUpdater:205-208",
+   "label": "SimpleNeighborUpdate.runNext"
+  }
+ ],
+ "Engine.lean:326 NeighborUpdater:36-59": [
+  {
+   "fn": "runNext",
+   "at": "BS cur = get(s, u->p);",
+   "to": "updateOrDestroy(s, n, cur, nw"
+  }
+ ],
+ "Engine.lean:332 ObserverBlock:80-86": [
+  {
+   "fn": "updateNeighborsInFront"
+  }
+ ],
+ "Engine.lean:341 PistonBaseBlock:93-114": [
+  {
+   "fn": "checkIfExtend"
+  }
+ ],
+ "Engine.lean:371 PistonBaseBlock:139-211": [
+  {
+   "fn": "triggerEvent",
+   "at": "if (TY(st) == T_PISTON) {",
+   "until": "if (TY(st) == T_NOTE) return 1;"
+  }
+ ],
+ "Engine.lean:372 NoteBlock:140-168": [
+  {
+   "fn": "triggerEvent",
+   "at": "if (TY(st) == T_NOTE) return 1;"
+  }
+ ],
+ "Engine.lean:372 BaseEntityBlock:19-23": [
+  {
+   "fn": "triggerEvent",
+   "at": "if (TY(st) == T_MOVING) { (void)getBE"
+  }
+ ],
+ "Engine.lean:373 BlockBehaviour:214": [
+  {
+   "fn": "triggerEvent",
+   "at": "return 0;",
+   "nth": -1
+  }
+ ],
+ "Engine.lean:417 Level:268-271": [
+  {
+   "fn": "triggerEvent",
+   "at": "setBlock(s, n, rel(p, dir, 1), AIR, 3, 512);",
+   "nth": 0
+  },
+  {
+   "fn": "triggerEvent",
+   "at": "setBlock(s, n, rel(p, dir, 1), AIR, 3, 512);",
+   "nth": 1
+  }
+ ],
+ "Engine.lean:427 PistonBaseBlock:257-357": [
+  {
+   "fn": "moveBlocks"
+  }
+ ],
+ "Engine.lean:487 PistonMovingBlockEntity:259-280": [
+  {
+   "fn": "beFinalTick"
+  }
+ ],
+ "Engine.lean:504 PistonMovingBlockEntity:291-324": [
+  {
+   "fn": "beTick"
+  }
+ ],
+ "Engine.lean:527 ServerLevel:829-834": [
+  {
+   "fn": "blockTick"
+  }
+ ],
+ "Engine.lean:527 ObserverBlock:44-54": [
+  {
+   "fn": "blockTick",
+   "at": "if (TY(st) == T_OBS) {",
+   "to": "updateNeighborsInFront(s, n, p, st);"
+  }
+ ],
+ "Engine.lean:528 RedstoneLampBlock:44-49": [
+  {
+   "fn": "blockTick",
+   "at": "} else if (st == LAMP(1)) {",
+   "to": "if (!hasNeighborSignal(s, p))"
+  }
+ ],
+ "Tick.lean:2 ServerLevel:363-478": [
+  {
+   "fn": "serverTick"
+  }
+ ],
+ "Tick.lean:10 LevelTicks:81-91": [
+  {
+   "fn": "blockTicksPhase"
+  }
+ ],
+ "Tick.lean:22 ServerLevel:1270-1295": [
+  {
+   "fn": "runBlockEvents"
+  }
+ ],
+ "Tick.lean:22 ServerLevel:1297-1300": [
+  {
+   "fn": "runBlockEvents",
+   "at": "if (btype(st) == e.type) triggerEvent"
+  }
+ ],
+ "Tick.lean:35 LevelChunk:757-787": [
+  {
+   "fn": "tickBlockEntities",
+   "at": "int w = s->tickers[i];",
+   "to": "s->tickers[kept++] = w;"
+  }
+ ],
+ "Tick.lean:39 LevelChunk:414-421": [
+  {
+   "fn": "tickBlockEntities",
+   "at": "if (!be->removed && be->hasLevel"
+  }
+ ],
+ "Tick.lean:44 Level:527-547": [
+  {
+   "fn": "tickBlockEntities"
+  }
+ ],
+ "Block.lean:40 PistonBaseBlock": {
+  "lines": "44,370-372",
+  "c": [
+   {
+    "at": "static inline BS PISTON(",
+    "label": "piston / sticky piston state (FACING, EXTENDED; sticky = STICKY_PISTON block)"
+   }
+  ]
+ },
+ "Block.lean:41 PistonHeadBlock": {
+  "lines": "35-36,131-133",
+  "c": [
+   {
+    "at": "static inline BS HEAD(",
+    "label": "piston head state (FACING, TYPE, SHORT)"
+   }
+  ]
+ },
+ "Block.lean:42 MovingPistonBlock": {
+  "lines": "38-39,130-132",
+  "c": [
+   {
+    "at": "static inline BS MOVING(",
+    "label": "moving piston state (FACING, TYPE)"
+   }
+  ]
+ },
+ "Block.lean:43 TrapDoorBlock": {
+  "lines": "39-42,155-157",
+  "c": [
+   {
+    "at": "static inline BS TRAP(",
+    "label": "iron trapdoor state (FACING, HALF, OPEN, POWERED; no WATERLOGGED)"
+   }
+  ]
+ },
+ "State.lean:24 ScheduledTick": {
+  "lines": "8",
+  "c": [
+   {
+    "at": "} STick;",
+    "label": "ScheduledTick record (type, pos, triggerTick, subTickOrder)"
+   }
+  ]
+ },
+ "State.lean:24 TickPriority": {
+  "lines": "9",
+  "c": [
+   {
+    "at": "} STick;",
+    "label": "priority NORMAL = 0 for every tick here (not stored)"
+   }
+  ]
+ },
+ "State.lean:33 BlockEventData": {
+  "lines": "6",
+  "c": [
+   {
+    "at": "} BEvent;",
+    "label": "BlockEventData record (pos, block, paramA, paramB), value equality"
+   }
+  ]
+ },
+ "Engine.lean:241 TrapDoorBlock neighborChanged": {
+  "lines": "116-132",
+  "c": [
+   {
+    "fn": "neighborChanged",
+    "at": "case T_TRAP:",
+    "until": "case T_GATE: {",
+    "label": "iron trapdoor neighborChanged (sound and waterlogging omitted)"
+   }
+  ]
+ },
+ "_c_only": {
+  "peq": "position equality; grid indices of one box are equal iff the BlockPos are equal (box origin fixed for a run)",
+  "mk": "packs a block state in 32 bits (type 4 | facing 3 | three booleans | instrument 2 | note 5); injective on the model's states, so BS == BS is BlockState equality",
+  "OBS": "packed observer[facing, powered]",
+  "NOTE": "packed note_block[instrument, note, powered]",
+  "LAMP": "packed redstone_lamp[lit]",
+  "PISTON": "packed piston / sticky_piston[facing, extended]",
+  "HEAD": "packed piston_head[facing, short, type]",
+  "MOVING": "packed moving_piston[facing, type]",
+  "TRAP": "packed iron_trapdoor[facing, half, open, powered]",
+  "toP3": "grid index -> absolute BlockPos (x fastest, then z, then y, from the box origin)",
+  "inner": "true iff the cell is at least MG = 6 cells from every box face; the engine reads at most 3 cells beyond a written cell, so every cell it reads outside the inner region is AIR, as in the empty world around the machine",
+  "toIx": "absolute BlockPos -> grid index; a position outside the inner region stops the run with 254 (C capacity limit, not a game outcome)",
+  "cmut": "cell access for a write; records the cell in the touched list (reset, snapshots); a write outside the inner region stops the run with 254",
+  "bucket": "bucket of a BlockPos key in a java.util.HashMap of capacity cap: Vec3i.hashCode, spread h ^ (h >>> 16), index mod cap (= (cap-1) & hash for the power-of-two capacities used); feeds hmIterOrder",
+  "lput": "appends one entry to the change log (test-case mode only, LOGON); no effect on the simulation",
+  "bsStr": "prints a packed state as a block-state string, e.g. piston[extended=false,facing=north] (logs, S mode); no effect on the simulation",
+  "uSimple": "packs a SimpleNeighborUpdate (pos, source block) into an 8-byte queue entry",
+  "uMulti": "packs a MultiNeighborUpdate (pos, source block, skipped direction, next index in UPDATE_ORDER) into an 8-byte queue entry",
+  "uShape": "packs a ShapeUpdate (pos, direction, flags, limit) into an 8-byte queue entry; flags or limit >= 1024 stops the run with 254",
+  "resetSt": "empties the state for a new run (touched cells back to AIR; no ticks, events, block entities or queued updates; gameTime 0) at a new box origin",
+  "mix64": "64-bit FNV-style mixing step of the snapshot hash pre-filter; a collision only costs an exact comparison (snapEq), never a wrong outcome",
+  "takeSnap": "snapshot for repeat detection as in BruteMain.simulate: non-air cells relative to their min corner with the live block entity (progress, dir, extending), plus pending ticks relative to that corner and to gameTime; returns 0 when the pool is full (-> 254)",
+  "snapEq": "exact equality of two snapshots (same tick list in order, same cell set): same machine state up to translation",
+  "um_classify": "outcome loop of BruteMain.simulate: dead when nothing is pending, 250 repeat shifted (flying machine), 251 repeat in place, 252 undecided at tmax, or the driver's win code; same bytes as umbrute on every checked run",
+  "now": "wall-clock seconds for timing reports; no effect on the simulation",
+  "mkx": "packs a block state with the 9-bit extra field (note: instrument + note; wall sides; rail shape; slab type)",
+  "ANVIL": "packed anvil[facing]",
+  "SLAB": "packed oak_slab[type] (waterlogged always false, C5)",
+  "GATE": "packed oak_fence_gate[facing, in_wall, open, powered]",
+  "WALL": "packed cobblestone_wall[up, north, east, south, west]",
+  "RAILB": "packed rail / powered / activator / detector rail [shape (, powered)]",
+  "bx": "writes one box of a shape (1/16 block units)",
+  "rotPt": "turns a point of a NORTH-based shape to another facing (rotateAll / rotateHorizontal sense inferred, see the Shapes comment)",
+  "rotBoxes": "turns boxes of a NORTH-based shape to another facing, keeping min <= max",
+  "faceOf": "VoxelShape.getFaceShape: the boxes crossing the slice just inside the face, rasterised on the 16 x 16 face grid; parts outside the cell set `out`",
+  "entBS": "Level.getBlockState at an absolute position; outside the C box the world is empty (AIR)",
+  "entCheckBox": "blockPosition must stay MG cells inside the box (the engine reads a few cells around it), else 254",
+  "entCompact": "drops removed entities from the array (creation order kept); after the BE phase",
+  "entIx": "grid index of an absolute position inside the box (-1 outside)",
+  "esetAdd": "add to the seen-position set of forEachBlockIntersectedBetween (a HashSet in Java); returns 1 if new",
+  "isCart": "the four minecart types (AbstractMinecart subclasses of the model)",
+  "igcd": "integer gcd (index merger sizes)",
+  "imax": "integer max",
+  "imin": "integer min",
+  "jmin": "java.lang.Math.min(double, double): NaN first, then the signed-zero rule",
+  "jmax": "java.lang.Math.max(double, double): NaN first, then the signed-zero rule",
+  "jround": "java.lang.Math.round(double) (JDK bit algorithm)",
+  "vl_equals": "fastutil DoubleList.equals: same size and element-wise ==",
+  "vs_copy": "copies the used part of a VS",
+  "vs_setEmpty": "Shapes.empty() as a VS value",
+  "vs_firstFull": "first full cell index along an axis (BitSetDiscreteVoxelShape bounds field xMin..)",
+  "vs_lastFull": "last full cell index + 1 along an axis (bounds field xMax..)",
+  "vs_list": "coordinate list view of a VS axis (DoubleList: values, size, CubePointRange flag), moved by off",
+  "vs_slab": "collideX cell test: any full cell in a slab of the moving box (AxisCycle mapping)",
+  "vs_zrange": "bit mask of z cells [lo, hi)",
+  "vsh_add": "shape-table hash insert (BS -> table index)",
+  "vsh_init": "builds the BS -> shape-table hash from every state the constructors produce, matched by bsStr",
+  "vsh_find": "BSH_KEYS index of a state (-1 if not in the table)"
+ },
+ "_java": [
+  {
+   "java": "Blocks:297-301",
+   "label": "SAND registration (instrument SNARE)",
+   "c": [
+    {
+     "at": "#define FSAND"
+    },
+    {
+     "fn": "instrument",
+     "at": "case T_FSAND: return I_SNARE;"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:2912-2921",
+   "label": "ANVIL registration (pushReaction IMMOVEABLE)",
+   "c": [
+    {
+     "at": "static inline BS ANVIL("
+    },
+    {
+     "fn": "pushReaction",
+     "at": "PR_IMMOVEABLE"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:3237",
+   "label": "OAK_SLAB = registerSlab(OAK_PLANKS): legacy copy, instrument BASS",
+   "c": [
+    {
+     "at": "static inline BS SLAB("
+    },
+    {
+     "fn": "instrument",
+     "at": "case T_GATE: case T_SLAB: return I_BASS;"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:2565-2574",
+   "label": "OAK_FENCE_GATE registration (instrument BASS)",
+   "c": [
+    {
+     "at": "static inline BS GATE("
+    }
+   ]
+  },
+  {
+   "java": "Blocks:2784",
+   "label": "COBBLESTONE_WALL = registerWall(COBBLESTONE): legacy copy, instrument BASEDRUM",
+   "c": [
+    {
+     "at": "static inline BS WALL("
+    },
+    {
+     "fn": "instrument",
+     "at": "case T_WALL: return I_BASEDRUM;"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:1509-1511",
+   "label": "RAIL registration (noCollision)",
+   "c": [
+    {
+     "at": "static inline BS RAILB("
+    }
+   ]
+  },
+  {
+   "java": "Blocks:738-743",
+   "label": "POWERED_RAIL, DETECTOR_RAIL registrations (noCollision)",
+   "c": [
+    {
+     "at": "static inline BS RAILB("
+    }
+   ]
+  },
+  {
+   "java": "Blocks:3004-3006",
+   "label": "ACTIVATOR_RAIL registration (noCollision)",
+   "c": [
+    {
+     "at": "static inline BS RAILB("
+    }
+   ]
+  },
+  {
+   "java": "RailShape:6-15",
+   "label": "RailShape values in order",
+   "c": [
+    {
+     "at": "enum { RS_NS, RS_EW"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:44-46",
+   "label": "DetectorRailBlock.ownSignal",
+   "c": [
+    {
+     "fn": "signalB",
+     "at": "if (TY(b) == T_DRAIL)"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:67-73",
+   "label": "DetectorRailBlock.getDirectSignal",
+   "c": [
+    {
+     "fn": "directSignalB",
+     "at": "if (TY(b) == T_DRAIL)"
+    }
+   ]
+  },
+  {
+   "java": "BlockBehaviour:285-287",
+   "label": "getBlockSupportShape default = collision shape",
+   "c": [
+    {
+     "fn": "supportShape"
+    }
+   ]
+  },
+  {
+   "java": "FenceGateBlock:89-92",
+   "label": "FenceGateBlock.getBlockSupportShape",
+   "c": [
+    {
+     "fn": "supportShape",
+     "at": "if (TY(st) == T_GATE)"
+    }
+   ]
+  },
+  {
+   "java": "SupportType:12-17",
+   "label": "SupportType.FULL",
+   "c": [
+    {
+     "fn": "sturdyFull"
+    },
+    {
+     "fn": "faceFull"
+    }
+   ]
+  },
+  {
+   "java": "SupportType:26-33",
+   "label": "SupportType.RIGID",
+   "c": [
+    {
+     "fn": "sturdyRigid"
+    }
+   ]
+  },
+  {
+   "java": "BaseRailBlock:55-57",
+   "label": "BaseRailBlock.canSurvive = canSupportRigidBlock(below)",
+   "c": [
+    {
+     "fn": "canSupportRigid"
+    },
+    {
+     "fn": "detectorCheckPressed",
+     "at": "if (!canSupportRigid(s, rel(p, D_DOWN, 1))"
+    }
+   ]
+  },
+  {
+   "java": "PistonMovingBlockEntity:347-375",
+   "label": "PistonMovingBlockEntity.getCollisionShape",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "case T_MOVING: {",
+     "to": "return n + k; }"
+    }
+   ]
+  },
+  {
+   "java": "MovingPistonBlock:100-103",
+   "label": "MovingPistonBlock.getCollisionShape (via the block entity)",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "int id = getBE(s, p);"
+    }
+   ]
+  },
+  {
+   "java": "PistonBaseBlock:59-61",
+   "label": "PistonBaseBlock.getShape",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "case T_PISTON:",
+     "until": "case T_HEAD:"
+    }
+   ]
+  },
+  {
+   "java": "PistonHeadBlock:53-55",
+   "label": "PistonHeadBlock.getShape",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "case T_HEAD:",
+     "until": "case T_TRAP:"
+    }
+   ]
+  },
+  {
+   "java": "TrapDoorBlock:61-63",
+   "label": "TrapDoorBlock.getShape",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "case T_TRAP:",
+     "until": "case T_ANVIL:"
+    }
+   ]
+  },
+  {
+   "java": "AnvilBlock:73-75",
+   "label": "AnvilBlock.getShape",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "case T_ANVIL:",
+     "until": "case T_SLAB:"
+    }
+   ]
+  },
+  {
+   "java": "SlabBlock:52-58",
+   "label": "SlabBlock.getShape",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "case T_SLAB:",
+     "until": "case T_GATE:"
+    }
+   ]
+  },
+  {
+   "java": "FenceGateBlock:95-98",
+   "label": "FenceGateBlock.getCollisionShape",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "case T_GATE:",
+     "until": "case T_WALL: {"
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:59-63",
+   "label": "WallBlock.makeShapes (collision: 24, 24)",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "case T_WALL: {",
+     "until": "case T_MOVING: {"
+    }
+   ]
+  },
+  {
+   "java": "HoneyBlock:40-42",
+   "label": "HoneyBlock.getCollisionShape",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "case T_HONEY:"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:1509-1511",
+   "label": "rails: noCollision -> empty collision",
+   "c": [
+    {
+     "fn": "collisionShape",
+     "at": "case T_AIR: case T_RAIL:"
+    }
+   ]
+  },
+  {
+   "java": "FallingBlock:25-27",
+   "label": "FallingBlock.onPlace",
+   "c": [
+    {
+     "fn": "onPlace",
+     "at": "if (TY(st) == T_FSAND || TY(st) == T_ANVIL) {",
+     "to": "scheduleTick(s, p, TY(st), 2);"
+    }
+   ]
+  },
+  {
+   "java": "FallingBlock:30-42",
+   "label": "FallingBlock.updateShape",
+   "c": [
+    {
+     "fn": "updateShape",
+     "at": "case T_FSAND: case T_ANVIL:",
+     "to": "return st;"
+    }
+   ]
+  },
+  {
+   "java": "FenceGateBlock:69-86",
+   "label": "FenceGateBlock.updateShape (in_wall)",
+   "c": [
+    {
+     "fn": "updateShape",
+     "at": "case T_GATE: {",
+     "until": "case T_WALL: {"
+    }
+   ]
+  },
+  {
+   "java": "FenceGateBlock:172-192",
+   "label": "FenceGateBlock.neighborChanged",
+   "c": [
+    {
+     "fn": "neighborChanged",
+     "at": "case T_GATE: {",
+     "until": "case T_RAIL:"
+    }
+   ]
+  },
+  {
+   "java": "FenceGateBlock:199-201",
+   "label": "FenceGateBlock.connectsToDirection",
+   "c": [
+    {
+     "fn": "wallConnects",
+     "at": "TY(nb) == T_GATE"
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:98-102",
+   "label": "WallBlock.connectsTo",
+   "c": [
+    {
+     "fn": "wallConnects"
+    },
+    {
+     "fn": "cwDir"
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:128-149",
+   "label": "WallBlock.updateShape",
+   "c": [
+    {
+     "fn": "updateShape",
+     "at": "case T_WALL: {",
+     "to": "return wallShape(s, rel(p, D_UP, 1), get("
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:159-165",
+   "label": "WallBlock.topUpdate",
+   "c": [
+    {
+     "fn": "updateShape",
+     "at": "if (d == D_UP) return wallShape("
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:167-186",
+   "label": "WallBlock.sideUpdate",
+   "c": [
+    {
+     "fn": "updateShape",
+     "at": "Pos np = rel(p, d, 1);",
+     "to": "return wallShape(s, rel(p, D_UP, 1), get("
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:188-201",
+   "label": "WallBlock.updateShape(level, state, topPos, ...)",
+   "c": [
+    {
+     "fn": "wallShape"
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:203-224",
+   "label": "WallBlock.shouldRaisePost",
+   "c": [
+    {
+     "fn": "wallShape",
+     "at": "int up;",
+     "to": "WALL_POST_OVERRIDE"
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:240-246",
+   "label": "WallBlock.makeWallState",
+   "c": [
+    {
+     "fn": "wallSideState"
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:44-45",
+   "label": "TEST_SHAPE_POST, TEST_SHAPES_WALL",
+   "c": [
+    {
+     "fn": "wallSideState",
+     "at": "int c = d == D_NORTH"
+    },
+    {
+     "fn": "wallShape",
+     "at": "faceCovers(&f, 7, 7, 9, 9)"
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:155-157",
+   "label": "WallBlock.isCovered",
+   "c": [
+    {
+     "fn": "faceCovers"
+    }
+   ]
+  },
+  {
+   "java": "BaseRailBlock:60-64",
+   "label": "BaseRailBlock.onPlace",
+   "c": [
+    {
+     "fn": "onPlace",
+     "at": "} else if (isRailT(TY(st))) {",
+     "until": "} else if (TY(st) == T_PISTON) {"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:120-125",
+   "label": "DetectorRailBlock.onPlace",
+   "c": [
+    {
+     "fn": "onPlace",
+     "at": "if (TY(st) == T_DRAIL) detectorCheckPressed"
+    }
+   ]
+  },
+  {
+   "java": "BaseRailBlock:66-73",
+   "label": "BaseRailBlock.updateState(state, level, pos, movedByPiston)",
+   "c": [
+    {
+     "fn": "railOnPlaceUpdate"
+    }
+   ]
+  },
+  {
+   "java": "ServerLevel:1198-1202",
+   "label": "ServerLevel.neighborChanged(state, ...) -> FullNeighborUpdate",
+   "c": [
+    {
+     "fn": "railOnPlaceUpdate",
+     "at": "addAndRun(s, n, uFull("
+    },
+    {
+     "fn": "uFull"
+    }
+   ]
+  },
+  {
+   "java": "CollectingNeighborUpdater:114-121",
+   "label": "FullNeighborUpdate.runNext",
+   "c": [
+    {
+     "fn": "runNext",
+     "at": "case U_FULL:"
+    }
+   ]
+  },
+  {
+   "java": "BaseRailBlock:76-88",
+   "label": "BaseRailBlock.neighborChanged (drop + removeBlock)",
+   "c": [
+    {
+     "fn": "railNeighborChanged"
+    },
+    {
+     "fn": "neighborChanged",
+     "at": "case T_RAIL: case T_PRAIL:"
+    }
+   ]
+  },
+  {
+   "java": "Level:268-271",
+   "label": "Level.removeBlock(pos, movedByPiston)",
+   "c": [
+    {
+     "fn": "railNeighborChanged",
+     "at": "setBlock(s, n, p, AIR, 3 | (moved ? 64 : 0), 512)"
+    }
+   ]
+  },
+  {
+   "java": "BaseRailBlock:90-102",
+   "label": "BaseRailBlock.shouldBeRemoved",
+   "c": [
+    {
+     "fn": "railShouldBeRemoved"
+    }
+   ]
+  },
+  {
+   "java": "BaseRailBlock:104-105",
+   "label": "BaseRailBlock.updateState(state, level, pos, block): empty (detector rail)",
+   "c": [
+    {
+     "fn": "railNeighborChanged",
+     "at": "detector rail: BaseRailBlock.updateState"
+    }
+   ]
+  },
+  {
+   "java": "BaseRailBlock:107-114",
+   "label": "BaseRailBlock.updateDir",
+   "c": [
+    {
+     "fn": "railUpdateDir"
+    }
+   ]
+  },
+  {
+   "java": "BaseRailBlock:117-128",
+   "label": "BaseRailBlock.affectNeighborsAfterRemoval",
+   "c": [
+    {
+     "fn": "affectRemoval",
+     "at": "if (isRailT(TY(st))) {",
+     "until": "} else if (TY(st) == T_OBS && B1(st)) {"
+    }
+   ]
+  },
+  {
+   "java": "RailBlock:22-26",
+   "label": "RailBlock.updateState",
+   "c": [
+    {
+     "fn": "railNeighborChanged",
+     "at": "if (TY(st) == T_RAIL) {",
+     "until": "} else if (TY(st) == T_PRAIL"
+    }
+   ]
+  },
+  {
+   "java": "PoweredRailBlock:121-133",
+   "label": "PoweredRailBlock.updateState",
+   "c": [
+    {
+     "fn": "railNeighborChanged",
+     "at": "} else if (TY(st) == T_PRAIL",
+     "until": "detector rail: BaseRailBlock.updateState"
+    }
+   ]
+  },
+  {
+   "java": "PoweredRailBlock:23-96",
+   "label": "PoweredRailBlock.findPoweredRailSignal",
+   "c": [
+    {
+     "fn": "poweredRailSignal"
+    }
+   ]
+  },
+  {
+   "java": "PoweredRailBlock:98-118",
+   "label": "PoweredRailBlock.isSameRailWithPower",
+   "c": [
+    {
+     "fn": "sameRailWithPower"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:60-64",
+   "label": "DetectorRailBlock.tick",
+   "c": [
+    {
+     "fn": "blockTick",
+     "at": "} else if (TY(st) == T_DRAIL) {",
+     "to": "detectorCheckPressed(s, n, p, st);"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:75-108",
+   "label": "DetectorRailBlock.checkPressed",
+   "c": [
+    {
+     "fn": "detectorCheckPressed"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:110-117",
+   "label": "DetectorRailBlock.updatePowerToConnected",
+   "c": [
+    {
+     "fn": "detectorCheckPressed",
+     "at": "RailSt r; rsInit(&r, p, ns);",
+     "to": "addAndRun(s, n, uFull(r.c[i]"
+    }
+   ]
+  },
+  {
+   "java": "Level:1008-1024",
+   "label": "Level.updateNeighbourForOutputSignal: comparators only (none in the model)",
+   "c": [
+    {
+     "fn": "detectorCheckPressed",
+     "at": "updateNeighbourForOutputSignal"
+    }
+   ]
+  },
+  {
+   "java": "RailState:34-77",
+   "label": "RailState.updateConnections",
+   "c": [
+    {
+     "fn": "rsConns"
+    }
+   ]
+  },
+  {
+   "java": "RailState:20-32",
+   "label": "RailState constructor",
+   "c": [
+    {
+     "fn": "rsInit"
+    }
+   ]
+  },
+  {
+   "java": "RailState:79-88",
+   "label": "RailState.removeSoftConnections",
+   "c": [
+    {
+     "fn": "rsRemoveSoft"
+    }
+   ]
+  },
+  {
+   "java": "RailState:90-92",
+   "label": "RailState.hasRail",
+   "c": [
+    {
+     "fn": "rsHasRail"
+    }
+   ]
+  },
+  {
+   "java": "RailState:94-110",
+   "label": "RailState.getRail",
+   "c": [
+    {
+     "fn": "rsGet"
+    }
+   ]
+  },
+  {
+   "java": "RailState:116-125",
+   "label": "RailState.hasConnection",
+   "c": [
+    {
+     "fn": "rsHasConn"
+    }
+   ]
+  },
+  {
+   "java": "RailState:127-137",
+   "label": "RailState.countPotentialConnections",
+   "c": [
+    {
+     "fn": "rsCountPotential"
+    }
+   ]
+  },
+  {
+   "java": "RailState:139-141",
+   "label": "RailState.canConnectTo",
+   "c": [
+    {
+     "fn": "rsCanConnectTo"
+    }
+   ]
+  },
+  {
+   "java": "RailState:143-206",
+   "label": "RailState.connectTo",
+   "c": [
+    {
+     "fn": "rsConnectTo"
+    },
+    {
+     "fn": "railAbove"
+    }
+   ]
+  },
+  {
+   "java": "RailState:208-216",
+   "label": "RailState.hasNeighborRail",
+   "c": [
+    {
+     "fn": "rsHasNeighborRail"
+    }
+   ]
+  },
+  {
+   "java": "RailState:218-347",
+   "label": "RailState.place",
+   "c": [
+    {
+     "fn": "rsPlace"
+    }
+   ]
+  },
+  {
+   "java": "BaseRailBlock:36-38",
+   "label": "BaseRailBlock.isRail (RAILS tag)",
+   "c": [
+    {
+     "fn": "isRailT"
+    }
+   ]
+  },
+  {
+   "java": "RailShape:6-15",
+   "label": "RailShape.isSlope",
+   "c": [
+    {
+     "fn": "isSlope"
+    }
+   ]
+  },
+  {
+   "java": "RailBlock:14",
+   "label": "rail SHAPE property",
+   "c": [
+    {
+     "fn": "railShape"
+    },
+    {
+     "fn": "withRailShape"
+    }
+   ]
+  },
+  {
+   "java": "WallBlock:33-40",
+   "label": "wall properties UP, NORTH..WEST (WallSide)",
+   "c": [
+    {
+     "fn": "wallSide"
+    }
+   ]
+  },
+  {
+   "java": "BlockBehaviour:1030",
+   "label": "isRedstoneConductor default = full collision shape (sand, double slab)",
+   "c": [
+    {
+     "fn": "conductor"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:39-41",
+   "label": "DetectorRailBlock.isSignalSource (with redstone block, observer)",
+   "c": [
+    {
+     "fn": "signalSourceT"
+    }
+   ]
+  },
+  {
+   "java": "BlockBehaviour:321-323",
+   "label": "getCollisionShape default: hasCollision ? getShape : empty (full cubes)",
+   "c": [
+    {
+     "fn": "collisionShape"
+    }
+   ]
+  },
+  {
+   "java": "FallingBlock:45-50",
+   "label": "FallingBlock.tick: falls -> FallingBlockEntity.fall",
+   "c": [
+    {
+     "fn": "blockTick",
+     "at": "} else if (TY(st) == T_FSAND || TY(st) == T_ANVIL) {",
+     "to": "fbFall(s, n, p, st);"
+    }
+   ]
+  },
+  {
+   "java": "FallingBlock:59-61",
+   "label": "FallingBlock.isFree: only air in the model",
+   "c": [
+    {
+     "fn": "blockTick",
+     "at": "if (isAirB(get(s, rel(p, D_DOWN, 1)))) fbFall(s, n, p, st);"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:79-82",
+   "label": "shouldBePressed = minecarts in getSearchBB",
+   "c": [
+    {
+     "fn": "detectorCheckPressed",
+     "at": "int pressed = detectorMinecartIn(s, p);"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:102-104",
+   "label": "if pressed: scheduleTick(pos, this, 20)",
+   "c": [
+    {
+     "fn": "detectorCheckPressed",
+     "at": "if (pressed) scheduleTick(s, p, T_DRAIL, 20);"
+    }
+   ]
+  },
+  {
+   "java": "BlockGetter:209-284",
+   "label": "addCollisionsAlongTravel; returns iterations or -1 (visitor stopped)",
+   "c": [
+    {
+     "fn": "addCollisionsAlongTravel",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:960-969",
+   "label": "addMovementThisTick",
+   "c": [
+    {
+     "fn": "addMovement",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:943-954",
+   "label": "protected applyEffectsFromBlocks() (falling blocks)",
+   "c": [
+    {
+     "fn": "applyEffectsFromBlocks",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Direction:50-51,388-390",
+   "label": "axisStepOrder: |x| < |z| ? Y,Z,X : Y,X,Z",
+   "c": [
+    {
+     "fn": "axisStepOrder",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1123-1131",
+   "label": "getBlockSpeedFactor (water / bubble column unreachable); minecart: 1.0F on #rails",
+   "c": [
+    {
+     "fn": "blockSpeedFactor",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:248-252",
+   "label": "getBlockSpeedFactor (water / bubble column unreachable); minecart: 1.0F on #rails",
+   "c": [
+    {
+     "fn": "blockSpeedFactor",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:3039",
+   "label": "Block.getBounceRestitution: slime 1.0F , others of the set 0 (beds / shelf mushroom not in",
+   "c": [
+    {
+     "fn": "bounceB",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "FallingBlockEntity:257-285",
+   "label": "FallingBlockEntity.causeFallDamage (minecarts: Entity default, no effect: hook)",
+   "c": [
+    {
+     "fn": "causeFallDamage",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1320-1351",
+   "label": "checkInsideBlocks(movements)",
+   "c": [
+    {
+     "fn": "checkInsideBlocks",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1353-1425",
+   "label": "checkInsideBlocks(from, to, collector, visited, maxIter): returns iterations + 1",
+   "c": [
+    {
+     "fn": "checkInsideStep",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:710-730",
+   "label": "checkSupportingBlock (note: onGroundNoBlocks = the LAST search's result, the variable is r",
+   "c": [
+    {
+     "fn": "checkSupportingBlock",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1284-1302",
+   "label": "collideWithShapes",
+   "c": [
+    {
+     "fn": "collideWithShapes",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Vec3:135-140",
+   "label": "a.distanceToSqr(b): xd = b.x - a.x",
+   "c": [
+    {
+     "fn": "dist2",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "ServerLevel:969-1010",
+   "label": "addFreshEntity",
+   "c": [
+    {
+     "fn": "entAdd",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "BlockCollisions:41-108",
+   "label": "BlockCollisions iteration",
+   "c": [
+    {
+     "fn": "entBlockCollisions",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1177-1206",
+   "label": "collide (step-up unreachable: maxUpStep() = 0 for falling blocks and minecarts )",
+   "c": [
+    {
+     "fn": "entCollide",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:4067-4069",
+   "label": "collide (step-up unreachable: maxUpStep() = 0 for falling blocks and minecarts )",
+   "c": [
+    {
+     "fn": "entCollide",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "EntityGetter:54-72",
+   "label": "getEntityCollisions (+ AABB.getSize )",
+   "c": [
+    {
+     "fn": "entCollisionShapes",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AABB:267-272",
+   "label": "getEntityCollisions (+ AABB.getSize )",
+   "c": [
+    {
+     "fn": "entCollisionShapes",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "EntityTypes:451-458,684-687,285-288,542-545,484-487",
+   "label": "EntityDimensions per type: falling_block 0.98F x 0.98F; all minecarts 0.98F x 0.7F falling",
+   "c": [
+    {
+     "fn": "entDim",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:4084-4096,421-443",
+   "label": "discard -> remove(DISCARDED): leaves its section and the tick list",
+   "c": [
+    {
+     "fn": "entDiscard",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:488-494",
+   "label": "makeBoundingBox(position): w = width / 2F; AABB(x - w, y, z - w, x + w, y + h, z + w)",
+   "c": [
+    {
+     "fn": "entMakeBB",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "EntityDimensions:19-23",
+   "label": "makeBoundingBox(position): w = width / 2F; AABB(x - w, y, z - w, x + w, y + h, z + w)",
+   "c": [
+    {
+     "fn": "entMakeBB",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:736-833",
+   "label": "Entity.move (server, noPhysics false; SPEC_entities.md 2.1)",
+   "c": [
+    {
+     "fn": "entMove",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:406-423",
+   "label": "move (old behaviour: Entity.move + applyEffectsFromBlocks()); other entities: Entity.move",
+   "c": [
+    {
+     "fn": "entMoveAny",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:317",
+   "label": "new Entity (no level callback yet): id from the counter (only the order matters) Entity co",
+   "c": [
+    {
+     "fn": "entNew",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:281-320",
+   "label": "new Entity (no level callback yet): id from the counter (only the order matters) Entity co",
+   "c": [
+    {
+     "fn": "entNew",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "ServerLevel:317-325",
+   "label": "new Entity (no level callback yet): id from the counter (only the order matters) Entity co",
+   "c": [
+    {
+     "fn": "entNew",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1961-1966",
+   "label": "push(dx, dy, dz): added if all finite",
+   "c": [
+    {
+     "fn": "entPush",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "EntitySectionStorage:37-62",
+   "label": "forEachAccessibleNonEmptySection order +",
+   "c": [
+    {
+     "fn": "entQuery",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "EntitySection:31-55",
+   "label": "forEachAccessibleNonEmptySection order +",
+   "c": [
+    {
+     "fn": "entQuery",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:483-486",
+   "label": "setPos = setPosRaw + setBoundingBox(makeBoundingBox())",
+   "c": [
+    {
+     "fn": "entSetPos",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "FallingBlockEntity:82-105",
+   "label": "FallingBlockEntity.fall + FallingBlock.falling",
+   "c": [
+    {
+     "fn": "fbFall",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "FallingBlockEntity:149-250",
+   "label": "FallingBlockEntity.tick (concrete / water / blockData / portal: unreachable)",
+   "c": [
+    {
+     "fn": "fbTick",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "CollisionGetter:138-153",
+   "label": "findSupportingBlock; distToCenterSqr ; compareTo",
+   "c": [
+    {
+     "fn": "findSupportingBlock",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Vec3i:209-214",
+   "label": "findSupportingBlock; distToCenterSqr ; compareTo",
+   "c": [
+    {
+     "fn": "findSupportingBlock",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Vec3i:57-63",
+   "label": "findSupportingBlock; distToCenterSqr ; compareTo",
+   "c": [
+    {
+     "fn": "findSupportingBlock",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "PistonMovingBlockEntity:241-253",
+   "label": "fixEntityWithinPistonBase",
+   "c": [
+    {
+     "fn": "fixEntityWithinPistonBase",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "BlockGetter:173-207",
+   "label": "forEachBlockIntersectedBetween",
+   "c": [
+    {
+     "fn": "forEachBlockBetween",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "BlockGetter:286-297",
+   "label": "getFurthestCorner (as decompiled, including its axis permutation)",
+   "c": [
+    {
+     "fn": "furthestCorner",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1098-1115",
+   "label": "getOnPos(offset): #fences none in the set; #walls = cobblestone_wall; FenceGateBlock",
+   "c": [
+    {
+     "fn": "getOnPos",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "HoneyBlock:56-125",
+   "label": "HoneyBlock.entityInside (isSlidingDown, doSlideMovement)",
+   "c": [
+    {
+     "fn": "honeyInside",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Vec3:200-215",
+   "label": "Vec3.equals(Vec3.ZERO): Double.compare per component (-0.0 != 0.0)",
+   "c": [
+    {
+     "fn": "isVecZero",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "BlockBehaviour:567-569,957-958",
+   "label": "BlockState.hasLargeCollisionShape",
+   "c": [
+    {
+     "fn": "largeShape",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Vec3:188-190",
+   "label": "lengthSqr",
+   "c": [
+    {
+     "fn": "lenSqr",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1137-1168",
+   "label": "limitPistonMovement + applyPistonMovementRestriction",
+   "c": [
+    {
+     "fn": "limitPistonMovement",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "MinecartHopper:47-53",
+   "label": "MinecartHopper.activateMinecart",
+   "c": [
+    {
+     "fn": "mcActivate",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:425-433",
+   "label": "applyEffectsFromBlocks (old behaviour): applyEffectsFromBlocks(position, position) + clear",
+   "c": [
+    {
+     "fn": "mcApplyEffects",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:383-395",
+   "label": "comeOffTrack",
+   "c": [
+    {
+     "fn": "mcComeOffTrack",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:480-482",
+   "label": "isRedstoneConductor(pos)",
+   "c": [
+    {
+     "fn": "mcConductor",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "OldMinecartBehavior:303-350",
+   "label": "getPos(x, y, z): 0 = null",
+   "c": [
+    {
+     "fn": "mcGetPos",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "MinecartFurnace:38-41",
+   "label": "isFurnace",
+   "c": [
+    {
+     "fn": "mcIsFurnace",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "OldMinecartBehavior:398-401",
+   "label": "getMaxSpeed 0.4 (no water); furnace: super * 0.5",
+   "c": [
+    {
+     "fn": "mcMaxSpeed",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "MinecartFurnace:69-72",
+   "label": "getMaxSpeed 0.4 (no water); furnace: super * 0.5",
+   "c": [
+    {
+     "fn": "mcMaxSpeed",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "OldMinecartBehavior:95-263",
+   "label": "moveAlongTrack (rider input : unreachable, no passengers; water: unreachable)",
+   "c": [
+    {
+     "fn": "mcMoveAlongTrack",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:549-583",
+   "label": "pushOtherMinecart (old behaviour), executed on `self`",
+   "c": [
+    {
+     "fn": "mcPushOther",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:308-322",
+   "label": "getCurrentBlockPosOrRailBelow (old behaviour branch)",
+   "c": [
+    {
+     "fn": "mcRailPos",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "MinecartChest:40-42",
+   "label": "getContainerSize: chest 27, hopper 5",
+   "c": [
+    {
+     "fn": "mcSize",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "MinecartHopper:42-45",
+   "label": "getContainerSize: chest 27, hopper 5",
+   "c": [
+    {
+     "fn": "mcSize",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:484-492",
+   "label": "applyNaturalSlowdown",
+   "c": [
+    {
+     "fn": "mcSlowdown",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecartContainer:100-113",
+   "label": "applyNaturalSlowdown",
+   "c": [
+    {
+     "fn": "mcSlowdown",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "MinecartFurnace:84-106",
+   "label": "applyNaturalSlowdown",
+   "c": [
+    {
+     "fn": "mcSlowdown",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Minecart:65-75",
+   "label": "minecart tick",
+   "c": [
+    {
+     "fn": "mcTick",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "MinecartHopper:83-88",
+   "label": "minecart tick",
+   "c": [
+    {
+     "fn": "mcTick",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "MinecartFurnace:49-67",
+   "label": "minecart tick",
+   "c": [
+    {
+     "fn": "mcTick",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:280-302",
+   "label": "minecart tick",
+   "c": [
+    {
+     "fn": "mcTick",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "OldMinecartBehavior:49-93",
+   "label": "minecart tick",
+   "c": [
+    {
+     "fn": "mcTick",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "PistonMovingBlockEntity:176-183",
+   "label": "moveEntityByPiston",
+   "c": [
+    {
+     "fn": "moveEntityByPiston",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:391-437",
+   "label": "Mth.atan2(double, double): table approximation (ASIN_TAB / COS_TAB, FRAC_BIAS)",
+   "c": [
+    {
+     "fn": "mthAtan2",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:86-88",
+   "label": "Mth.ceil(double) = (int)Math.ceil (saturating cast)",
+   "c": [
+    {
+     "fn": "mthCeil",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:106-108",
+   "label": "Mth.clamp(double)",
+   "c": [
+    {
+     "fn": "mthClamp",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:54-56",
+   "label": "Mth.cos(double): SIN",
+   "c": [
+    {
+     "fn": "mthCos",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:162-164",
+   "label": "Mth.equal(double, double)",
+   "c": [
+    {
+     "fn": "mthEqual",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:448-454",
+   "label": "Mth.fastInvSqrt(double) (bit trick + one Newton step)",
+   "c": [
+    {
+     "fn": "mthFastInvSqrt",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:62-64",
+   "label": "Mth.floor(float)",
+   "c": [
+    {
+     "fn": "mthFloorF",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:70-72,322-324",
+   "label": "Mth.frac(d) = d - lfloor(d)",
+   "c": [
+    {
+     "fn": "mthFrac",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:620-626",
+   "label": "Mth.sign(double)",
+   "c": [
+    {
+     "fn": "mthSign",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:50-52",
+   "label": "Mth.sin(double) (JVM table, mthtables.h)",
+   "c": [
+    {
+     "fn": "mthSin",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:216-227",
+   "label": "Mth.wrapDegrees(float) (float %, i.e. fmodf)",
+   "c": [
+    {
+     "fn": "mthWrapDegreesF",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "PistonMovingBlockEntity:118-174",
+   "label": "moveCollidedEntities + moveStuckEntities; newProgress = progress + 0.5F",
+   "c": [
+    {
+     "fn": "pistonEntities",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "PistonMath:7-26",
+   "label": "getMovementArea",
+   "c": [
+    {
+     "fn": "pmArea",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "PistonMovingBlockEntity:214-230",
+   "label": "getMovement",
+   "c": [
+    {
+     "fn": "pmGetMovement",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "PistonMovingBlockEntity:214-230",
+   "label": "getMovement",
+   "c": [
+    {
+     "fn": "pmGetMovement",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "PistonMovingBlockEntity:104-106,232-239",
+   "label": "moveByPositionAndProgress (BE facing, current progress)",
+   "c": [
+    {
+     "fn": "pmMoveByProgress",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:841-892",
+   "label": "restituteMovementAfterCollisions (getEntityBounciness 0, isSuppressingBounce false; bounce",
+   "c": [
+    {
+     "fn": "restitute",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:4760",
+   "label": "Block.getSpeedFactor: honey 0.4F , others 1.0F",
+   "c": [
+    {
+     "fn": "speedFactorB",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1353-1425",
+   "label": "the visitor of Entity.checkInsideBlocks(from, to, ...) ; returns 0 = stop",
+   "c": [
+    {
+     "fn": "stepVisit",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Vec3:87-90",
+   "label": "normalize: |v| < 1.0E-5F -> ZERO",
+   "c": [
+    {
+     "fn": "vNormalize",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "VoxelShape:117-134",
+   "label": "VoxelShape.toAabbs : forAllBoxes (BitSetDiscreteVoxelShape.forAllBoxes, mergeNeighbors) of",
+   "c": [
+    {
+     "fn": "vs_toAabbs",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AABB:22-29",
+   "label": "new AABB sorts each axis with Math.min / max",
+   "c": [
+    {
+     "fn": "aabb",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "AABB:161-187",
+   "label": "expandTowards",
+   "c": [
+    {
+     "fn": "aabbExpandTowards",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "AABB:189-197",
+   "label": "inflate",
+   "c": [
+    {
+     "fn": "aabbInflate",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "AABB:245-247",
+   "label": "intersects",
+   "c": [
+    {
+     "fn": "aabbIntersects",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "AABB:223-225",
+   "label": "move",
+   "c": [
+    {
+     "fn": "aabbMove",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:66-68",
+   "label": "Mth.floor = (int)Math.floor (Java's saturating cast; NaN -> 0)",
+   "c": [
+    {
+     "fn": "jfloor",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Shapes:232-242",
+   "label": "Shapes.collide(axis, moving, shapes, distance) ; offs = NULL or the move of shape i",
+   "c": [
+    {
+     "fn": "vs_collideList",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Shapes:52-96",
+   "label": "Shapes.box / Shapes.create (box's min <= max check: callers pass ordered bounds)",
+   "c": [
+    {
+     "fn": "vs_create",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Shapes:102-120",
+   "label": "Shapes.findBits",
+   "c": [
+    {
+     "fn": "vs_findBits",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "DiscreteVoxelShape:69-75",
+   "label": "DiscreteVoxelShape.isFullWide",
+   "c": [
+    {
+     "fn": "vs_fullWide",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "OffsetDoubleList:14-16",
+   "label": "coordinate i of axis a, optionally through an OffsetDoubleList (off != NULL)",
+   "c": [
+    {
+     "fn": "vs_get",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Shapes:135-137",
+   "label": "Shapes.join(first, second, op) = joinUnoptimized(...).optimize() ; Shapes.or = join(OR)",
+   "c": [
+    {
+     "fn": "vs_join",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Shapes:127-129",
+   "label": "Shapes.join(first, second, op) = joinUnoptimized(...).optimize() ; Shapes.or = join(OR)",
+   "c": [
+    {
+     "fn": "vs_join",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Shapes:175-230",
+   "label": "Shapes.joinIsNotEmpty(first, second, op) (BlockCollisions: moved block shape AND entity bo",
+   "c": [
+    {
+     "fn": "vs_joinIsNotEmpty",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Shapes:295-317",
+   "label": "Shapes.createIndexMerger and the five mergers' forMergedIndexes / getList",
+   "c": [
+    {
+     "fn": "vs_merger",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "VoxelShape:29-37",
+   "label": "VoxelShape.min / max (axis)",
+   "c": [
+    {
+     "fn": "vs_min",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "VoxelShape:85-94",
+   "label": "VoxelShape.move: ArrayVoxelShape over OffsetDoubleLists",
+   "c": [
+    {
+     "fn": "vs_move",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "AABB:298-399",
+   "label": "AABB.clip (static, with clipPoint)",
+   "c": [
+    {
+     "fn": "aabbClip",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:989-1015",
+   "label": "applyEffectsFromBlocks(movements): stepOn, checkInsideBlocks",
+   "c": [
+    {
+     "fn": "applyEffectsList",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "BlockPos:519-599",
+   "label": "BlockPos.betweenCornersInDirection",
+   "c": [
+    {
+     "fn": "betweenCorners",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1598-1616",
+   "label": "checkFallDamage, fallOn",
+   "c": [
+    {
+     "fn": "checkFallDamage",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Block:485-488",
+   "label": "checkFallDamage, fallOn",
+   "c": [
+    {
+     "fn": "checkFallDamage",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:154-163",
+   "label": "getInteractingMinecartOfType(AbstractMinecart) non-empty, getSearchBB",
+   "c": [
+    {
+     "fn": "detectorMinecartIn",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:1577-1579",
+   "label": "getAirDrag: 0.98F, minecart 0.95F",
+   "c": [
+    {
+     "fn": "entAirDrag",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:397-400",
+   "label": "getAirDrag: 0.98F, minecart 0.95F",
+   "c": [
+    {
+     "fn": "entAirDrag",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "FallingBlockEntity:144-147",
+   "label": "getDefaultGravity 0.04 (no water)",
+   "c": [
+    {
+     "fn": "entGravity",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:275-278",
+   "label": "getDefaultGravity 0.04 (no water)",
+   "c": [
+    {
+     "fn": "entGravity",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:3945-3966",
+   "label": "setPosRaw + section move (levelCallback.onMove)",
+   "c": [
+    {
+     "fn": "entSetPosRaw",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "DetectorRailBlock:48-57",
+   "label": "state.entityInside: honey slide, detector rail checkPressed",
+   "c": [
+    {
+     "fn": "entityInside",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "HoneyBlock:56-67",
+   "label": "state.entityInside: honey slide, detector rail checkPressed",
+   "c": [
+    {
+     "fn": "entityInside",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "ServerLevel:436-457",
+   "label": "entity phase: tick list snapshot, skip removed, commonTick + tick",
+   "c": [
+    {
+     "fn": "entityPhase",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "EntityTickList:46-64",
+   "label": "entity phase: tick list snapshot, skip removed, commonTick + tick",
+   "c": [
+    {
+     "fn": "entityPhase",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "HopperBlockEntity:281-348",
+   "label": "addItem into the hopper minecart: empty or mergeable slot",
+   "c": [
+    {
+     "fn": "mcHopperAdd",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "MinecartHopper:97-117",
+   "label": "tryConsumeItems / suckInItems from a container minecart above",
+   "c": [
+    {
+     "fn": "mcHopperConsume",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "HopperBlockEntity:217-264,392-397",
+   "label": "tryConsumeItems / suckInItems from a container minecart above",
+   "c": [
+    {
+     "fn": "mcHopperConsume",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:514-547",
+   "label": "AbstractMinecart.push(Entity)",
+   "c": [
+    {
+     "fn": "mcPush",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "OldMinecartBehavior:357-384",
+   "label": "pushAndPickupEntities",
+   "c": [
+    {
+     "fn": "mcPushAndPickup",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "AbstractContainerMenu:766-782",
+   "label": "getRedstoneSignalFromContainer (lerpDiscrete)",
+   "c": [
+    {
+     "fn": "mcSignal",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:545-548",
+   "label": "getRedstoneSignalFromContainer (lerpDiscrete)",
+   "c": [
+    {
+     "fn": "mcSignal",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "Container:34-40",
+   "label": "getRedstoneSignalFromContainer (lerpDiscrete)",
+   "c": [
+    {
+     "fn": "mcSignal",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "VoxelShape:247-306",
+   "label": "VoxelShape.collide / collideX",
+   "c": [
+    {
+     "fn": "vs_collide",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "CubeVoxelShape:17-21",
+   "label": "findIndex (cube / binary search)",
+   "c": [
+    {
+     "fn": "vs_findIndex",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "VoxelShape:154-156",
+   "label": "findIndex (cube / binary search)",
+   "c": [
+    {
+     "fn": "vs_findIndex",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Mth:524-539",
+   "label": "findIndex (cube / binary search)",
+   "c": [
+    {
+     "fn": "vs_findIndex",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Shapes:139-173",
+   "label": "Shapes.joinUnoptimized + BitSet join",
+   "c": [
+    {
+     "fn": "vs_joinUnoptimized",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "BitSetDiscreteVoxelShape:112-158",
+   "label": "Shapes.joinUnoptimized + BitSet join",
+   "c": [
+    {
+     "fn": "vs_joinUnoptimized",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "VoxelShape:29-37",
+   "label": "VoxelShape.max(axis)",
+   "c": [
+    {
+     "fn": "vs_max",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "PistonMovingBlockEntity:347-375",
+   "label": "moving piston collision shape",
+   "c": [
+    {
+     "fn": "vs_movingShape",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "VoxelShape:96-100",
+   "label": "VoxelShape.optimize (forAllBoxes)",
+   "c": [
+    {
+     "fn": "vs_optimize",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "BitSetDiscreteVoxelShape:160-200",
+   "label": "VoxelShape.optimize (forAllBoxes)",
+   "c": [
+    {
+     "fn": "vs_optimize",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Shapes:127-129",
+   "label": "Shapes.or",
+   "c": [
+    {
+     "fn": "vs_or",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "VoxelShape:73-75",
+   "label": "VoxelShape.isEmpty",
+   "c": [
+    {
+     "fn": "vs_isEmpty",
+     "file": "engine/umvox.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:217-310",
+   "label": "Entity fields that matter (+ minecart fields)",
+   "c": [
+    {
+     "at": "int32_t id; uint8_t type, removed, added;"
+    }
+   ]
+  },
+  {
+   "java": "FallingBlockEntity:67-75",
+   "label": "FallingBlockEntity fields",
+   "c": [
+    {
+     "at": "uint8_t hurt, cancelDrop;"
+    }
+   ]
+  },
+  {
+   "java": "AbstractMinecart:62-63",
+   "label": "minecart fields (flipped, onRails; hopper enabled, furnace fuel / push, container slots)",
+   "c": [
+    {
+     "at": "float yRot, yRotO; uint8_t flipped, onRails, enabled, consumed;"
+    }
+   ]
+  },
+  {
+   "java": "Entity:4271-4279",
+   "label": "Entity.Movement(from, to, axisDependentOriginalMovement)",
+   "c": [
+    {
+     "at": "typedef struct { double f[3], t[3], o[3]; uint8_t hasO; } EMove;"
+    }
+   ]
+  },
+  {
+   "java": "PistonMovingBlockEntity:318-320",
+   "label": "newProgress = progress + 0.5F; moveCollidedEntities; moveStuckEntities (ument.h)",
+   "c": [
+    {
+     "fn": "beTick",
+     "at": "if (s->nlive) pistonEntities("
+    }
+   ]
+  },
+  {
+   "java": "ServerLevel:436-457",
+   "label": "entity phase (emptyTime < 300 assumed: always ticking)",
+   "c": [
+    {
+     "fn": "serverTick",
+     "at": "if (s->nent) entityPhase(s, n);"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:1118-1122",
+   "label": "TNT registration (instabreak, isRedstoneConductor never)",
+   "c": [
+    {
+     "at": "#define TNTB"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:1271-1279",
+   "label": "OBSIDIAN registration (pushReaction IMMOVEABLE, instrument BASEDRUM, strength 50 / 1200)",
+   "c": [
+    {
+     "at": "#define OBSIDIAN"
+    },
+    {
+     "fn": "pushReaction",
+     "at": "t == T_OBSID) ? PR_IMMOVEABLE"
+    },
+    {
+     "fn": "instrument",
+     "at": "case T_OBSID: case T_CORAL: return I_BASEDRUM;"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:4020-4030",
+   "label": "DEAD_TUBE_CORAL_FAN registration (noCollision, instabreak, BASEDRUM; push reaction default PUSH_PULL)",
+   "c": [
+    {
+     "at": "#define CORAL"
+    },
+    {
+     "fn": "collisionShape",
+     "at": "case T_CORAL: return 0;"
+    }
+   ]
+  },
+  {
+   "java": "Blocks:5636-5647",
+   "label": "leavesProperties: pushReaction POPPED, isRedstoneConductor never",
+   "c": [
+    {
+     "fn": "pushReaction",
+     "at": "t == T_LEAVES ? PR_POPPED"
+    }
+   ]
+  },
+  {
+   "java": "LeavesBlock:30-42",
+   "label": "LeavesBlock DISTANCE 1..7, PERSISTENT",
+   "c": [
+    {
+     "fn": "LEAVES"
+    },
+    {
+     "fn": "leavesDist"
+    }
+   ]
+  },
+  {
+   "java": "LeavesBlock:123-133",
+   "label": "LeavesBlock.getDistanceAt / getOptionalDistanceAt (no #logs in the set)",
+   "c": [
+    {
+     "fn": "leavesDistAt"
+    }
+   ]
+  },
+  {
+   "java": "LeavesBlock:108-121",
+   "label": "LeavesBlock.updateDistance",
+   "c": [
+    {
+     "fn": "leavesUpdateDistance"
+    }
+   ]
+  },
+  {
+   "java": "LeavesBlock:86-106",
+   "label": "LeavesBlock.updateShape",
+   "c": [
+    {
+     "fn": "updateShape",
+     "at": "case T_LEAVES: {",
+     "to": "return st; }"
+    }
+   ]
+  },
+  {
+   "java": "LeavesBlock:75-78",
+   "label": "LeavesBlock.tick: setBlockAndUpdate(updateDistance)",
+   "c": [
+    {
+     "fn": "blockTick",
+     "at": "} else if (TY(st) == T_LEAVES) {",
+     "to": "setBlock(s, n, p, leavesUpdateDistance(s, st, p), 3, 512);"
+    }
+   ]
+  },
+  {
+   "java": "LeavesBlock:53-56",
+   "label": "LeavesBlock.getBlockSupportShape = empty",
+   "c": [
+    {
+     "fn": "supportShape",
+     "at": "if (TY(st) == T_LEAVES) return 0;"
+    }
+   ]
+  },
+  {
+   "java": "BaseCoralPlantTypeBlock:64-88",
+   "label": "dead coral fan updateShape / canSurvive",
+   "c": [
+    {
+     "fn": "updateShape",
+     "at": "case T_CORAL: {",
+     "to": "return st; }"
+    }
+   ]
+  },
+  {
+   "java": "Block:245-253",
+   "label": "isExceptionForConnection (leaves)",
+   "c": [
+    {
+     "fn": "wallConnects",
+     "at": "TY(nb) != T_LEAVES && faceSolid"
+    }
+   ]
+  },
+  {
+   "java": "PistonBaseBlock:242-249",
+   "label": "isPushable push reaction switch (IMMOVEABLE / POPPED / PUSH)",
+   "c": [
+    {
+     "fn": "isPushable",
+     "at": "case PR_POPPED: return allowDestroy;"
+    }
+   ]
+  },
+  {
+   "java": "PistonStructureResolver:149-152",
+   "label": "POPPED block in the line -> toDestroy",
+   "c": [
+    {
+     "fn": "forward",
+     "at": "if (pushReaction(ns) == PR_POPPED)"
+    }
+   ]
+  },
+  {
+   "java": "PistonStructureResolver:42-44",
+   "label": "extending into a POPPED block -> toDestroy = [startPos]",
+   "c": [
+    {
+     "fn": "resolve",
+     "at": "if (extending && pushReaction(ns) == PR_POPPED)"
+    }
+   ]
+  },
+  {
+   "java": "PistonBaseBlock:283-295",
+   "label": "toDestroy loop: dropResources (ignored) + setBlock(AIR, 18)",
+   "c": [
+    {
+     "fn": "moveBlocks",
+     "at": "for (int i = r.nd - 1; i >= 0; i--) {",
+     "to": "toUpdate[nu++] = st;",
+     "nth": 0
+    }
+   ]
+  },
+  {
+   "java": "TntBlock:44-50",
+   "label": "TntBlock.onPlace",
+   "c": [
+    {
+     "fn": "onPlace",
+     "at": "} else if (TY(st) == T_TNT) {",
+     "to": "tntPrime(s, n, p); setBlock(s, n, p, AIR, 3, 512); }"
+    }
+   ]
+  },
+  {
+   "java": "TntBlock:52-59",
+   "label": "TntBlock.neighborChanged",
+   "c": [
+    {
+     "fn": "neighborChanged",
+     "at": "case T_TNT:",
+     "to": "break;"
+    }
+   ]
+  },
+  {
+   "java": "TntBlock:79-97",
+   "label": "TntBlock.prime",
+   "c": [
+    {
+     "fn": "tntPrime",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "PrimedTnt:66-76",
+   "label": "PrimedTnt(level, x, y, z, owner): position, random ignition momentum (taken as 0), fuse 80",
+   "c": [
+    {
+     "fn": "tntPrime",
+     "file": "engine/ument.h",
+     "at": "double rot = 0.0",
+     "to": "e->fuse = 80;"
+    }
+   ]
+  },
+  {
+   "java": "PrimedTnt:99-125",
+   "label": "PrimedTnt.tick (explosion -> 253)",
+   "c": [
+    {
+     "fn": "tntTick",
+     "file": "engine/ument.h"
+    }
+   ]
+  },
+  {
+   "java": "PrimedTnt:35-37",
+   "label": "PrimedTnt DATA_FUSE_ID / DEFAULT_FUSE_TIME 80",
+   "c": [
+    {
+     "at": "int32_t fuse;"
+    }
+   ]
+  },
+  {
+   "java": "HoneyBlock:114-125",
+   "label": "maybeDoSlideEffects: random sound / event only",
+   "c": [
+    {
+     "fn": "honeyInside",
+     "file": "engine/ument.h"
+    }
+   ]
+  }
+ ]
+}

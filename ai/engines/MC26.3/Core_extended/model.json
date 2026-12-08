@@ -1,0 +1,192 @@
+{
+ "id": "MC26.3/Core_extended",
+ "version": "26.3",
+ "name": "Core extended (+ sand, anvil, slab, fence gate, wall, rails)",
+ "status": "in progress",
+ "summary": "Core_slimestone plus sand, anvil, oak slab, oak fence gate, cobblestone wall and the four rails (rail, powered, activator, detector). Adds collision / support shapes (incl. the moving piston's progress-dependent shape), FullNeighborUpdate, the neighbour state in shape updates and movedByPiston in onPlace / affectNeighborsAfterRemoval / removeBlock. Untrusted: no Lean model of the new blocks; new behaviour is checked only against hand-derived expectations from the Java.",
+ "blocks": [
+  "air",
+  "sandstone",
+  "glass",
+  "cyan_glazed_terracotta",
+  "redstone_block",
+  "slime_block",
+  "honey_block",
+  "observer",
+  "note_block",
+  "redstone_lamp",
+  "iron_trapdoor",
+  "piston",
+  "sticky_piston",
+  "piston_head",
+  "moving_piston",
+  "sand",
+  "anvil",
+  "oak_slab",
+  "oak_fence_gate",
+  "cobblestone_wall",
+  "rail",
+  "powered_rail",
+  "activator_rail",
+  "detector_rail"
+ ],
+ "features": [
+  {
+   "name": "Pistons / sticky pistons (push, pull, block events, moving-piston block entities)",
+   "supported": true,
+   "note": "as in the Lean model"
+  },
+  {
+   "name": "Slime / honey sticking, push limit 12, resolver",
+   "supported": true,
+   "note": ""
+  },
+  {
+   "name": "Observers, scheduled block ticks, neighbour + shape update order",
+   "supported": true,
+   "note": "UPDATE_ORDER / UPDATE_SHAPE_ORDER as in Java"
+  },
+  {
+   "name": "Quasi-connectivity",
+   "supported": true,
+   "note": ""
+  },
+  {
+   "name": "deleteAfterMove HashMap order (position-dependent)",
+   "supported": true,
+   "note": "absolute coordinates, like the model (ASSUMPTIONS L1)"
+  },
+  {
+   "name": "Note blocks",
+   "supported": "partial",
+   "note": "only harp / basedrum / hat / bass instruments (test mode refuses others)"
+  },
+  {
+   "name": "Redstone lamp, iron trapdoor",
+   "supported": true,
+   "note": "in the engine and the test-case driver"
+  },
+  {
+   "name": "0-tick pulses",
+   "supported": "partial",
+   "note": "no special case in the engine (game code transcribed); not separately validated; out of scope for the Lean proofs"
+  },
+  {
+   "name": "Redstone dust / wire, repeaters, comparators",
+   "supported": false,
+   "note": "not in the block set (ASSUMPTIONS E1, E5)"
+  },
+  {
+   "name": "Fluids / waterlogging",
+   "supported": false,
+   "note": "ASSUMPTIONS C5"
+  },
+  {
+   "name": "World height limits / border",
+   "supported": false,
+   "note": "Lean models Z^3 with vanilla limits in Cfg; C uses a fixed box (code 254 when left)"
+  },
+  {
+   "name": "Sand / anvil (FallingBlock)",
+   "supported": "partial",
+   "note": "scheduled tick on place / shape update; falling (air below at the tick) creates an entity -> run stops out of scope (253). Anvil is IMMOVEABLE; damage happens only when falling: never reached"
+  },
+  {
+   "name": "Oak slab",
+   "supported": true,
+   "note": "bottom / top / double; double slab is a conductor; waterlogging excluded (C5)"
+  },
+  {
+   "name": "Oak fence gate",
+   "supported": true,
+   "note": "powered -> open (flags 2), in_wall from walls on its side axis; sounds / game events ignored (E4)"
+  },
+  {
+   "name": "Cobblestone wall",
+   "supported": true,
+   "note": "side connections (walls, sturdy faces, fence gates across), low / tall from the face of the block above, post rule (shouldRaisePost)"
+  },
+  {
+   "name": "Rails: shape connection (RailState), slopes, popping without rigid support",
+   "supported": true,
+   "note": "popped rails drop items: entities ignored (E2)"
+  },
+  {
+   "name": "Powered / activator rail power (8-rail search)",
+   "supported": true,
+   "note": ""
+  },
+  {
+   "name": "Detector rail",
+   "supported": "partial",
+   "note": "no minecarts (E2): never pressed; a rail that starts powered unpowers on place / tick"
+  },
+  {
+   "name": "Collision / support shapes (walls, rail support)",
+   "supported": true,
+   "note": "box shapes per state incl. moving pistons (progress offset); rotation sense of Shapes.rotate* inferred [H] (class not in ai/src)"
+  },
+  {
+   "name": "Entities (players, mobs, items, falling blocks), minecarts",
+   "supported": false,
+   "note": "no entities (E2); a falling block stops the run (253)"
+  },
+  {
+   "name": "Comparators",
+   "supported": false,
+   "note": "not in the block set: detector rail analog output updates are no-ops"
+  }
+ ],
+ "limits": [
+  "Inherits all assumptions of the Lean model (ai/notes/ASSUMPTIONS.txt): randomTickSpeed 0, no entities, no fluids, all chunks loaded, max chained neighbour updates infinite, redstone experiments off.",
+  "Fixed world box (default 16 x 256 x 16; umcases 192^3, umshapes 30^3), writes must stay MG = 6 cells inside; leaving it -> code 254 (C cannot decide, re-run on Lean).",
+  "Fixed capacities (overflow -> 254): 256 scheduled ticks, 256 block events, 2048 queued updates, 32,768 block entities, 64 resolver entries, 1024 snapshots, 4M snapshot cells; update flags and limit < 1024.",
+  "Engine fuel 64 in umpinhole / umshapes (= umbrute); 100000 in the test mode (= umtest). Out of fuel / setOos -> 253.",
+  "Not proved equal to the Lean model: a rare isolated bug (e.g. one real flying machine reported dead) would not be caught by sampling.",
+  "Shapes driver (umshapes) still reads only the Core_slimestone blocks; the new blocks are available in the test-case driver (umcases) only.",
+  "New-block behaviour is NOT validated against the game or a Lean model: 18 scenario tests with hand-derived expectations [H] (tests/tests.json).",
+  "About 18% slower than Core_slimestone on old-block workloads (16-byte queue entries, more dispatch)."
+ ],
+ "entry_points": [
+  {
+   "name": "umpinhole (drv_pinhole.c)",
+   "description": "pin-hole column problem (BruteMain unrank/keep/setup), J/B modes; used by pinhole.py --engine umflat-c"
+  },
+  {
+   "name": "umcases (drv_cases.c)",
+   "description": "saved test cases in umtest format (T mode traces) and --classify (run-layer outcome of a case)"
+  },
+  {
+   "name": "umshapes (drv_shapes.c)",
+   "description": "shapes geometry (bruteforce/shapes.py tables): decode, centre in the world box, update one piston; world <= 16, box 30^3"
+  },
+  {
+   "name": "build.sh",
+   "description": "builds umpinhole (PGO), umcases, umshapes in c/ (git-ignored outputs)"
+  },
+  {
+   "name": "tests/run_tests.py",
+   "description": "18 scenario tests of the new blocks (expectations derived by hand from the Java)"
+  }
+ ],
+ "validation": [
+  "2026-12-06 regression vs Core_slimestone (blocks of the old set only): 46 saved cases with identical traces (umcases, 150 gt), umshapes 400k and umpinhole 300k indices byte-identical",
+  "18/18 scenario tests of the new blocks pass (tests/run_tests.py); 3 code mutations (anvil push reaction, rail power depth, rigid support) each make their tests fail",
+  "Java references: 135 Lean refs + 80 direct refs linked to C lines, 0 unmapped (java_refs.json)"
+ ],
+ "java_refs": "Every [Class:lines] reference of the Lean model is linked to C lines by the hand-written map java_refs_map.json (anchored on C code snippets, checked to resolve uniquely). ai/engines/tools/javarefs.py --annotate writes `/* @ref Lean: <file:line> <def> | Java: [...] */` above each function and `/* @java [Class:lines] <what> (Lean <file:line>, N lines) */` above each statement range. C code without a Lean ref (e.g. the iron trapdoor branch, C-only helpers) carries no Java link. New code (no Lean model) is linked directly: map section \"_java\", comments `(direct)`.",
+ "files": [
+  "c/build.sh",
+  "c/drv_cases.c",
+  "c/drv_pinhole.c",
+  "c/drv_shapes.c",
+  "c/engine/umengine.h",
+  "c/engine/umrun.h",
+  "java_refs.json",
+  "java_refs_map.json",
+  "tests/run_tests.py",
+  "tests/tests.json"
+ ],
+ "derived_from": "MC26.3/Core_slimestone",
+ "updated": "2026-12-06"
+}
