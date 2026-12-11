@@ -1,0 +1,6 @@
+1 E EntityTNTPrimed 3fe0000000000000 4059800000000000 3fe0000000000000 0 3ff0000000000000 0 1 0 | fuse=46
+4 B 4 101 0 detector_rail powered=true shape=east_west
+4 K 4 101 0 detector_rail 24 0
+24 B 4 101 0 detector_rail powered=false shape=east_west
+45 E EntityTNTPrimed 3fe0000000000000 4059c00000000000 3fe0000000000000 0 bfd6fc66a5d61236 0 1 0 | fuse=2
+46 E EntityTNTPrimed 3fe0000000000000 4059c00000000000 3fe0000000000000 0 bfc908f74288c0d3 0 1 0 | fuse=1

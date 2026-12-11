@@ -1,0 +1,3 @@
+# quasi-connectivity: the same piston, now updated, extends (powered through its upper position)
+0 100 0 piston facing=east
+1 100 0 sandstone

@@ -1,0 +1,13 @@
+# 1.8.9 piston slime launch [TileEntityPiston:58-96], slime bounce without 0.8 damping [BlockSlime:27-33], and detector rail activation [BlockRailDetector:55-61, 88-115]
+0 100 0 sticky_piston facing=up
+0 101 0 slime
+2 100 0 sandstone
+3 100 0 sandstone
+4 100 0 sandstone
+5 100 0 sandstone
+2 101 0 sandstone
+3 101 0 golden_rail powered=true shape=east_west
+4 101 0 detector_rail powered=false shape=east_west
+5 101 0 rail shape=east_west
+entity tnt 0.5 102.0 0.5 0.0 0.0 0.0 fuse=47
+entity minecart 3.5 101.0625 0.5 0.0 0.0 0.0
