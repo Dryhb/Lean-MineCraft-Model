@@ -1,0 +1,7 @@
+# slime flying machine, one step: sticky piston A (east) extends, pushes slime S1 which drags the sandstone above it; pushes retracted piston B and slime S2 which drags the sandstone below it
+0 100 0 piston sticky=1 facing=east extended=0
+1 100 0 slime_block
+1 101 0 sandstone
+2 100 0 piston sticky=0 facing=north extended=0
+3 100 0 slime_block
+3 99 0 sandstone

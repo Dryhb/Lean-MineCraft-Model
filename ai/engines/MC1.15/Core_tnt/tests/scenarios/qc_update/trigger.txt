@@ -1,0 +1,2 @@
+poke 0 101 1 redstone_block
+update 0 100 0

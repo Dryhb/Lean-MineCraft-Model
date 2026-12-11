@@ -1,0 +1,9 @@
+# 1.12 TNT duper layout under 1.15: nothing primes the TNT here (no update reaches it); the TNT block and the rail are just pushed, no entity
+0 100 0 sandstone
+1 100 0 sandstone
+2 100 0 sandstone
+3 100 0 sandstone
+0 101 0 piston sticky=0 facing=east extended=0
+1 101 0 tnt
+2 101 0 powered_rail shape=east_west powered=0
+1 102 0 redstone_block

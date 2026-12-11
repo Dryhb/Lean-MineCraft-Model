@@ -1,0 +1,4 @@
+3 1 101 0 honey_block
+3 2 100 0 slime_block
+3 2 99 0 sandstone
+3 1 99 0 air

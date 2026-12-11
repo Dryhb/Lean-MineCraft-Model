@@ -1,0 +1,3 @@
+# 1-gt pulse: a sticky piston retracts while its block still moves
+0 100 0 piston sticky=1 facing=up extended=0
+0 101 0 sandstone

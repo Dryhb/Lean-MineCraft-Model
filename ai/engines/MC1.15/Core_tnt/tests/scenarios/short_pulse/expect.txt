@@ -1,0 +1,4 @@
+2 0 102 0 sandstone
+4 0 100 0 sticky_piston[extended=false,facing=up]
+4 0 101 0 air
+4 0 102 0 sandstone

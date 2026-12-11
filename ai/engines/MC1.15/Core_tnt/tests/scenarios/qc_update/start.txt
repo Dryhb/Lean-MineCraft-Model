@@ -1,0 +1,3 @@
+# the same piston after an update extends (powered through its upper position)
+0 100 0 piston sticky=0 facing=east extended=0
+1 100 0 sandstone
