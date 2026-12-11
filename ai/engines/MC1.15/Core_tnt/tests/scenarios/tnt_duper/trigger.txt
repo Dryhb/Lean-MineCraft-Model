@@ -1,0 +1,1 @@
+poke 0 101 -1 redstone_block

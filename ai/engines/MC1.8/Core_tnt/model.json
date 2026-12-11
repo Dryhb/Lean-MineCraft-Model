@@ -1,0 +1,155 @@
+{
+ "id": "MC1.8/Core_tnt",
+ "version": "1.8",
+ "name": "Core TNT for Minecraft 1.8.9: pistons, slime, rails, TNT, falling blocks, minecarts",
+ "status": "working",
+ "summary": "C transcription of the vanilla 1.8.9 code (recursive neighbour updates, NextTickListEntry ticks capped at 1000/gt, double-buffered block events, World tile-entity lists, pistons, slime, rails, TNT, falling blocks, primed TNT, four minecart types, pistons launching/moving entities, and 1.8 mutable Block.minX..maxZ collision bounds; no observers or glazed terracotta). Checked tick by tick and bit-exactly against the REAL 1.8.9 server code running headless (oracle/WSim.java). Random values taken as 0 (TNT ignition angle [H]); explosions, anvil damage roll and multi-source hopper minecarts stop the run (253).",
+ "blocks": [
+  "air",
+  "sandstone",
+  "glass",
+  "redstone_block",
+  "slime",
+  "noteblock",
+  "redstone_lamp",
+  "lit_redstone_lamp",
+  "piston",
+  "sticky_piston",
+  "piston_head",
+  "piston_extension",
+  "iron_trapdoor",
+  "obsidian",
+  "sand",
+  "anvil",
+  "wooden_slab",
+  "double_wooden_slab",
+  "fence_gate",
+  "cobblestone_wall",
+  "rail",
+  "golden_rail",
+  "activator_rail",
+  "detector_rail",
+  "tnt",
+  "leaves"
+ ],
+ "features": [
+  {
+   "name": "Pistons / sticky pistons, slime, push limit 12, quasi-connectivity, block dropping on short pulses",
+   "supported": true,
+   "note": "1.8 BlockPistonBase (doMove clears with setBlockToAir flags 3, reads state inside loop, stores raw state) / BlockPistonStructureHelper / TileEntityPiston"
+  },
+  {
+   "name": "Scheduled ticks (NextTickListEntry, cap 1000/gt), block events (double buffer), recursive neighbour updates",
+   "supported": true,
+   "note": "no shape updates and no observers exist in 1.8.9"
+  },
+  {
+   "name": "World tile-entity lists (pending / tickable / invalid TEs during the TE phase)",
+   "supported": true,
+   "note": "exact bookkeeping"
+  },
+  {
+   "name": "Note block (TileEntityNote), lamps, iron trapdoor",
+   "supported": true,
+   "note": "note blocks have a TE (immovable, no block updates when played); iron trapdoor checks 1.8 isValidSupportBlock"
+  },
+  {
+   "name": "Rails: shapes, slopes, popping, powered / activator power search, detector rail",
+   "supported": true,
+   "note": "1.8 support = doesBlockHaveSolidTopSurface (pistons/heads not solid); normal push mobility; detector has no connected-rail update"
+  },
+  {
+   "name": "Wooden slab, fence gate, cobblestone wall, leaves (check_decay)",
+   "supported": true,
+   "note": "world stores raw states; wall connections computed for collision boxes; leaf decay needs random ticks (off)"
+  },
+  {
+   "name": "TNT block + primed TNT",
+   "supported": "partial",
+   "note": "ignition angle taken as 0 [H]; post-decrement fuse-- <= 0 explosion -> 253"
+  },
+  {
+   "name": "Falling sand / anvil",
+   "supported": "partial",
+   "note": "1.8 constructor (no y-offset) and damping order; anvil landing with ceil(fallDistance - 1) > 0 -> 253 (unseeded entity Random)"
+  },
+  {
+   "name": "Minecarts: empty, chest, hopper, furnace",
+   "supported": "partial",
+   "note": "rails, boost, collisions (1.8 yaw * (float)PI / 180F), container fill drag, furnace push, hopper pulling from one container, posY < -64 kill; >= 2 hopper sources -> 253"
+  },
+  {
+   "name": "Pistons moving / launching entities (launchWithSlimeBlock) & mutable Block.minX..maxZ bounds",
+   "supported": true,
+   "note": "extending progress + finish 0.25F pushes, extending slime sets velocity 1.0, full slime bounce (no 0.8 factor), shared per-Block mutable bounds modelled"
+  },
+  {
+   "name": "TNT duplication",
+   "supported": false,
+   "note": "1.12 rail-notify TNT duper does not duplicate in 1.8.9 (doMove clears with flags 3 and reads states inside the reverse loop; tests/scenarios/tnt_duper); ~6800-scenario oracle search found no TNT-count increase [H]"
+  },
+  {
+   "name": "Observers, glazed terracotta, honey, coral, redstone dust, repeaters, comparators, fluids",
+   "supported": false,
+   "note": "observers, glazed terracotta, honey and coral do not exist in 1.8.9; dust/repeaters/comparators/fluids not in the block set"
+  }
+ ],
+ "limits": [
+  "Assumptions: randomTickSpeed 0, doTileDrops / doEntityDrops false (drops ignored), all chunks loaded (incl. +-32 around BlockFalling) and entities always ticking (1.8.9 stops entity ticking 1200 gt after the last player left), no players / mobs / arrows / fluids.",
+  "Random: every World.rand draw is 0; EntityTNTPrimed ignition angle (Math.random) taken as 0 [H].",
+  "Out of scope -> 253: TNT explosion (fuse-- <= 0), anvil landing with ceil(fallDistance - 1) > 0, hopper minecart with >= 2 source inventories, update recursion deeper than 4000.",
+  "Fixed C box (umcases 96^3) and capacities (4096 ticks, 1024 block events, 65536 TEs, 256 entities): overflow -> 254.",
+  "Validated against the real 1.8.9 server code on generated scenarios only (not in a live client; the oracle world has no players)."
+ ],
+ "entry_points": [
+  {
+   "name": "umcases (drv_cases.c)",
+   "description": "umcases start.txt trigger.txt maxTicks: canonical per-tick trace (blocks, TEs, tickable TE list, pending ticks, entities), same format as oracle/WSim.java"
+  },
+  {
+   "name": "build.sh",
+   "description": "builds c/umcases"
+  },
+  {
+   "name": "tests/wsim_check.py",
+   "description": "C vs real 1.8.9 code (oracle WSim): cases (6 compatible ai/testing/cases converted; 40 observer/terracotta/honey/entity cases skipped) and random scenarios (--heavy / --floor / --ent / --ents / --m1 or env vars)"
+  },
+  {
+   "name": "tests/run_scenarios.py",
+   "description": "8 named behaviour scenarios (qc, qc_update, short_pulse, rail_line, slime_machine, tnt_duper, slime_launch, mutable_bounds) with expectations, run on both C and Java"
+  },
+  {
+   "name": "oracle/run.sh",
+   "description": "runs a harness on the remapped vanilla 1.8.9 jar (Java 8): WSim, DumpProps, DumpBoxes; --remap rebuilds the jar"
+  }
+ ],
+ "validation": [
+  "oracle WSim (real 1.8.9 server code): 6/6 compatible runs of ai/testing/cases, 0 differences in 60 gt (40 cases skipped: observer / glazed terracotta / honey / entity / fire)",
+  "random block scenarios (40 gt): 1600 plain + 1600 HEAVY + 1600 FLOOR + 1600 milestone-1 = 6400 scenarios, 0 differences",
+  "random entity scenarios (60 gt): 2450 ENTS (floor + rails + pistons + slime + 4 minecart types + falling sand/anvil + TNT) + 1000 ENT 3D cubes + 500 ENT+HEAVY 3D cubes = 3950 scenarios, 0 differences (early 253 aborts compared bit-exactly up to the abort)",
+  "run_scenarios.py 8/8 (QC BUD, QC update, 1-gt pulse drop, 9-rail power limit + raw wall push, slime flying machine step, 1.8 non-duplicating TNT duper layout, piston slime launch + bounce + detector rail, 1.8 mutable Block.minX..maxZ slab push)",
+  "mutation checks fail as expected on both block (8 mutations, e.g. moved-block flags 2, retract write, rail piston support, trapdoor support, gate power, base notify, rail breakBlock, tick cap) and entity sides (8 mutations: 1.12 slime 0.8 bounce, falling y-offset, falling below-air early return, TNT --fuse pre-decrement, piston +0.0625f offset, piston finish 0.25f launch, refreshing carried slab bounds, minecart drag)",
+  "re-check 2026-12-11 on the current code, new seeds: 6 compatible case runs + 8/8 named scenarios + random 200 default (s31) + 200 HEAVY (s32) + 200 FLOOR (s33) at 40 gt + 200 ENT (s34) + 2 x 200 ENTS (s35, s36) at 60 gt: 0 differences (2 + 114 + 113 entity runs stop at an out-of-scope 253 event and are compared up to it); a 1-constant mutant (TNT / falling-block drag 0.98 -> 0.97) gives 53/100 ENTS mismatches, so the check is not vacuous"
+ ],
+ "java_refs": "1.8.9 transcription, no Lean model (\"_no_lean\"): every C function is linked directly to ai/Other_MC_version/src_1_8 lines (\"_java\", 118) or documented C-only (52); the 135 Lean refs (26.3) are marked none. javarefs.py: 0 unmapped, 0 errors, 0 unresolved ranges.",
+ "files": [
+  "c/build.sh",
+  "c/drv_cases.c",
+  "c/engine/umengine.h",
+  "c/engine/ument.h",
+  "c/engine/ument_types.h",
+  "c/engine/boxes18.h",
+  "oracle/run.sh",
+  "oracle/Remap.java",
+  "oracle/WSim.java",
+  "oracle/DumpProps.java",
+  "oracle/DumpBoxes.java",
+  "tests/wsim_check.py",
+  "tests/run_scenarios.py",
+  "java_refs_map.json",
+  "java_refs.json",
+  "SPEC.md"
+ ],
+ "derived_from": "MC1.12/Core_tnt",
+ "updated": "2026-12-11"
+}

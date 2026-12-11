@@ -1,0 +1,4 @@
+3 2 101 0 tnt[unstable=false]
+3 3 101 0 powered_rail[powered=false,shape=east_west]
+3 1 101 0 piston_head[facing=east,short=false,type=normal]
+3 entities 0

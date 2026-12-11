@@ -1,0 +1,9 @@
+# 1.12 TNT duper layout, 1.8.9 result: NO duplicate. BlockPistonBase.doMove [347-361] reads getBlockState(pos) of each moved block INSIDE the reverse loop, after the previous iteration's setBlockToAir (flags 3) already notified the neighbours: the rail at x=2 is removed first, its notification primes the powered TNT at x=1 (BlockTNT.onNeighborBlockChange [39-44]: entity + setBlockToAir), so the loop then reads AIR at x=1 and moves air. 1.12 captured all states BEFORE the loop (list1), 1.8 does not. Random search (oracle only, ~6800 scenarios, TNT blocks + primed entities + TE-held TNT counted) found no 1.8.9 block mechanism that increases the TNT count [H].
+0 100 0 sandstone
+1 100 0 sandstone
+2 100 0 sandstone
+3 100 0 sandstone
+0 101 0 piston facing=east
+1 101 0 tnt
+2 101 0 golden_rail shape=east_west
+1 102 0 redstone_block

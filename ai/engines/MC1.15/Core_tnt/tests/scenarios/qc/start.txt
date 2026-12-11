@@ -1,0 +1,3 @@
+# quasi-connectivity: a redstone block diagonally above powers the piston but sends it no update -> it stays retracted [PistonBaseBlock:50-78]
+0 100 0 piston sticky=0 facing=east extended=0
+1 100 0 sandstone

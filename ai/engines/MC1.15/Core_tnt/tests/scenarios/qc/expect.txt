@@ -1,0 +1,2 @@
+4 0 100 0 piston[extended=false,facing=east]
+4 1 100 0 sandstone

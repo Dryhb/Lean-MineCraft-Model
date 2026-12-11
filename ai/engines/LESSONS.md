@@ -124,3 +124,19 @@ piston toDestroy (first live with leaves = POPPED), entities in repeat detection
 - Random generators: plain random cubes rarely build long rail lines; mutations survived them. Add structured generators (floors,
   lines) and targeted scenarios, and always run a mutation check per feature.
 - A carpet source is fine for reading if every carpet hook is checked at its default (list them in SPEC.md).
+
+## 14. 1.15 (MC1.15/Core_tnt, 2026-12-11)
+- Port the GEOMETRY layer first and check it alone: four leftover 26.3 details in umvox.h (forAllBoxes order in `optimize`,
+  `IndirectMerger`, `findBits`, `Shapes.create`) passed thousands of block runs but made entities stop at different grid points.
+  `vox_check.sh` found all of them in one run (420 -> 0 lines); run it before chasing entity diffs.
+- A shape's grid (its coordinate list) is behaviour, not representation: `collide` returns at the first full cell past the
+  box, so an extra grid point (e.g. 1/8 steps from a CubeVoxelShape merge) changes where an entity stops.
+- Empty-looking stream members matter: 1.15 puts the world-border shape into the entity collision list; inside the border it
+  never blocks but still turns |d| < 1e-7 into 0.
+- Entity order: in 1.15 an entity changes chunk list only in `updateChunkPos` after its own tick (26.3: on every position
+  change), and queries walk chunk x then chunk z, both signed (26.3: section key, z unsigned).
+- Random generators miss rare mechanics: 4 of 6 mutation checks survived 100 random ENTS runs and were only caught by the
+  scenario that first exposed each bug. Keep those scenarios (seed:index) as regression tests.
+- Scenario start files must name every property (`extended=0`, `sticky=0`, `powered=0`): the oracle fills defaults, the C
+  driver refuses, and run_scenarios.py then reports "run count C 0".
+- Keep oracle batches small and niced (`nice -n 19`, one JVM, <= 200 runs): the user's PC lags otherwise.

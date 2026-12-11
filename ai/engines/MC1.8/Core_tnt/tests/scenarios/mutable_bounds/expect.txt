@@ -1,0 +1,4 @@
+1 B 6 101 0 piston_extension facing=east type=normal | piston wooden_slab half=bottom variant=oak
+1 E EntityMinecartEmpty 401c400000000000
+2 E EntityMinecartEmpty 401e800000000000
+3 B 6 101 0 wooden_slab half=bottom variant=oak

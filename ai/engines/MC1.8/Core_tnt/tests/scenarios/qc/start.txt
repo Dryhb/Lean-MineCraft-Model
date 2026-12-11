@@ -1,0 +1,3 @@
+# quasi-connectivity BUD: a redstone block diagonally above powers the piston but sends it no update -> it stays retracted [BlockPistonBase:89-111]
+0 100 0 piston facing=east
+1 100 0 sandstone
