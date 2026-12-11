@@ -1,7 +1,7 @@
 # MC1.12 / Core_tnt
 
 Same feature set as `MC26.3/Core_tnt`, for Minecraft **1.12.2**. Started 2026-12-07 from `new_model.py`. The C engine was then
-**rewritten from the 1.12 code**; no 26.3 C was kept. Status: in progress. It has been checked against the real game code but
+**rewritten from the 1.12 code**; no 26.3 C was kept. Status: working (re-checked 2026-12-11, see Validation). It has been checked against the real game code but
 not in a live client.
 
 Source and ground truth:

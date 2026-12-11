@@ -2,7 +2,7 @@
  "id": "MC1.12/Core_tnt",
  "version": "1.12",
  "name": "Core TNT for Minecraft 1.12.2: pistons, observers, rails, TNT, falling blocks, minecarts",
- "status": "in progress",
+ "status": "working",
  "summary": "Fresh C transcription of the vanilla 1.12.2 code (recursive neighbour updates, observers, NextTickListEntry ticks, double-buffered block events, World tile-entity lists, pistons, rails, TNT, falling blocks, primed TNT, four minecart types, pistons moving entities on AxisAlignedBB lists). Checked tick by tick and bit-exactly against the REAL 1.12.2 server code running headless (oracle/WSim.java). Random values taken as 0 (TNT ignition angle [H]); explosions, anvil damage roll and multi-source hopper minecarts stop the run (253).",
  "blocks": [
   "air",
@@ -130,7 +130,8 @@
   "random blocks 1500 + 1500 (cubes) + 1500 heavy rails/walls + 2000 floor scenarios: 0 differences",
   "random entity scenarios 2000 x 60 gt: 0 differences (1211 stop early at an out-of-scope event and are compared up to it)",
   "run_scenarios.py 5/5 (QC BUD, QC update, 1-gt pulse drop, 9-rail power limit + wall push, TNT duper)",
-  "mutation checks fail as expected: observer delay (15/200), rail power limit (targeted case), minecart drag (20/150)"
+  "mutation checks fail as expected: observer delay (15/200), rail power limit (targeted case), minecart drag (20/150)",
+  "re-check 2026-12-11 on the current code, new seeds: 53 case runs + 5/5 named scenarios + random 200 default (s31) + 200 HEAVY (s32) + 200 FLOOR (s33) at 40 gt + 200 ENT (s34) + 2 x 200 ENTS (s35, s36) at 60 gt: 0 differences (2 + 105 + 105 entity runs stop at an out-of-scope 253 event and are compared up to it); a 1-constant mutant (TNT / falling-block drag 0.98 -> 0.97) gives 54/100 ENTS mismatches, so the check is not vacuous"
  ],
  "java_refs": "Fresh 1.12 transcription, no Lean model (\"_no_lean\"): every C function is linked directly to ai/Other_MC_version/src_1_12 lines (\"_java\", 125) or documented C-only (55); the 135 Lean refs (26.3) are marked none. javarefs.py: 0 unmapped, 0 errors, 0 unresolved ranges.",
  "files": [
@@ -152,5 +153,5 @@
   "SPEC.md"
  ],
  "derived_from": "MC26.3/Core_tnt",
- "updated": "2026-12-07"
+ "updated": "2026-12-11"
 }
