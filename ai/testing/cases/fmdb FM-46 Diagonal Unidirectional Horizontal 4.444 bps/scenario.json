@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-46 Diagonal Unidirectional Horizontal 4.444 bps",
+ "triggers": [
+  {
+   "x": 2,
+   "y": 0,
+   "z": 1,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 100,
+ "notes": "imported from fmdb FM-46 (https://discord.com/channels/770358260905148416/808761783677616219/1539487993897820230). fmdb 26.3 C engine: v=(-1,0,-1) T=9.",
+ "auto_observers": false
+}

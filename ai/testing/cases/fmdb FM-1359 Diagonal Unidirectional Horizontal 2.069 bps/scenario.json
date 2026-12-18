@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1359 Diagonal Unidirectional Horizontal 2.069 bps",
+ "triggers": [
+  {
+   "x": 3,
+   "y": 1,
+   "z": 4,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 176,
+ "notes": "imported from fmdb FM-1359 (https://discord.com/channels/770358260905148416/1467609517842894985/1467967664407318541). fmdb 26.3 C engine: v=(1,0,2) T=29.",
+ "auto_observers": false
+}

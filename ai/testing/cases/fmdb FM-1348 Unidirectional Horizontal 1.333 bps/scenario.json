@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1348 Unidirectional Horizontal 1.333 bps",
+ "triggers": [
+  {
+   "x": 5,
+   "y": 0,
+   "z": 5,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 180,
+ "notes": "imported from fmdb FM-1348 (https://youtu.be/IgFJN73iCJ8). fmdb 26.3 C engine: v=(0,0,-2) T=30.",
+ "auto_observers": false
+}

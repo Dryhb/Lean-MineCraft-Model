@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-452 Unidirectional Horizontal 0.8 bps",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 1,
+   "z": 6,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 160,
+ "notes": "imported from fmdb FM-452 (https://discord.com/channels/770358260905148416/964947217658044436/1300472655417180160). fmdb 26.3 C engine: v=(0,0,-1) T=25. Blocks mapped as fmdb does for 26.3: cobblestone -> sandstone.",
+ "auto_observers": false
+}

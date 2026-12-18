@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1175 Unidirectional Horizontal 1.25 bps",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 2,
+   "z": 0,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 124,
+ "notes": "imported from fmdb FM-1175 (https://discord.com/channels/770358260905148416/1541059227928240138/1544471026300096603). fmdb 26.3 C engine: v=(0,0,1) T=16.",
+ "auto_observers": false
+}

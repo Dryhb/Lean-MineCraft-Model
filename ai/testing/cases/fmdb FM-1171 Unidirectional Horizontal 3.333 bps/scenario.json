@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1171 Unidirectional Horizontal 3.333 bps",
+ "triggers": [
+  {
+   "x": 1,
+   "y": 0,
+   "z": 1,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 108,
+ "notes": "imported from fmdb FM-1171 (https://discord.com/channels/770358260905148416/1541059227928240138/1541392648873705492). fmdb 26.3 C engine: v=(0,0,-2) T=12.",
+ "auto_observers": false
+}

@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1180 Unidirectional Horizontal 2 bps",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 2,
+   "z": 7,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 100,
+ "notes": "imported from fmdb FM-1180 (https://youtu.be/xA9kzoO4uGQ). fmdb 26.3 C engine: v=(0,0,-1) T=10.",
+ "auto_observers": false
+}

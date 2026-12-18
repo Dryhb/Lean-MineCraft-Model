@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1361 Unidirectional Horizontal 0.556 bps",
+ "triggers": [
+  {
+   "x": 5,
+   "y": 2,
+   "z": 1,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 204,
+ "notes": "imported from fmdb FM-1361 (https://discord.com/channels/770358260905148416/1573781415324295188/1574055072906743990). fmdb 26.3 C engine: v=(1,0,0) T=36. Blocks mapped as fmdb does for 26.3: cobblestone -> sandstone.",
+ "auto_observers": false
+}

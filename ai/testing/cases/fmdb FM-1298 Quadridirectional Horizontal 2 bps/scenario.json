@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1298 Quadridirectional Horizontal 2 bps",
+ "triggers": [
+  {
+   "x": 3,
+   "y": 3,
+   "z": 3,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 100,
+ "notes": "imported from fmdb FM-1298 (https://youtu.be/MnppZ2pRxYI). fmdb 26.3 C engine: v=(-1,0,0) T=10; v=(0,0,-1) T=10; v=(0,0,1) T=10; v=(1,0,0) T=10.",
+ "auto_observers": false
+}

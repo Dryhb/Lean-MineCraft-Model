@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-21 Unidirectional Vertical 0.8 bps",
+ "triggers": [
+  {
+   "x": -1,
+   "y": 0,
+   "z": 0,
+   "kind": "pulse"
+  }
+ ],
+ "max_ticks": 160,
+ "notes": "imported from fmdb FM-21 (https://discord.com/channels/1272115372312629248/1272124168023834736/1577735801591173200). fmdb 26.3 C engine: v=(0,1,0) T=25.",
+ "auto_observers": false
+}

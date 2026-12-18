@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-414 Unidirectional Horizontal 0.952 bps",
+ "triggers": [
+  {
+   "x": 3,
+   "y": 1,
+   "z": 1,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 144,
+ "notes": "imported from fmdb FM-414 (https://discord.com/channels/770358260905148416/808761783677616219/1141529079569465375). fmdb 26.3 C engine: v=(-1,0,0) T=21; v=(1,0,0) T=21.",
+ "auto_observers": false
+}

@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-20 Unidirectional Vertical 1.818 bps",
+ "triggers": [
+  {
+   "x": -1,
+   "y": 0,
+   "z": 0,
+   "kind": "pulse"
+  }
+ ],
+ "max_ticks": 104,
+ "notes": "imported from fmdb FM-20 (https://youtu.be/Mz4AdAg1MMw). fmdb 26.3 C engine: v=(0,1,0) T=11.",
+ "auto_observers": false
+}

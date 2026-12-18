@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-405 Unidirectional Horizontal 2.5 bps",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 2,
+   "z": 3,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 100,
+ "notes": "imported from fmdb FM-405 (https://discord.com/channels/770358260905148416/808761783677616219/985236585635266660). fmdb 26.3 C engine: v=(0,0,-1) T=8.",
+ "auto_observers": false
+}

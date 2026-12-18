@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-181 Unidirectional Vertical 2 bps",
+ "triggers": [
+  {
+   "x": 1,
+   "y": 0,
+   "z": 0,
+   "kind": "pulse"
+  }
+ ],
+ "max_ticks": 100,
+ "notes": "imported from fmdb FM-181 (no source url). fmdb 26.3 C engine: v=(0,-1,0) T=10.",
+ "auto_observers": false
+}

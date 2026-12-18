@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1353 Diagonal Unidirectional Horizontal 0.755 bps",
+ "triggers": [
+  {
+   "x": 5,
+   "y": 4,
+   "z": 4,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 484,
+ "notes": "imported from fmdb FM-1353 (https://youtu.be/aXAuvi8WujI). fmdb 26.3 C engine: v=(1,0,-3) T=106.",
+ "auto_observers": false
+}
