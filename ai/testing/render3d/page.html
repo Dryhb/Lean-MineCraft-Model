@@ -61,12 +61,16 @@ window.setGround = function(y) { groundY = y; };
 window.setTarget = function(p, instant) { goal = p.slice(); if (instant) target = p.slice(); render(); };
 window.setDist = function(d) { cDist = d; render(); };
 window.getCamera = function() { return [target, cRot, cDist]; };
+window.setCamera = function(c) { cRot = c.rot.slice(); cDist = c.dist; if (c.target) { goal = c.target.slice(); target = c.target.slice(); } render(); };
 function view() { const m = mat4.create(); mat4.translate(m, m, [0, 0, -cDist]); mat4.rotateX(m, m, cRot[1]); mat4.rotateY(m, m, cRot[0]);
   mat4.translate(m, m, [-(target[0] - org[0]), -(target[1] - org[1]), -(target[2] - org[2])]); return m; }
 function render() { if (needs || !R) return; needs = true; requestAnimationFrame(() => { needs = false;
   if (c.width !== c.clientWidth || c.height !== c.clientHeight) { c.width = c.clientWidth; c.height = c.clientHeight; R.setViewport(0, 0, c.width, c.height); }
   // smooth camera: move target toward goal
   const d = goal.map((g, i) => g - target[i]); if (Math.hypot(...d) > 0.01) { target = target.map((t, i) => t + d[i] * 0.2); render(); } else target = goal.slice();
+  // deepslate enables vertex attributes but never disables them: after a mesh rebuild one can stay enabled on a deleted
+  // buffer, and the next line draw (grid, outlines) fails with 'drawArrays: no buffer is bound to enabled attribute'
+  for (let i = 0, n = gl.getParameter(gl.MAX_VERTEX_ATTRIBS); i < n; i++) gl.disableVertexAttribArray(i);
   gl.clearColor(0.118, 0.118, 0.141, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);   // deepslate does not clear: without this frames stack up
   const v = view(); R.drawGrid(v); R.drawStructure(v);
   gl.disable(gl.DEPTH_TEST); for (const p of outlines) R.drawOutline(v, [p[0] - org[0], p[1] - org[1], p[2] - org[2]]); gl.enable(gl.DEPTH_TEST); }); }
