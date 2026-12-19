@@ -87,6 +87,7 @@ typedef struct {
   double p[3], prev[3], m[3]; AABB bb; float fallDistance, width, height, yOffset;
   int32_t cc[3]; int64_t seq;       /* chunk coords (x, section 0..7, z) and order inside the chunk lists */
   int32_t fuel; double pushX, pushZ; int64_t rnd;    /* java.util.Random state of Entity.rand */
+  float yaw, prevYaw; uint8_t flip;  /* rotationYaw, prevRotationYaw [Entity:23-25], field_856_i [EntityMinecart:10] */
 } Ent;
 typedef struct {
   Cell cell[NCELL]; uint8_t touched[NCELL]; int32_t tlist[NCELL]; int ntl;

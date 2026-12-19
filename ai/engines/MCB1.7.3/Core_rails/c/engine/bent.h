@@ -3,7 +3,8 @@
    Entity.moveEntity [Entity:253-497], EntityMinecart.onUpdate [EntityMinecart:185-513] (+ func_514_g / applyEntityCollision),
    TileEntityPiston.func_31010_a [TileEntityPiston:74-98], World.updateEntities entity part [World:1094-1146, 1198-1261], chunk entity lists
    [Chunk:350-389, 476-497]. The only entity in this model is EntityMinecart (types 0 empty, 1 chest, 2 furnace); EntityItem drops are
-   ignored [H] (the oracle drops them in World.entityJoinedWorld). Rotation (yaw / pitch) never feeds back into the physics: not modelled.
+   ignored [H] (the oracle drops them in World.entityJoinedWorld). Rotation: yaw (and the flip flag field_856_i) is modelled exactly [EntityMinecart:465-490] with Java 8's Math.atan2 = fdlibm
+   (jatan2 below); it never feeds back into the physics. Pitch is always 0 (set to 0.0F every update) and is not traced.
    Random: Entity.rand of a minecart is a java.util.Random; only the furnace cart draws (nextInt(4)): implemented with the exact LCG, seeded from
    the start file (the oracle seeds the same way). */
 #define F32(x) ((double)(x##f))
@@ -18,6 +19,72 @@ static inline int64_t jrSeed(int64_t seed) { return (seed ^ 0x5DEECE66DLL) & ((1
 static inline int jrNext(int64_t *st, int bits) { *st = (*st * 0x5DEECE66DLL + 0xBLL) & ((1LL << 48) - 1); return (int)(int32_t)(uint32_t)(*st >> (48 - bits)); }
 /* @ref C-only [H]: Random.nextInt(4) (bound is a power of two) */
 static inline int jrNextInt4(int64_t *st) { return (int)((4 * (int64_t)jrNext(st, 31)) >> 31); }
+
+/* ------------------------------------------------------------------ Java 8 Math.atan2 = StrictMath.atan2 = fdlibm 5.3 (e_atan2.c, s_atan.c) */
+/* @ref C-only [H]: high 32-bit word of a double (fdlibm __HI), used by jatan / jatan2 */
+static inline int32_t fdHi(double d) { uint64_t b; memcpy(&b, &d, 8); return (int32_t)(b >> 32); }
+/* @ref C-only [H]: low 32-bit word of a double (fdlibm __LO), used by jatan2 */
+static inline uint32_t fdLo(double d) { uint64_t b; memcpy(&b, &d, 8); return (uint32_t)b; }
+static const double ATANHI[4] = {4.63647609000806093515e-01, 7.85398163397448278999e-01, 9.82793723247329054082e-01, 1.57079632679489655800e+00};
+static const double ATANLO[4] = {2.26987774529616870924e-17, 3.06161699786838301793e-17, 1.39033110312309984516e-17, 6.12323399573676603587e-17};
+static const double AT[11] = {3.33333333333329318027e-01, -1.99999999998764832476e-01, 1.42857142725034663711e-01, -1.11111104054623557880e-01,
+  9.09088713343650656196e-02, -7.69187620504482999495e-02, 6.66107313738753120669e-02, -5.83357013379057348645e-02,
+  4.97687799461593236017e-02, -3.65315727442169155270e-02, 1.62858201153657823623e-02};
+/* @ref C-only [H]: fdlibm 5.3 s_atan.c = Java 8 StrictMath.atan (JDK native); checked bit-exact vs Java 8 Math.atan2 on 400k inputs */
+static double jatan(double x) {
+  int32_t hx = fdHi(x), ix = hx & 0x7fffffff, id;
+  if (ix >= 0x44100000) {
+    if (ix > 0x7ff00000 || (ix == 0x7ff00000 && fdLo(x) != 0)) return x + x;
+    return hx > 0 ? ATANHI[3] + ATANLO[3] : -ATANHI[3] - ATANLO[3];
+  }
+  if (ix < 0x3fdc0000) {
+    if (ix < 0x3e200000) { if (1.0e300 + x > 1.0) return x; }
+    id = -1;
+  } else {
+    x = fabs(x);
+    if (ix < 0x3ff30000) {
+      if (ix < 0x3fe60000) { id = 0; x = (2.0 * x - 1.0) / (2.0 + x); }
+      else { id = 1; x = (x - 1.0) / (x + 1.0); }
+    } else {
+      if (ix < 0x40038000) { id = 2; x = (x - 1.5) / (1.0 + 1.5 * x); }
+      else { id = 3; x = -1.0 / x; }
+    }
+  }
+  double z = x * x, w = z * z;
+  double s1 = z * (AT[0] + w * (AT[2] + w * (AT[4] + w * (AT[6] + w * (AT[8] + w * AT[10])))));
+  double s2 = w * (AT[1] + w * (AT[3] + w * (AT[5] + w * (AT[7] + w * AT[9]))));
+  if (id < 0) return x - x * (s1 + s2);
+  z = ATANHI[id] - ((x * (s1 + s2) - ATANLO[id]) - x);
+  return hx < 0 ? -z : z;
+}
+/* @ref C-only [H]: fdlibm 5.3 e_atan2.c = Java 8 StrictMath.atan2, which Math.atan2 delegates to; used for the minecart yaw [EntityMinecart:469]; checked bit-exact vs Java 8 on 400k inputs */
+static double jatan2(double y, double x) {
+  const double tiny = 1.0e-300, pi_o_4 = 7.8539816339744827900E-01, pi_o_2 = 1.5707963267948965580E+00,
+    pi = 3.1415926535897931160E+00, pi_lo = 1.2246467991473531772E-16;
+  int32_t hx = fdHi(x), ix = hx & 0x7fffffff, hy = fdHi(y), iy = hy & 0x7fffffff;
+  uint32_t lx = fdLo(x), ly = fdLo(y);
+  if ((uint32_t)(ix | ((lx | -lx) >> 31)) > 0x7ff00000u || (uint32_t)(iy | ((ly | -ly) >> 31)) > 0x7ff00000u) return x + y;
+  if (((uint32_t)(hx - 0x3ff00000) | lx) == 0) return jatan(y);
+  int m = ((hy >> 31) & 1) | ((hx >> 30) & 2);
+  if (((uint32_t)iy | ly) == 0) { switch (m) { case 0: case 1: return y; case 2: return pi + tiny; default: return -pi - tiny; } }
+  if (((uint32_t)ix | lx) == 0) return hy < 0 ? -pi_o_2 - tiny : pi_o_2 + tiny;
+  if (ix == 0x7ff00000) {
+    if (iy == 0x7ff00000) { switch (m) { case 0: return pi_o_4 + tiny; case 1: return -pi_o_4 - tiny; case 2: return 3.0 * pi_o_4 + tiny; default: return -3.0 * pi_o_4 - tiny; } }
+    switch (m) { case 0: return 0.0; case 1: return -0.0; case 2: return pi + tiny; default: return -pi - tiny; }
+  }
+  if (iy == 0x7ff00000) return hy < 0 ? -pi_o_2 - tiny : pi_o_2 + tiny;
+  int32_t k = (iy - ix) >> 20;
+  double z;
+  if (k > 60) z = pi_o_2 + 0.5 * pi_lo;
+  else if (hx < 0 && k < -60) z = 0.0;
+  else z = jatan(fabs(y / x));
+  switch (m) {
+    case 0: return z;
+    case 1: return -z;                                                       /* __HI(z) ^= 0x80000000 */
+    case 2: return pi - (z - pi_lo);
+    default: return (z - pi_lo) - pi;
+  }
+}
 
 /* ------------------------------------------------------------------ AxisAlignedBB */
 /* @ref Java: [AxisAlignedBB:56-88] (no Lean model: linked directly) */
@@ -286,6 +353,19 @@ static void cartUpdate(St *s, int ei) {
     e = &s->ents[ei];
     if (!e->onGround) { e->m[0] *= F32(0.95); e->m[1] *= F32(0.95); e->m[2] *= F32(0.95); }
   }
+  /* rotation [EntityMinecart:465-490]: rotationPitch = 0 (not traced); yaw from the horizontal move, flipped by 180 on a turn of >= 170 deg */
+  {
+    double d49 = e->prev[0] - e->p[0], d50 = e->prev[2] - e->p[2];
+    if (d49 * d49 + d50 * d50 > 0.001) {
+      e->yaw = (float)(jatan2(d50, d49) * 180.0 / 3.141592653589793);
+      if (e->flip) e->yaw += 180.0f;
+    }
+    double d51 = (double)(e->yaw - e->prevYaw);
+    while (d51 >= 180.0) d51 -= 360.0;
+    while (d51 < -180.0) d51 += 360.0;
+    if (d51 < -170.0 || d51 >= 170.0) { e->yaw += 180.0f; e->flip = !e->flip; }
+    e->yaw = fmodf(e->yaw, 360.0f);                                          /* setRotation [Entity:123-126] */
+  }
   /* [EntityMinecart:491-499]: every other minecart within expand(0.2F, 0, 0.2F) is pushed by this one */
   int idx[MAXENT]; int n = entQuery(s, ei, bbGrow(e->bb, F32(0.2), 0.0, F32(0.2)), idx);
   for (int i = 0; i < n; i++) cartCollide(s, idx[i], ei);
@@ -317,6 +397,7 @@ static void entUpdatePhase(St *s) {
     Ent *e = &s->ents[i];
     if (!e->dead) {
       /* updateEntityWithOptionalForce [World:1198-1261]: all chunks exist */
+      e->prevYaw = e->yaw;                                                     /* [World:1206] */
       if (e->added) cartUpdate(s, i);
       e = &s->ents[i];
       if (!(e->p[0] == e->p[0]) || !(e->p[1] == e->p[1]) || !(e->p[2] == e->p[2])) OOSW(s, "NaN position");
@@ -367,7 +448,8 @@ static void entDump(St *s) {
     const Ent *e = &s->ents[i]; char h[6][24];
     for (int a = 0; a < 3; a++) { hexd(e->p[a], h[a]); hexd(e->m[a], h[3 + a]); }
     uint32_t fd; memcpy(&fd, &e->fallDistance, 4);
-    printf("E %s %s %s %s %s %s %s %d %x", KIND[e->type], h[0], h[1], h[2], h[3], h[4], h[5], e->onGround, fd);
+    uint32_t yw; memcpy(&yw, &e->yaw, 4);
+    printf("E %s %s %s %s %s %s %s %d %x yaw=%x %d", KIND[e->type], h[0], h[1], h[2], h[3], h[4], h[5], e->onGround, fd, yw, e->flip);
     if (e->type == 2) { hexd(e->pushX, h[0]); hexd(e->pushZ, h[1]); printf(" | fuel=%d push=%s,%s", e->fuel, h[0], h[1]); }
     printf("\n");
   }

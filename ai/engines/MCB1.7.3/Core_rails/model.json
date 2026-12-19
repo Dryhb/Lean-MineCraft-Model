@@ -49,7 +49,7 @@
   {
    "name": "Minecarts: empty, chest, furnace",
    "supported": true,
-   "note": "no speed cap in Beta, bugged cart-cart push (prevPosX), furnace fuel via per-cart seeded java.util.Random; yaw not in the trace [H]"
+   "note": "no speed cap in Beta, bugged cart-cart push (prevPosX), furnace fuel via per-cart seeded java.util.Random; yaw + flip flag modelled exactly (fdlibm atan2 port) and traced"
   },
   {
    "name": "Pistons moving entities",
@@ -79,7 +79,7 @@
  ],
  "limits": [
   "Assumptions: no players, mobs, fluids, random block ticks or lighting; all chunks exist; entities always tick; World.rand is a zero source and item drops are ignored [H].",
-  "Minecart yaw / pitch never feed back into the physics and are not traced [H]; minecart Entity.rand is a per-cart seeded java.util.Random (seed=) with the exact 48-bit LCG.",
+  "Minecart pitch is always 0 and not traced; yaw is traced and exact; minecart Entity.rand is a per-cart seeded java.util.Random (seed=) with the exact 48-bit LCG.",
   "Out of scope -> 253: RailLogic built on a cell that is no longer a rail (NullPointerException in Java), tile-entity access with y outside 0..127, tile entity without world in updateEntity, update recursion deeper than 1500.",
   "Fixed C box (96^3, margin 6) and capacities (8192 scheduled ticks, 65536 tile entities, 16384 list entries, 128 entities): overflow -> 254. Block y must stay in 1..126.",
   "Validated against the real Beta 1.7.3 classes on generated scenarios only (headless World, not a live client)."
@@ -110,7 +110,8 @@
   "oracle WSim (real Beta 1.7.3 World / Chunk / block / entity code): 0 differences in 3400 scenarios of the final code: 700 random block cubes (40 gt), 700 rail floors with levers and pistons (40 gt), 700 floors with minecarts of all 3 types (40 gt), 700 rolling-cart rail lines with powered/detector rails, slopes and obstacles (60 gt), 300 random cubes (80 gt), 300 cart floors (80 gt); earlier smaller runs (about 1500 scenarios) also 0 differences",
   "Java crashes are matched: a rail written over a lever whose removal pops it makes RailLogic.<init> throw a NullPointerException in Java; the C engine reports ABORT 253 there (3 such scenarios in the development runs, all matched)",
   "run_scenarios.py 8/8 (quasi-connectivity, 1-gt pulse, 9-rail power limit, detector rail with a cart, furnace cart pushing two carts, slab merge, lever-powered trapdoor, sponge removal reach)",
-  "mutation checks fail as expected: sponge notification range 2 -> 1 (named scenario + 5 generated cases), detector tick delay 20 -> 19 (1 scenario + 79 cases), powered-rail brake factor 0.5 -> 0.6 (90 cases), lever mobility 1 -> 0 (8 cases); compared against the verified C engine on 444 saved scenarios"
+  "mutation checks fail as expected: sponge notification range 2 -> 1 (named scenario + 5 generated cases), detector tick delay 20 -> 19 (1 scenario + 79 cases), powered-rail brake factor 0.5 -> 0.6 (90 cases), lever mobility 1 -> 0 (8 cases); compared against the verified C engine on 444 saved scenarios",
+  "minecart yaw (2026-12-19): jatan2 = fdlibm port bit-identical to Java 8 Math.atan2 on 400,196 inputs; oracle lines 300 (s101, 80 gt) + carts 300 (s102, 60 gt) with rotationYaw + field_856_i in the trace: 0 differences; mutation 'no +180 when flipped' detected"
  ],
  "java_refs": "Beta 1.7.3 transcription, no Lean model (\"_no_lean\"): every C function is linked directly to ai/Other_MC_version/src_b173 lines (\"_java\", 89 functions / 110 refs) or documented C-only (23); the 135 Lean refs (26.3) are marked none. javarefs.py: 0 unmapped, 0 errors, 0 unresolved ranges.",
  "files": [

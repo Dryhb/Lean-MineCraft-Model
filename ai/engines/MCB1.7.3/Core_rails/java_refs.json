@@ -7,10 +7,10 @@
   "unmapped": 0,
   "java_checked": true,
   "java_unresolved": [],
-  "c_functions": 112,
+  "c_functions": 116,
   "lean_mapped": 0,
   "java_direct": 89,
-  "c_only": 23,
+  "c_only": 27,
   "unmapped_functions": [],
   "errors": []
  },
@@ -1361,8 +1361,8 @@
    "c": [
     [
      "engine/bengine.h",
-     128,
-     128
+     129,
+     129
     ]
    ]
   },
@@ -1378,8 +1378,8 @@
    "c": [
     [
      "engine/bengine.h",
-     130,
-     130
+     131,
+     131
     ]
    ]
   },
@@ -1395,8 +1395,8 @@
    "c": [
     [
      "engine/bengine.h",
-     159,
-     169
+     160,
+     170
     ]
    ]
   },
@@ -1412,8 +1412,8 @@
    "c": [
     [
      "engine/bengine.h",
-     159,
-     169
+     160,
+     170
     ]
    ]
   },
@@ -1429,8 +1429,8 @@
    "c": [
     [
      "engine/bengine.h",
-     171,
-     181
+     172,
+     182
     ]
    ]
   },
@@ -1446,8 +1446,8 @@
    "c": [
     [
      "engine/bengine.h",
-     171,
-     181
+     172,
+     182
     ]
    ]
   },
@@ -1463,8 +1463,8 @@
    "c": [
     [
      "engine/bengine.h",
-     183,
-     186
+     184,
+     187
     ]
    ]
   },
@@ -1480,8 +1480,8 @@
    "c": [
     [
      "engine/bengine.h",
-     188,
-     194
+     189,
+     195
     ]
    ]
   },
@@ -1497,8 +1497,8 @@
    "c": [
     [
      "engine/bengine.h",
-     196,
-     198
+     197,
+     199
     ]
    ]
   },
@@ -1514,8 +1514,8 @@
    "c": [
     [
      "engine/bengine.h",
-     200,
-     202
+     201,
+     203
     ]
    ]
   },
@@ -1531,8 +1531,8 @@
    "c": [
     [
      "engine/bengine.h",
-     204,
-     206
+     205,
+     207
     ]
    ]
   },
@@ -1548,8 +1548,8 @@
    "c": [
     [
      "engine/bengine.h",
-     208,
-     208
+     209,
+     209
     ]
    ]
   },
@@ -1565,8 +1565,8 @@
    "c": [
     [
      "engine/bengine.h",
-     214,
-     214
+     215,
+     215
     ]
    ]
   },
@@ -1582,8 +1582,8 @@
    "c": [
     [
      "engine/bengine.h",
-     216,
-     219
+     217,
+     220
     ]
    ]
   },
@@ -1599,8 +1599,8 @@
    "c": [
     [
      "engine/bengine.h",
-     221,
-     224
+     222,
+     225
     ]
    ]
   },
@@ -1616,8 +1616,8 @@
    "c": [
     [
      "engine/bengine.h",
-     226,
-     230
+     227,
+     231
     ]
    ]
   },
@@ -1633,8 +1633,8 @@
    "c": [
     [
      "engine/bengine.h",
-     232,
-     236
+     233,
+     237
     ]
    ]
   },
@@ -1650,8 +1650,8 @@
    "c": [
     [
      "engine/bengine.h",
-     232,
-     236
+     233,
+     237
     ]
    ]
   },
@@ -1667,8 +1667,8 @@
    "c": [
     [
      "engine/bengine.h",
-     238,
-     247
+     239,
+     248
     ]
    ]
   },
@@ -1684,8 +1684,8 @@
    "c": [
     [
      "engine/bengine.h",
-     238,
-     247
+     239,
+     248
     ]
    ]
   },
@@ -1701,8 +1701,8 @@
    "c": [
     [
      "engine/bengine.h",
-     266,
-     273
+     267,
+     274
     ]
    ]
   },
@@ -1718,8 +1718,8 @@
    "c": [
     [
      "engine/bengine.h",
-     266,
-     273
+     267,
+     274
     ]
    ]
   },
@@ -1735,8 +1735,8 @@
    "c": [
     [
      "engine/bengine.h",
-     275,
-     278
+     276,
+     279
     ]
    ]
   },
@@ -1752,8 +1752,8 @@
    "c": [
     [
      "engine/bengine.h",
-     280,
-     283
+     281,
+     284
     ]
    ]
   },
@@ -1769,8 +1769,8 @@
    "c": [
     [
      "engine/bengine.h",
-     285,
-     289
+     286,
+     290
     ]
    ]
   },
@@ -1786,8 +1786,8 @@
    "c": [
     [
      "engine/bengine.h",
-     291,
-     295
+     292,
+     296
     ]
    ]
   },
@@ -1803,8 +1803,8 @@
    "c": [
     [
      "engine/bengine.h",
-     299,
-     305
+     300,
+     306
     ]
    ]
   },
@@ -1820,8 +1820,8 @@
    "c": [
     [
      "engine/bengine.h",
-     307,
-     307
+     308,
+     308
     ]
    ]
   },
@@ -1837,8 +1837,8 @@
    "c": [
     [
      "engine/bengine.h",
-     309,
-     319
+     310,
+     320
     ]
    ]
   },
@@ -1854,8 +1854,8 @@
    "c": [
     [
      "engine/bengine.h",
-     329,
-     331
+     330,
+     332
     ]
    ]
   },
@@ -1871,8 +1871,8 @@
    "c": [
     [
      "engine/bengine.h",
-     336,
-     338
+     337,
+     339
     ]
    ]
   },
@@ -1888,8 +1888,8 @@
    "c": [
     [
      "engine/bengine.h",
-     341,
-     349
+     342,
+     350
     ]
    ]
   },
@@ -1905,8 +1905,8 @@
    "c": [
     [
      "engine/bengine.h",
-     353,
-     363
+     354,
+     364
     ]
    ]
   },
@@ -1922,8 +1922,8 @@
    "c": [
     [
      "engine/bengine.h",
-     353,
-     363
+     354,
+     364
     ]
    ]
   },
@@ -1939,8 +1939,8 @@
    "c": [
     [
      "engine/bengine.h",
-     353,
-     363
+     354,
+     364
     ]
    ]
   },
@@ -1956,8 +1956,8 @@
    "c": [
     [
      "engine/bengine.h",
-     353,
-     363
+     354,
+     364
     ]
    ]
   },
@@ -1973,8 +1973,8 @@
    "c": [
     [
      "engine/bengine.h",
-     353,
-     363
+     354,
+     364
     ]
    ]
   },
@@ -1990,8 +1990,8 @@
    "c": [
     [
      "engine/bengine.h",
-     366,
-     373
+     367,
+     374
     ]
    ]
   },
@@ -2007,8 +2007,8 @@
    "c": [
     [
      "engine/bengine.h",
-     377,
-     406
+     378,
+     407
     ]
    ]
   },
@@ -2024,8 +2024,8 @@
    "c": [
     [
      "engine/bengine.h",
-     377,
-     406
+     378,
+     407
     ]
    ]
   },
@@ -2041,8 +2041,8 @@
    "c": [
     [
      "engine/bengine.h",
-     377,
-     406
+     378,
+     407
     ]
    ]
   },
@@ -2058,8 +2058,8 @@
    "c": [
     [
      "engine/bengine.h",
-     377,
-     406
+     378,
+     407
     ]
    ]
   },
@@ -2075,8 +2075,8 @@
    "c": [
     [
      "engine/bengine.h",
-     377,
-     406
+     378,
+     407
     ]
    ]
   },
@@ -2092,8 +2092,8 @@
    "c": [
     [
      "engine/bengine.h",
-     410,
-     423
+     411,
+     424
     ]
    ]
   },
@@ -2109,8 +2109,8 @@
    "c": [
     [
      "engine/bengine.h",
-     425,
-     432
+     426,
+     433
     ]
    ]
   },
@@ -2126,8 +2126,8 @@
    "c": [
     [
      "engine/bengine.h",
-     434,
-     449
+     435,
+     450
     ]
    ]
   },
@@ -2143,8 +2143,8 @@
    "c": [
     [
      "engine/bengine.h",
-     451,
-     480
+     452,
+     481
     ]
    ]
   },
@@ -2160,8 +2160,8 @@
    "c": [
     [
      "engine/bengine.h",
-     482,
-     529
+     483,
+     530
     ]
    ]
   },
@@ -2177,8 +2177,8 @@
    "c": [
     [
      "engine/bengine.h",
-     482,
-     529
+     483,
+     530
     ]
    ]
   },
@@ -2194,8 +2194,8 @@
    "c": [
     [
      "engine/bengine.h",
-     531,
-     546
+     532,
+     547
     ]
    ]
   },
@@ -2211,8 +2211,8 @@
    "c": [
     [
      "engine/bengine.h",
-     550,
-     563
+     551,
+     564
     ]
    ]
   },
@@ -2228,8 +2228,8 @@
    "c": [
     [
      "engine/bengine.h",
-     565,
-     587
+     566,
+     588
     ]
    ]
   },
@@ -2245,8 +2245,8 @@
    "c": [
     [
      "engine/bengine.h",
-     592,
-     599
+     593,
+     600
     ]
    ]
   },
@@ -2262,8 +2262,8 @@
    "c": [
     [
      "engine/bengine.h",
-     601,
-     601
+     602,
+     602
     ]
    ]
   },
@@ -2279,8 +2279,8 @@
    "c": [
     [
      "engine/bengine.h",
-     603,
-     609
+     604,
+     610
     ]
    ]
   },
@@ -2296,8 +2296,8 @@
    "c": [
     [
      "engine/bengine.h",
-     611,
-     611
+     612,
+     612
     ]
    ]
   },
@@ -2313,8 +2313,8 @@
    "c": [
     [
      "engine/bengine.h",
-     613,
-     618
+     614,
+     619
     ]
    ]
   },
@@ -2330,8 +2330,8 @@
    "c": [
     [
      "engine/bengine.h",
-     620,
-     620
+     621,
+     621
     ]
    ]
   },
@@ -2347,8 +2347,8 @@
    "c": [
     [
      "engine/bengine.h",
-     622,
-     622
+     623,
+     623
     ]
    ]
   },
@@ -2364,8 +2364,8 @@
    "c": [
     [
      "engine/bengine.h",
-     624,
-     630
+     625,
+     631
     ]
    ]
   },
@@ -2381,8 +2381,8 @@
    "c": [
     [
      "engine/bengine.h",
-     632,
-     634
+     633,
+     635
     ]
    ]
   },
@@ -2398,8 +2398,8 @@
    "c": [
     [
      "engine/bengine.h",
-     636,
-     640
+     637,
+     641
     ]
    ]
   },
@@ -2415,8 +2415,8 @@
    "c": [
     [
      "engine/bengine.h",
-     642,
-     660
+     643,
+     661
     ]
    ]
   },
@@ -2432,8 +2432,8 @@
    "c": [
     [
      "engine/bengine.h",
-     662,
-     666
+     663,
+     667
     ]
    ]
   },
@@ -2449,8 +2449,8 @@
    "c": [
     [
      "engine/bengine.h",
-     668,
-     710
+     669,
+     711
     ]
    ]
   },
@@ -2466,8 +2466,8 @@
    "c": [
     [
      "engine/bengine.h",
-     712,
-     712
+     713,
+     713
     ]
    ]
   },
@@ -2483,8 +2483,8 @@
    "c": [
     [
      "engine/bengine.h",
-     715,
-     725
+     716,
+     726
     ]
    ]
   },
@@ -2500,8 +2500,8 @@
    "c": [
     [
      "engine/bengine.h",
-     727,
-     740
+     728,
+     741
     ]
    ]
   },
@@ -2517,8 +2517,8 @@
    "c": [
     [
      "engine/bengine.h",
-     742,
-     767
+     743,
+     768
     ]
    ]
   },
@@ -2534,8 +2534,8 @@
    "c": [
     [
      "engine/bengine.h",
-     769,
-     774
+     770,
+     775
     ]
    ]
   },
@@ -2551,8 +2551,8 @@
    "c": [
     [
      "engine/bengine.h",
-     776,
-     779
+     777,
+     780
     ]
    ]
   },
@@ -2568,8 +2568,8 @@
    "c": [
     [
      "engine/bengine.h",
-     784,
-     797
+     785,
+     798
     ]
    ]
   },
@@ -2585,8 +2585,8 @@
    "c": [
     [
      "engine/bengine.h",
-     784,
-     797
+     785,
+     798
     ]
    ]
   },
@@ -2602,8 +2602,8 @@
    "c": [
     [
      "engine/bengine.h",
-     800,
-     804
+     801,
+     805
     ]
    ]
   },
@@ -2619,8 +2619,8 @@
    "c": [
     [
      "engine/bengine.h",
-     800,
-     804
+     801,
+     805
     ]
    ]
   },
@@ -2636,8 +2636,8 @@
    "c": [
     [
      "engine/bengine.h",
-     806,
-     812
+     807,
+     813
     ]
    ]
   },
@@ -2653,8 +2653,8 @@
    "c": [
     [
      "engine/bengine.h",
-     806,
-     812
+     807,
+     813
     ]
    ]
   },
@@ -2670,8 +2670,8 @@
    "c": [
     [
      "engine/bengine.h",
-     815,
-     823
+     816,
+     824
     ]
    ]
   },
@@ -2687,8 +2687,8 @@
    "c": [
     [
      "engine/bengine.h",
-     815,
-     823
+     816,
+     824
     ]
    ]
   },
@@ -2704,8 +2704,8 @@
    "c": [
     [
      "engine/bengine.h",
-     827,
-     854
+     828,
+     855
     ]
    ]
   },
@@ -2721,8 +2721,8 @@
    "c": [
     [
      "engine/bengine.h",
-     856,
-     868
+     857,
+     869
     ]
    ]
   },
@@ -2738,8 +2738,8 @@
    "c": [
     [
      "engine/bengine.h",
-     870,
-     898
+     871,
+     899
     ]
    ]
   },
@@ -2755,8 +2755,8 @@
    "c": [
     [
      "engine/bengine.h",
-     900,
-     900
+     901,
+     901
     ]
    ]
   },
@@ -2772,8 +2772,8 @@
    "c": [
     [
      "engine/bengine.h",
-     902,
-     906
+     903,
+     907
     ]
    ]
   },
@@ -2789,8 +2789,8 @@
    "c": [
     [
      "engine/bengine.h",
-     912,
-     918
+     913,
+     919
     ]
    ]
   },
@@ -2806,8 +2806,8 @@
    "c": [
     [
      "engine/bent.h",
-     11,
-     11
+     12,
+     12
     ]
    ]
   },
@@ -2823,8 +2823,8 @@
    "c": [
     [
      "engine/bent.h",
-     13,
-     13
+     14,
+     14
     ]
    ]
   },
@@ -2840,8 +2840,8 @@
    "c": [
     [
      "engine/bent.h",
-     24,
-     28
+     91,
+     95
     ]
    ]
   },
@@ -2857,8 +2857,8 @@
    "c": [
     [
      "engine/bent.h",
-     30,
-     30
+     97,
+     97
     ]
    ]
   },
@@ -2874,8 +2874,8 @@
    "c": [
     [
      "engine/bent.h",
-     33,
-     40
+     100,
+     107
     ]
    ]
   },
@@ -2891,8 +2891,8 @@
    "c": [
     [
      "engine/bent.h",
-     44,
-     47
+     111,
+     114
     ]
    ]
   },
@@ -2908,8 +2908,8 @@
    "c": [
     [
      "engine/bent.h",
-     58,
-     73
+     125,
+     140
     ]
    ]
   },
@@ -2925,8 +2925,8 @@
    "c": [
     [
      "engine/bent.h",
-     75,
-     78
+     142,
+     145
     ]
    ]
   },
@@ -2942,8 +2942,8 @@
    "c": [
     [
      "engine/bent.h",
-     80,
-     89
+     147,
+     156
     ]
    ]
   },
@@ -2959,8 +2959,8 @@
    "c": [
     [
      "engine/bent.h",
-     93,
-     98
+     160,
+     165
     ]
    ]
   },
@@ -2976,8 +2976,8 @@
    "c": [
     [
      "engine/bent.h",
-     100,
-     129
+     167,
+     196
     ]
    ]
   },
@@ -2993,8 +2993,8 @@
    "c": [
     [
      "engine/bent.h",
-     135,
-     156
+     202,
+     223
     ]
    ]
   },
@@ -3010,8 +3010,8 @@
    "c": [
     [
      "engine/bent.h",
-     158,
-     188
+     225,
+     255
     ]
    ]
   },
@@ -3027,8 +3027,8 @@
    "c": [
     [
      "engine/bent.h",
-     190,
-     297
+     257,
+     377
     ]
    ]
   },
@@ -3044,8 +3044,8 @@
    "c": [
     [
      "engine/bent.h",
-     301,
-     311
+     381,
+     391
     ]
    ]
   },
@@ -3061,8 +3061,8 @@
    "c": [
     [
      "engine/bent.h",
-     315,
-     328
+     395,
+     409
     ]
    ]
   },
@@ -3078,8 +3078,8 @@
    "c": [
     [
      "engine/bent.h",
-     349,
-     361
+     430,
+     442
     ]
    ]
   },
@@ -3095,8 +3095,8 @@
    "c": [
     [
      "engine/bent.h",
-     349,
-     361
+     430,
+     442
     ]
    ]
   }
@@ -3172,8 +3172,8 @@
    "c": "cidx",
    "file": "engine/bengine.h",
    "lines": [
-    111,
-    115
+    112,
+    116
    ],
    "lean": null,
    "kind": "C-only",
@@ -3183,8 +3183,8 @@
    "c": "innerIdx",
    "file": "engine/bengine.h",
    "lines": [
-    117,
-    120
+    118,
+    121
    ],
    "lean": null,
    "kind": "C-only",
@@ -3194,8 +3194,8 @@
    "c": "cmut",
    "file": "engine/bengine.h",
    "lines": [
-    122,
-    126
+    123,
+    127
    ],
    "lean": null,
    "kind": "C-only",
@@ -3205,8 +3205,8 @@
    "c": "getId",
    "file": "engine/bengine.h",
    "lines": [
-    128,
-    128
+    129,
+    129
    ],
    "lean": null,
    "kind": "java",
@@ -3216,8 +3216,8 @@
    "c": "getMeta",
    "file": "engine/bengine.h",
    "lines": [
-    130,
-    130
+    131,
+    131
    ],
    "lean": null,
    "kind": "java",
@@ -3227,8 +3227,8 @@
    "c": "teAt",
    "file": "engine/bengine.h",
    "lines": [
-    132,
-    132
+    133,
+    133
    ],
    "lean": null,
    "kind": "C-only",
@@ -3238,8 +3238,8 @@
    "c": "enter",
    "file": "engine/bengine.h",
    "lines": [
-    153,
-    153
+    154,
+    154
    ],
    "lean": null,
    "kind": "C-only",
@@ -3249,8 +3249,8 @@
    "c": "leave",
    "file": "engine/bengine.h",
    "lines": [
-    155,
-    155
+    156,
+    156
    ],
    "lean": null,
    "kind": "C-only",
@@ -3260,8 +3260,8 @@
    "c": "setBlockAndMetadata",
    "file": "engine/bengine.h",
    "lines": [
-    159,
-    169
+    160,
+    170
    ],
    "lean": null,
    "kind": "java",
@@ -3271,8 +3271,8 @@
    "c": "setBlock",
    "file": "engine/bengine.h",
    "lines": [
-    171,
-    181
+    172,
+    182
    ],
    "lean": null,
    "kind": "java",
@@ -3282,8 +3282,8 @@
    "c": "setBlockMetadata",
    "file": "engine/bengine.h",
    "lines": [
-    183,
-    186
+    184,
+    187
    ],
    "lean": null,
    "kind": "java",
@@ -3293,8 +3293,8 @@
    "c": "notifyNeighbors",
    "file": "engine/bengine.h",
    "lines": [
-    188,
-    194
+    189,
+    195
    ],
    "lean": null,
    "kind": "java",
@@ -3304,8 +3304,8 @@
    "c": "setBlockWithNotify",
    "file": "engine/bengine.h",
    "lines": [
-    196,
-    198
+    197,
+    199
    ],
    "lean": null,
    "kind": "java",
@@ -3315,8 +3315,8 @@
    "c": "setBlockAndMetadataWithNotify",
    "file": "engine/bengine.h",
    "lines": [
-    200,
-    202
+    201,
+    203
    ],
    "lean": null,
    "kind": "java",
@@ -3326,8 +3326,8 @@
    "c": "setBlockMetadataWithNotify",
    "file": "engine/bengine.h",
    "lines": [
-    204,
-    206
+    205,
+    207
    ],
    "lean": null,
    "kind": "java",
@@ -3337,8 +3337,8 @@
    "c": "isNormalCube",
    "file": "engine/bengine.h",
    "lines": [
-    208,
-    208
+    209,
+    209
    ],
    "lean": null,
    "kind": "java",
@@ -3348,8 +3348,8 @@
    "c": "isBlockProvidingPowerTo",
    "file": "engine/bengine.h",
    "lines": [
-    214,
-    214
+    215,
+    215
    ],
    "lean": null,
    "kind": "java",
@@ -3359,8 +3359,8 @@
    "c": "isBlockGettingPowered",
    "file": "engine/bengine.h",
    "lines": [
-    216,
-    219
+    217,
+    220
    ],
    "lean": null,
    "kind": "java",
@@ -3370,8 +3370,8 @@
    "c": "isBlockIndirectlyProvidingPowerTo",
    "file": "engine/bengine.h",
    "lines": [
-    221,
-    224
+    222,
+    225
    ],
    "lean": null,
    "kind": "java",
@@ -3381,8 +3381,8 @@
    "c": "isBlockIndirectlyGettingPowered",
    "file": "engine/bengine.h",
    "lines": [
-    226,
-    230
+    227,
+    231
    ],
    "lean": null,
    "kind": "java",
@@ -3392,8 +3392,8 @@
    "c": "isPoweringTo",
    "file": "engine/bengine.h",
    "lines": [
-    232,
-    236
+    233,
+    237
    ],
    "lean": null,
    "kind": "java",
@@ -3403,8 +3403,8 @@
    "c": "isIndirectlyPoweringTo",
    "file": "engine/bengine.h",
    "lines": [
-    238,
-    247
+    239,
+    248
    ],
    "lean": null,
    "kind": "java",
@@ -3414,8 +3414,8 @@
    "c": "newPistonTE",
    "file": "engine/bengine.h",
    "lines": [
-    251,
-    255
+    252,
+    256
    ],
    "lean": null,
    "kind": "C-only",
@@ -3425,8 +3425,8 @@
    "c": "listAdd",
    "file": "engine/bengine.h",
    "lines": [
-    257,
-    257
+    258,
+    258
    ],
    "lean": null,
    "kind": "C-only",
@@ -3436,8 +3436,8 @@
    "c": "listRemove",
    "file": "engine/bengine.h",
    "lines": [
-    259,
-    259
+    260,
+    260
    ],
    "lean": null,
    "kind": "C-only",
@@ -3447,8 +3447,8 @@
    "c": "listHas",
    "file": "engine/bengine.h",
    "lines": [
-    261,
-    261
+    262,
+    262
    ],
    "lean": null,
    "kind": "C-only",
@@ -3458,8 +3458,8 @@
    "c": "teRange",
    "file": "engine/bengine.h",
    "lines": [
-    264,
-    264
+    265,
+    265
    ],
    "lean": null,
    "kind": "C-only",
@@ -3469,8 +3469,8 @@
    "c": "getTileEntity",
    "file": "engine/bengine.h",
    "lines": [
-    266,
-    273
+    267,
+    274
    ],
    "lean": null,
    "kind": "java",
@@ -3480,8 +3480,8 @@
    "c": "chunkSetTE",
    "file": "engine/bengine.h",
    "lines": [
-    275,
-    278
+    276,
+    279
    ],
    "lean": null,
    "kind": "java",
@@ -3491,8 +3491,8 @@
    "c": "chunkRemoveTE",
    "file": "engine/bengine.h",
    "lines": [
-    280,
-    283
+    281,
+    284
    ],
    "lean": null,
    "kind": "java",
@@ -3502,8 +3502,8 @@
    "c": "setTileEntity",
    "file": "engine/bengine.h",
    "lines": [
-    285,
-    289
+    286,
+    290
    ],
    "lean": null,
    "kind": "java",
@@ -3513,8 +3513,8 @@
    "c": "removeTileEntity",
    "file": "engine/bengine.h",
    "lines": [
-    291,
-    295
+    292,
+    296
    ],
    "lean": null,
    "kind": "java",
@@ -3524,8 +3524,8 @@
    "c": "scheduleBlockUpdate",
    "file": "engine/bengine.h",
    "lines": [
-    299,
-    305
+    300,
+    306
    ],
    "lean": null,
    "kind": "java",
@@ -3535,8 +3535,8 @@
    "c": "nteLess",
    "file": "engine/bengine.h",
    "lines": [
-    307,
-    307
+    308,
+    308
    ],
    "lean": null,
    "kind": "java",
@@ -3546,8 +3546,8 @@
    "c": "tickUpdates",
    "file": "engine/bengine.h",
    "lines": [
-    309,
-    319
+    310,
+    320
    ],
    "lean": null,
    "kind": "java",
@@ -3557,8 +3557,8 @@
    "c": "addBox",
    "file": "engine/bengine.h",
    "lines": [
-    325,
-    325
+    326,
+    326
    ],
    "lean": null,
    "kind": "C-only",
@@ -3568,8 +3568,8 @@
    "c": "bbMk",
    "file": "engine/bengine.h",
    "lines": [
-    327,
-    327
+    328,
+    328
    ],
    "lean": null,
    "kind": "C-only",
@@ -3579,8 +3579,8 @@
    "c": "bbHits",
    "file": "engine/bengine.h",
    "lines": [
-    329,
-    331
+    330,
+    332
    ],
    "lean": null,
    "kind": "java",
@@ -3590,8 +3590,8 @@
    "c": "bbOffsetCopy",
    "file": "engine/bengine.h",
    "lines": [
-    333,
-    333
+    334,
+    334
    ],
    "lean": null,
    "kind": "C-only",
@@ -3601,8 +3601,8 @@
    "c": "boundsBox",
    "file": "engine/bengine.h",
    "lines": [
-    336,
-    338
+    337,
+    339
    ],
    "lean": null,
    "kind": "java",
@@ -3612,8 +3612,8 @@
    "c": "trapBounds",
    "file": "engine/bengine.h",
    "lines": [
-    341,
-    349
+    342,
+    350
    ],
    "lean": null,
    "kind": "java",
@@ -3623,8 +3623,8 @@
    "c": "collisionBoxPool",
    "file": "engine/bengine.h",
    "lines": [
-    353,
-    363
+    354,
+    364
    ],
    "lean": null,
    "kind": "java",
@@ -3634,8 +3634,8 @@
    "c": "pistonMovingBox",
    "file": "engine/bengine.h",
    "lines": [
-    366,
-    373
+    367,
+    374
    ],
    "lean": null,
    "kind": "java",
@@ -3645,8 +3645,8 @@
    "c": "blockColliding",
    "file": "engine/bengine.h",
    "lines": [
-    377,
-    406
+    378,
+    407
    ],
    "lean": null,
    "kind": "java",
@@ -3656,8 +3656,8 @@
    "c": "pistonShouldBePowered",
    "file": "engine/bengine.h",
    "lines": [
-    410,
-    423
+    411,
+    424
    ],
    "lean": null,
    "kind": "java",
@@ -3667,8 +3667,8 @@
    "c": "canPushBlock",
    "file": "engine/bengine.h",
    "lines": [
-    425,
-    432
+    426,
+    433
    ],
    "lean": null,
    "kind": "java",
@@ -3678,8 +3678,8 @@
    "c": "pistonCanExtend",
    "file": "engine/bengine.h",
    "lines": [
-    434,
-    449
+    435,
+    450
    ],
    "lean": null,
    "kind": "java",
@@ -3689,8 +3689,8 @@
    "c": "pistonDoExtend",
    "file": "engine/bengine.h",
    "lines": [
-    451,
-    480
+    452,
+    481
    ],
    "lean": null,
    "kind": "java",
@@ -3700,8 +3700,8 @@
    "c": "pistonPlay",
    "file": "engine/bengine.h",
    "lines": [
-    482,
-    529
+    483,
+    530
    ],
    "lean": null,
    "kind": "java",
@@ -3711,8 +3711,8 @@
    "c": "pistonUpdateState",
    "file": "engine/bengine.h",
    "lines": [
-    531,
-    546
+    532,
+    547
    ],
    "lean": null,
    "kind": "java",
@@ -3722,8 +3722,8 @@
    "c": "pistonTEUpdate",
    "file": "engine/bengine.h",
    "lines": [
-    550,
-    563
+    551,
+    564
    ],
    "lean": null,
    "kind": "java",
@@ -3733,8 +3733,8 @@
    "c": "tileEntityPhase",
    "file": "engine/bengine.h",
    "lines": [
-    565,
-    587
+    566,
+    588
    ],
    "lean": null,
    "kind": "java",
@@ -3744,8 +3744,8 @@
    "c": "rlSet",
    "file": "engine/bengine.h",
    "lines": [
-    592,
-    599
+    593,
+    600
    ],
    "lean": null,
    "kind": "java",
@@ -3755,8 +3755,8 @@
    "c": "isRailAt",
    "file": "engine/bengine.h",
    "lines": [
-    601,
-    601
+    602,
+    602
    ],
    "lean": null,
    "kind": "java",
@@ -3766,8 +3766,8 @@
    "c": "rlInit",
    "file": "engine/bengine.h",
    "lines": [
-    603,
-    609
+    604,
+    610
    ],
    "lean": null,
    "kind": "java",
@@ -3777,8 +3777,8 @@
    "c": "rlIsTrack",
    "file": "engine/bengine.h",
    "lines": [
-    611,
-    611
+    612,
+    612
    ],
    "lean": null,
    "kind": "java",
@@ -3788,8 +3788,8 @@
    "c": "rlGetLogic",
    "file": "engine/bengine.h",
    "lines": [
-    613,
-    618
+    614,
+    619
    ],
    "lean": null,
    "kind": "java",
@@ -3799,8 +3799,8 @@
    "c": "rlConnectedTo",
    "file": "engine/bengine.h",
    "lines": [
-    620,
-    620
+    621,
+    621
    ],
    "lean": null,
    "kind": "java",
@@ -3810,8 +3810,8 @@
    "c": "rlInTrack",
    "file": "engine/bengine.h",
    "lines": [
-    622,
-    622
+    623,
+    623
    ],
    "lean": null,
    "kind": "java",
@@ -3821,8 +3821,8 @@
    "c": "rlPrune",
    "file": "engine/bengine.h",
    "lines": [
-    624,
-    630
+    625,
+    631
    ],
    "lean": null,
    "kind": "java",
@@ -3832,8 +3832,8 @@
    "c": "rlAdjacent",
    "file": "engine/bengine.h",
    "lines": [
-    632,
-    634
+    633,
+    635
    ],
    "lean": null,
    "kind": "java",
@@ -3843,8 +3843,8 @@
    "c": "rlCanConnect",
    "file": "engine/bengine.h",
    "lines": [
-    636,
-    640
+    637,
+    641
    ],
    "lean": null,
    "kind": "java",
@@ -3854,8 +3854,8 @@
    "c": "rlConnect",
    "file": "engine/bengine.h",
    "lines": [
-    642,
-    660
+    643,
+    661
    ],
    "lean": null,
    "kind": "java",
@@ -3865,8 +3865,8 @@
    "c": "rlNeighbor",
    "file": "engine/bengine.h",
    "lines": [
-    662,
-    666
+    663,
+    667
    ],
    "lean": null,
    "kind": "java",
@@ -3876,8 +3876,8 @@
    "c": "rlPlace",
    "file": "engine/bengine.h",
    "lines": [
-    668,
-    710
+    669,
+    711
    ],
    "lean": null,
    "kind": "java",
@@ -3887,8 +3887,8 @@
    "c": "railUpdateShape",
    "file": "engine/bengine.h",
    "lines": [
-    712,
-    712
+    713,
+    713
    ],
    "lean": null,
    "kind": "java",
@@ -3898,8 +3898,8 @@
    "c": "poweredSame",
    "file": "engine/bengine.h",
    "lines": [
-    715,
-    725
+    716,
+    726
    ],
    "lean": null,
    "kind": "java",
@@ -3909,8 +3909,8 @@
    "c": "poweredSearch",
    "file": "engine/bengine.h",
    "lines": [
-    727,
-    740
+    728,
+    741
    ],
    "lean": null,
    "kind": "java",
@@ -3920,8 +3920,8 @@
    "c": "railNeighborChange",
    "file": "engine/bengine.h",
    "lines": [
-    742,
-    767
+    743,
+    768
    ],
    "lean": null,
    "kind": "java",
@@ -3931,8 +3931,8 @@
    "c": "detectorSet",
    "file": "engine/bengine.h",
    "lines": [
-    769,
-    774
+    770,
+    775
    ],
    "lean": null,
    "kind": "java",
@@ -3942,8 +3942,8 @@
    "c": "detectorCollide",
    "file": "engine/bengine.h",
    "lines": [
-    776,
-    779
+    777,
+    780
    ],
    "lean": null,
    "kind": "java",
@@ -3953,8 +3953,8 @@
    "c": "trapNeighborChange",
    "file": "engine/bengine.h",
    "lines": [
-    784,
-    797
+    785,
+    798
    ],
    "lean": null,
    "kind": "java",
@@ -3964,8 +3964,8 @@
    "c": "leverAttached",
    "file": "engine/bengine.h",
    "lines": [
-    800,
-    804
+    801,
+    805
    ],
    "lean": null,
    "kind": "java",
@@ -3975,8 +3975,8 @@
    "c": "leverNotifyAttached",
    "file": "engine/bengine.h",
    "lines": [
-    806,
-    812
+    807,
+    813
    ],
    "lean": null,
    "kind": "java",
@@ -3986,8 +3986,8 @@
    "c": "blockActivate",
    "file": "engine/bengine.h",
    "lines": [
-    815,
-    823
+    816,
+    824
    ],
    "lean": null,
    "kind": "java",
@@ -3997,8 +3997,8 @@
    "c": "blockOnNeighborChange",
    "file": "engine/bengine.h",
    "lines": [
-    827,
-    854
+    828,
+    855
    ],
    "lean": null,
    "kind": "java",
@@ -4008,8 +4008,8 @@
    "c": "blockOnAdded",
    "file": "engine/bengine.h",
    "lines": [
-    856,
-    868
+    857,
+    869
    ],
    "lean": null,
    "kind": "java",
@@ -4019,8 +4019,8 @@
    "c": "blockOnRemoval",
    "file": "engine/bengine.h",
    "lines": [
-    870,
-    898
+    871,
+    899
    ],
    "lean": null,
    "kind": "java",
@@ -4030,8 +4030,8 @@
    "c": "blockPlay",
    "file": "engine/bengine.h",
    "lines": [
-    900,
-    900
+    901,
+    901
    ],
    "lean": null,
    "kind": "java",
@@ -4041,8 +4041,8 @@
    "c": "blockUpdateTick",
    "file": "engine/bengine.h",
    "lines": [
-    902,
-    906
+    903,
+    907
    ],
    "lean": null,
    "kind": "java",
@@ -4052,8 +4052,8 @@
    "c": "clientTick",
    "file": "engine/bengine.h",
    "lines": [
-    912,
-    918
+    913,
+    919
    ],
    "lean": null,
    "kind": "java",
@@ -4063,8 +4063,8 @@
    "c": "resetSt",
    "file": "engine/bengine.h",
    "lines": [
-    920,
-    927
+    921,
+    928
    ],
    "lean": null,
    "kind": "C-only",
@@ -4074,8 +4074,8 @@
    "c": "mhFloor",
    "file": "engine/bent.h",
    "lines": [
-    11,
-    11
+    12,
+    12
    ],
    "lean": null,
    "kind": "java",
@@ -4085,8 +4085,8 @@
    "c": "mhSqrtD",
    "file": "engine/bent.h",
    "lines": [
-    13,
-    13
+    14,
+    14
    ],
    "lean": null,
    "kind": "java",
@@ -4096,8 +4096,8 @@
    "c": "jrSeed",
    "file": "engine/bent.h",
    "lines": [
-    16,
-    16
+    17,
+    17
    ],
    "lean": null,
    "kind": "C-only",
@@ -4107,8 +4107,8 @@
    "c": "jrNext",
    "file": "engine/bent.h",
    "lines": [
-    18,
-    18
+    19,
+    19
    ],
    "lean": null,
    "kind": "C-only",
@@ -4118,19 +4118,63 @@
    "c": "jrNextInt4",
    "file": "engine/bent.h",
    "lines": [
-    20,
-    20
+    21,
+    21
    ],
    "lean": null,
    "kind": "C-only",
    "doc": "Random.nextInt(4) (bound is a power of two)"
   },
   {
+   "c": "fdHi",
+   "file": "engine/bent.h",
+   "lines": [
+    25,
+    25
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "high 32-bit word of a double (fdlibm __HI), used by jatan / jatan2"
+  },
+  {
+   "c": "fdLo",
+   "file": "engine/bent.h",
+   "lines": [
+    27,
+    27
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "low 32-bit word of a double (fdlibm __LO), used by jatan2"
+  },
+  {
+   "c": "jatan",
+   "file": "engine/bent.h",
+   "lines": [
+    34,
+    59
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "fdlibm 5.3 s_atan.c = Java 8 StrictMath.atan (JDK native); checked bit-exact vs Java 8 Math.atan2 on 400k inputs"
+  },
+  {
+   "c": "jatan2",
+   "file": "engine/bent.h",
+   "lines": [
+    61,
+    87
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "fdlibm 5.3 e_atan2.c = Java 8 StrictMath.atan2, which Math.atan2 delegates to; used for the minecart yaw [EntityMinecart:469]; checked bit-exact vs Java 8 on 400k inputs"
+  },
+  {
    "c": "bbExpandCoord",
    "file": "engine/bent.h",
    "lines": [
-    24,
-    28
+    91,
+    95
    ],
    "lean": null,
    "kind": "java",
@@ -4140,8 +4184,8 @@
    "c": "bbGrow",
    "file": "engine/bent.h",
    "lines": [
-    30,
-    30
+    97,
+    97
    ],
    "lean": null,
    "kind": "java",
@@ -4151,8 +4195,8 @@
    "c": "bbCalc",
    "file": "engine/bent.h",
    "lines": [
-    33,
-    40
+    100,
+    107
    ],
    "lean": null,
    "kind": "java",
@@ -4162,8 +4206,8 @@
    "c": "chunkAddEntity",
    "file": "engine/bent.h",
    "lines": [
-    44,
-    47
+    111,
+    114
    ],
    "lean": null,
    "kind": "java",
@@ -4173,8 +4217,8 @@
    "c": "entCmp",
    "file": "engine/bent.h",
    "lines": [
-    49,
-    54
+    116,
+    121
    ],
    "lean": null,
    "kind": "C-only",
@@ -4184,8 +4228,8 @@
    "c": "entQuery",
    "file": "engine/bent.h",
    "lines": [
-    58,
-    73
+    125,
+    140
    ],
    "lean": null,
    "kind": "java",
@@ -4195,8 +4239,8 @@
    "c": "detectorHasCart",
    "file": "engine/bent.h",
    "lines": [
-    75,
-    78
+    142,
+    145
    ],
    "lean": null,
    "kind": "java",
@@ -4206,8 +4250,8 @@
    "c": "collisionBoxes",
    "file": "engine/bent.h",
    "lines": [
-    80,
-    89
+    147,
+    156
    ],
    "lean": null,
    "kind": "java",
@@ -4217,8 +4261,8 @@
    "c": "setPosition",
    "file": "engine/bent.h",
    "lines": [
-    93,
-    98
+    160,
+    165
    ],
    "lean": null,
    "kind": "java",
@@ -4228,8 +4272,8 @@
    "c": "entMove",
    "file": "engine/bent.h",
    "lines": [
-    100,
-    129
+    167,
+    196
    ],
    "lean": null,
    "kind": "java",
@@ -4239,8 +4283,8 @@
    "c": "cartRailPos",
    "file": "engine/bent.h",
    "lines": [
-    135,
-    156
+    202,
+    223
    ],
    "lean": null,
    "kind": "java",
@@ -4250,8 +4294,8 @@
    "c": "cartCollide",
    "file": "engine/bent.h",
    "lines": [
-    158,
-    188
+    225,
+    255
    ],
    "lean": null,
    "kind": "java",
@@ -4261,8 +4305,8 @@
    "c": "cartUpdate",
    "file": "engine/bent.h",
    "lines": [
-    190,
-    297
+    257,
+    377
    ],
    "lean": null,
    "kind": "java",
@@ -4272,8 +4316,8 @@
    "c": "pistonTEPushEntities",
    "file": "engine/bent.h",
    "lines": [
-    301,
-    311
+    381,
+    391
    ],
    "lean": null,
    "kind": "java",
@@ -4283,8 +4327,8 @@
    "c": "entUpdatePhase",
    "file": "engine/bent.h",
    "lines": [
-    315,
-    328
+    395,
+    409
    ],
    "lean": null,
    "kind": "java",
@@ -4294,8 +4338,8 @@
    "c": "entParse",
    "file": "engine/bent.h",
    "lines": [
-    335,
-    347
+    416,
+    428
    ],
    "lean": null,
    "kind": "C-only",
@@ -4305,8 +4349,8 @@
    "c": "entInit",
    "file": "engine/bent.h",
    "lines": [
-    349,
-    361
+    430,
+    442
    ],
    "lean": null,
    "kind": "java",
@@ -4316,8 +4360,8 @@
    "c": "hexd",
    "file": "engine/bent.h",
    "lines": [
-    363,
-    363
+    444,
+    444
    ],
    "lean": null,
    "kind": "C-only",
@@ -4327,8 +4371,8 @@
    "c": "entDump",
    "file": "engine/bent.h",
    "lines": [
-    365,
-    374
+    446,
+    456
    ],
    "lean": null,
    "kind": "C-only",

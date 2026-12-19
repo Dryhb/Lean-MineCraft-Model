@@ -27,7 +27,7 @@ Entities: `minecart`, `chest_minecart`, `furnace_minecart` (`EntityMinecart` typ
   `update x y z` (`onNeighborBlockChange` from air), `noauto`.
 - Trace per tick: `T t`; `B x y z name meta [| piston <stored> meta= dir= ext= head= prog=<float bits> last=<float bits> [noworld] [inv]]` (box = coordinates
   +-16, sorted y, z, x); `L` tile entities in `loadedTileEntityList` order; `K` scheduled ticks in set order; `E kind px py pz mx my mz` (doubles as raw hex
-  bits) `onGround fallDistanceBits [| fuel= push=]`.
+  bits) `onGround fallDistanceBits yaw=<rotationYaw float bits> <flip flag field_856_i> [| fuel= push=]`.
 
 ## Layout
 - `c/engine/bengine.h`: block engine (world setters, recursive neighbour updates, power, scheduled ticks, tile entities, pistons, rails / `RailLogic`,
@@ -43,9 +43,14 @@ Both sides print the same trace and the traces must be byte-identical; see `mode
 ## Out of scope (-> `ABORT 253`) and assumptions
 - 253: `RailLogic` constructed on a cell that is no longer a rail (Java `NullPointerException`, e.g. a rail written over a lever whose removal pops it); tile entity
   access with `y` outside 0..127; a tile entity without world in `updateEntity`; update recursion deeper than 1500. 254: fixed box (96^3, margin 6) / capacity overflow.
-- [H] Item drops are ignored (the oracle drops `EntityItem`s); `World.rand` is a zero source (nothing in the block set draws from it); minecart yaw / pitch
-  never feed back into the physics and are not in the trace; minecart `Entity.rand` is a per-cart seeded `java.util.Random` (`seed=`), exact LCG; no players,
+- [H] Item drops are ignored (the oracle drops `EntityItem`s); `World.rand` is a zero source (nothing in the block set draws from it); minecart pitch is always 0
+  (not traced); minecart `Entity.rand` is a per-cart seeded `java.util.Random` (`seed=`), exact LCG; no players,
   mobs, fluids, random block ticks, lighting; all chunks exist; entities always tick; no `y` below 0 / above 127 for blocks.
+- Minecart yaw (2026-12-19) [P' oracle]: `rotationYaw` and the flip flag `field_856_i` follow [EntityMinecart:465-490] exactly (`prevRotationYaw`
+  set in [World:1206], `setRotation` `% 360.0F`). `Math.atan2` in Java 8 is fdlibm `StrictMath.atan2`, ported as `jatan2` (bit-identical to Java 8 on
+  400,196 inputs incl. special values). Yaw never feeds back into the cart physics (only riders, rendering and saving read it). Oracle: lines 300 (s101,
+  80 gt) + carts 300 (s102, 60 gt), 0 differences with yaw and flip in the trace (2,366 distinct yaw values, flips set in ~27k entity lines); mutation
+  "no +180 when flipped" is caught (carts s103).
 - No power sources except the lever and the detector rail; no redstone dust, torches, repeaters, buttons, plates, TNT, sand.
 
 ## Main differences vs 1.8.9 (details: SPEC.md)

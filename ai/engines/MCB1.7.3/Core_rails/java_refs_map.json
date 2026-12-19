@@ -1127,7 +1127,11 @@
   "entCmp": "order of the chunk entity lists: chunk x, chunk z, y section, insertion order",
   "entParse": "parses `entity ...` start lines (driver)",
   "hexd": "raw hex bits of a double (trace format)",
-  "entDump": "trace lines of entities (driver)"
+  "entDump": "trace lines of entities (driver)",
+  "fdHi": "high 32-bit word of a double (fdlibm __HI), used by jatan / jatan2",
+  "fdLo": "low 32-bit word of a double (fdlibm __LO), used by jatan2",
+  "jatan": "fdlibm 5.3 s_atan.c = Java 8 StrictMath.atan (JDK native); checked bit-exact vs Java 8 Math.atan2 on 400k inputs",
+  "jatan2": "fdlibm 5.3 e_atan2.c = Java 8 StrictMath.atan2, which Math.atan2 delegates to; used for the minecart yaw [EntityMinecart:469]; checked bit-exact vs Java 8 on 400k inputs"
  },
  "Basic.lean:7 Direction:35-40": {
   "none": "26.3 code cited by the Lean model; the Beta 1.7.3 engine is a separate transcription linked directly (\"_java\")"

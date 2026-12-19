@@ -126,7 +126,8 @@ public class WSim {
     for (Object e : W.loadedEntityList) { EntityMinecart c = (EntityMinecart) e;
       o.append("E ").append(KINDS[c.minecartType]).append(' ').append(hexd(c.posX)).append(' ').append(hexd(c.posY)).append(' ').append(hexd(c.posZ)).append(' ')
        .append(hexd(c.motionX)).append(' ').append(hexd(c.motionY)).append(' ').append(hexd(c.motionZ)).append(' ').append(c.onGround ? 1 : 0).append(' ')
-       .append(hexf((Float) getf(c, Entity.class, "fallDistance")));
+       .append(hexf((Float) getf(c, Entity.class, "fallDistance"))).append(" yaw=").append(hexf(c.rotationYaw)).append(' ')
+       .append(((Boolean) getf(c, EntityMinecart.class, "field_856_i")) ? 1 : 0);
       if (c.minecartType == 2) o.append(" | fuel=").append(c.fuel).append(" push=").append(hexd(c.pushX)).append(',').append(hexd(c.pushZ));
       o.append('\n'); }
     return o.toString();
