@@ -83,7 +83,7 @@ typedef struct { int x, y, z, id; int64_t time, seq; } NTE;
 typedef struct { double lo[3], hi[3]; } AABB;
 /* EntityMinecart fields that matter [EntityMinecart:6-35, Entity:6-73]; kept in World.loadedEntityList order */
 typedef struct {
-  uint8_t type, dead, onGround, added;
+  uint8_t type, dead, onGround, added, colH;   /* type 0..2 = EntityMinecart.minecartType, 3 = EntityBoat; colH = isCollidedHorizontally */
   double p[3], prev[3], m[3]; AABB bb; float fallDistance, width, height, yOffset;
   int32_t cc[3]; int64_t seq;       /* chunk coords (x, section 0..7, z) and order inside the chunk lists */
   int32_t fuel; double pushX, pushZ; int64_t rnd;    /* java.util.Random state of Entity.rand */

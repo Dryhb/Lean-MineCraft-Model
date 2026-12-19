@@ -1,0 +1,9 @@
+# [EntityBoat:251-265]: a boat breaks when it collides horizontally while its horizontal speed AFTER the move is > 0.15.
+# Diagonal boat (z=0.5): x is blocked by the glass, motionX = 0 but motionZ = 0.4 remains -> it breaks at tick 1 (drops ignored).
+# Straight boat (z=4.5): x is blocked (5.0 -> 5.25), motionX = 0 and motionZ = 0 -> speed 0, it survives against the wall.
+# Its yaw: atan2 of the move gives 180, the step is wrapped to -180 and clamped to -20 per tick [EntityBoat:267-293] -> yaw = -20.0F.
+0 E boat 4014000000000000 404ea66666800000 3fe0000000000000
+0 E boat 4014000000000000 404ea66666800000 4012000000000000
+!1 E boat 4015000000000000 404ea66666800000 3fe
+1 E boat 4015000000000000 404ea66666800000 4012000000000000 0 0 0 1 0 yaw=c1a00000
+60 E boat 4015000000000000 404ea66666800000 4012000000000000

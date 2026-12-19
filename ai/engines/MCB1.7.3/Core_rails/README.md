@@ -14,14 +14,14 @@ Source and ground truth:
 air, stone (1), sponge (19), glass (20), powered_rail (27), detector_rail (28), sticky_piston (29), piston (33), piston_head (34),
 piston_extension (36, only produced by pistons), double_stone_slab (43), stone_slab (44, meta 0 = stone), wooden_stairs (53), rail (66), lever (69),
 fence (85), soul_sand (88), glowstone (89), trapdoor (96). Metadata uses the Beta 4-bit values (`meta=N`).
-Entities: `minecart`, `chest_minecart`, `furnace_minecart` (`EntityMinecart` types 0, 1, 2).
+Entities: `minecart`, `chest_minecart`, `furnace_minecart` (`EntityMinecart` types 0, 1, 2), `boat` (`EntityBoat`, on land: there is no water in the model).
 **Not in Beta 1.7.3**: the **activator rail** (added in 1.5): dropped. The **lever** is an addition to the requested list: the only way to get power
 (no redstone dust / torches / blocks in the set); it is the `pulse` trigger block.
 
 ## Input syntax (same trace format as `MC1.8/Core_tnt`)
 `umcases start.txt trigger.txt maxTicks` (`sh c/build.sh` builds `c/umcases`).
 - start.txt: `x y z <block> [meta=N]` (placed silently, no updates, first line wins; `piston_extension` cannot be placed) and
-  `entity <minecart|chest_minecart|furnace_minecart> x y z mx my mz [fuel=N pushx=D pushz=D seed=N]`. Keep `y` within 1..126.
+  `entity <minecart|chest_minecart|furnace_minecart|boat> x y z mx my mz [fuel=N pushx=D pushz=D seed=N]` (boat: `seed=` only). Keep `y` within 1..126.
 - trigger.txt (run before the tick-0 dump): `poke x y z <block> [meta=N]` (`setBlockAndMetadataWithNotify`), `pulse x y z [meta=N]` (a **lever** with bit 8
   set, default `meta=5`, removed with `setBlockWithNotify(0)` after tick 1: the Beta short pulse), `use x y z` (`blockActivated`: lever / trapdoor),
   `update x y z` (`onNeighborBlockChange` from air), `noauto`.
@@ -51,9 +51,19 @@ Both sides print the same trace and the traces must be byte-identical; see `mode
   400,196 inputs incl. special values). Yaw never feeds back into the cart physics (only riders, rendering and saving read it). Oracle: lines 300 (s101,
   80 gt) + carts 300 (s102, 60 gt), 0 differences with yaw and flip in the trace (2,366 distinct yaw values, flips set in ~27k entity lines); mutation
   "no +180 when flipped" is caught (carts s103).
+- Boats (2026-12-19) [P' oracle]: `EntityBoat.onUpdate` [EntityBoat:128-318], singleplayer branch, no water, no rider: `Entity.onEntityUpdate`
+  (`posY < -64` kills; not reachable in the 96^3 box), every water slice test is false so `motionY += 0.04F * -1` each tick, 0.4 cap, halving on
+  ground, `moveEntity`, then the boat BREAKS when it collided horizontally and its horizontal speed AFTER the move is > 0.15 (so only a hit
+  with speed left on the other axis breaks it, `tests/scenarios/boat_break`; planks / sticks ignored), else drag 0.99F / 0.95F; yaw moves toward
+  the `atan2` of the move by at most 20 degrees per tick (no flip flag, unlike minecarts); boats push only boats (`Entity.applyEntityCollision`,
+  0.05F, `abs_max` distance) and minecarts push only minecarts. Boats are solid to every moving entity (`getBoundingBox` = their box), detector
+  rails ignore them (`getEntitiesWithinAABB(EntityMinecart.class)`), pistons move them. Splash-particle `Entity.rand` draws are replayed (values
+  unused). Oracle: boats 200 (s201, 60 gt) + 400 (s203, 80 gt) floor scenarios with boats and minecarts: 0 differences (2 Java crashes matched by
+  253; 493 boats in s201, 51 of them broken, 518 distinct yaw values); regression carts / lines / random / rails 200 each (s204-207): 0 differences.
+  Mutations caught (boats 120, s202): yaw clamp 20 -> 21 (84 diffs), no break (31), boat push 0.05 -> 0.04 (38), detector sees boats (45).
 - No power sources except the lever and the detector rail; no redstone dust, torches, repeaters, buttons, plates, TNT, sand.
 
 ## Main differences vs 1.8.9 (details: SPEC.md)
 No block-event queue (pistons act inside the neighbour update, so a 1-tick pulse changes what is dropped); different tick order (entities, then block ticks);
 linear 13-cell piston scan with raw moving-block writes, `func_31041_f` quasi-connectivity (y+2, sideways at y+1); no slime, no activator rail;
-`Chunk.setBlockID` keeps old metadata during `onBlockRemoval`; sponge removal notifies 5x5x5 cells; minecart without speed cap, bugged cart-cart push.
+`Chunk.setBlockID` keeps old metadata during `onBlockRemoval`; sponge removal notifies 5x5x5 cells; minecart without speed cap, bugged cart-cart push; boats break only on a horizontal hit with > 0.15 speed left after the move.

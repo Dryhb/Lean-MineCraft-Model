@@ -1102,6 +1102,26 @@
      "file": "engine/bent.h"
     }
    ]
+  },
+  {
+   "java": "EntityBoat:128-318",
+   "label": "EntityBoat.onUpdate (singleplayer, no water, no rider): Entity.onEntityUpdate -64 kill, gravity, 0.4 cap, move, break on horizontal hit at > 0.15, yaw clamped to +-20 per tick, boat-boat pushes",
+   "c": [
+    {
+     "fn": "boatUpdate",
+     "file": "engine/bent.h"
+    }
+   ]
+  },
+  {
+   "java": "Entity:673-703",
+   "label": "Entity.applyEntityCollision (boat pushed by boat)",
+   "c": [
+    {
+     "fn": "boatCollide",
+     "file": "engine/bent.h"
+    }
+   ]
   }
  ],
  "_c_only": {
@@ -1131,7 +1151,10 @@
   "fdHi": "high 32-bit word of a double (fdlibm __HI), used by jatan / jatan2",
   "fdLo": "low 32-bit word of a double (fdlibm __LO), used by jatan2",
   "jatan": "fdlibm 5.3 s_atan.c = Java 8 StrictMath.atan (JDK native); checked bit-exact vs Java 8 Math.atan2 on 400k inputs",
-  "jatan2": "fdlibm 5.3 e_atan2.c = Java 8 StrictMath.atan2, which Math.atan2 delegates to; used for the minecart yaw [EntityMinecart:469]; checked bit-exact vs Java 8 on 400k inputs"
+  "jatan2": "fdlibm 5.3 e_atan2.c = Java 8 StrictMath.atan2, which Math.atan2 delegates to; used for the minecart yaw [EntityMinecart:469]; checked bit-exact vs Java 8 on 400k inputs",
+  "jrNextFloat": "java.util.Random.nextFloat draw (next(24)); value unused (boat splash particles [EntityBoat:231-249])",
+  "jrNextInt2": "java.util.Random.nextInt(2) draw (next(31), power-of-two bound); value unused (boat splash particles)",
+  "jrNextBool": "java.util.Random.nextBoolean draw (next(1)); value unused (boat splash particles)"
  },
  "Basic.lean:7 Direction:35-40": {
   "none": "26.3 code cited by the Lean model; the Beta 1.7.3 engine is a separate transcription linked directly (\"_java\")"

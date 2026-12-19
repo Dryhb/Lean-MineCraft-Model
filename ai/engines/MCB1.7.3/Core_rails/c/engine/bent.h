@@ -2,7 +2,7 @@
    AxisAlignedBB [AxisAlignedBB:1-227], World.getCollidingBoundingBoxes [World:878-916], getEntitiesWithinAABB* [World:1899-1933],
    Entity.moveEntity [Entity:253-497], EntityMinecart.onUpdate [EntityMinecart:185-513] (+ func_514_g / applyEntityCollision),
    TileEntityPiston.func_31010_a [TileEntityPiston:74-98], World.updateEntities entity part [World:1094-1146, 1198-1261], chunk entity lists
-   [Chunk:350-389, 476-497]. The only entity in this model is EntityMinecart (types 0 empty, 1 chest, 2 furnace); EntityItem drops are
+   [Chunk:350-389, 476-497]. Entities: EntityMinecart (types 0 empty, 1 chest, 2 furnace) and EntityBoat [EntityBoat:1-354] (type 3, no water in the model, no riders); EntityItem drops are
    ignored [H] (the oracle drops them in World.entityJoinedWorld). Rotation: yaw (and the flip flag field_856_i) is modelled exactly [EntityMinecart:465-490] with Java 8's Math.atan2 = fdlibm
    (jatan2 below); it never feeds back into the physics. Pitch is always 0 (set to 0.0F every update) and is not traced.
    Random: Entity.rand of a minecart is a java.util.Random; only the furnace cart draws (nextInt(4)): implemented with the exact LCG, seeded from
@@ -19,6 +19,12 @@ static inline int64_t jrSeed(int64_t seed) { return (seed ^ 0x5DEECE66DLL) & ((1
 static inline int jrNext(int64_t *st, int bits) { *st = (*st * 0x5DEECE66DLL + 0xBLL) & ((1LL << 48) - 1); return (int)(int32_t)(uint32_t)(*st >> (48 - bits)); }
 /* @ref C-only [H]: Random.nextInt(4) (bound is a power of two) */
 static inline int jrNextInt4(int64_t *st) { return (int)((4 * (int64_t)jrNext(st, 31)) >> 31); }
+/* @ref C-only [H]: java.util.Random.nextFloat draw (next(24)); value unused (boat splash particles [EntityBoat:231-249]) */
+static inline void jrNextFloat(int64_t *st) { (void)jrNext(st, 24); }
+/* @ref C-only [H]: java.util.Random.nextInt(2) draw (next(31), power-of-two bound); value unused (boat splash particles) */
+static inline void jrNextInt2(int64_t *st) { (void)jrNext(st, 31); }
+/* @ref C-only [H]: java.util.Random.nextBoolean draw (next(1)); value unused (boat splash particles) */
+static inline void jrNextBool(int64_t *st) { (void)jrNext(st, 1); }
 
 /* ------------------------------------------------------------------ Java 8 Math.atan2 = StrictMath.atan2 = fdlibm 5.3 (e_atan2.c, s_atan.c) */
 /* @ref C-only [H]: high 32-bit word of a double (fdlibm __HI), used by jatan / jatan2 */
@@ -141,7 +147,9 @@ static int entQuery(St *s, int excl, AABB q, int *out) {
 /* @ref Java: [BlockDetectorRail:52-80] (no Lean model: linked directly) */
 static int detectorHasCart(St *s, int x, int y, int z) {
   AABB q = bbMk((double)((float)x + 0.125f), (double)y, (double)((float)z + 0.125f), (double)((float)(x + 1) - 0.125f), (double)y + 0.25, (double)((float)(z + 1) - 0.125f));
-  int idx[MAXENT]; return entQuery(s, -1, q, idx) > 0;
+  int idx[MAXENT]; int n = entQuery(s, -1, q, idx);
+  for (int i = 0; i < n; i++) if (s->ents[idx[i]].type != 3) return 1;     /* getEntitiesWithinAABB(EntityMinecart.class) */
+  return 0;
 }
 /* @ref Java: [World:878-916] (no Lean model: linked directly) */
 static void collisionBoxes(St *s, int ei, AABB q, BoxList *l) {
@@ -152,7 +160,11 @@ static void collisionBoxes(St *s, int ei, AABB q, BoxList *l) {
     if (id != 0) blockColliding(s, id, x, y, z, &q, l);
   }
   int idx[MAXENT]; int n = entQuery(s, ei, bbGrow(q, 0.25, 0.25, 0.25), idx);
-  for (int i = 0; i < n; i++) { const Ent *o = &s->ents[idx[i]]; if (bbHits(&q, &o->bb)) addBox(s, l, o->bb); }   /* EntityMinecart.getCollisionBox returns the other's bb [EntityMinecart:54-56] */
+  for (int i = 0; i < n; i++) {
+    const Ent *o = &s->ents[idx[i]];
+    if (o->type == 3 && bbHits(&o->bb, &q)) addBox(s, l, o->bb);          /* other.getBoundingBox(): boat = its bb [EntityBoat:41-43], minecart null */
+    if (bbHits(&o->bb, &q)) addBox(s, l, o->bb);                           /* mover.getCollisionBox(other) = other's bb [EntityMinecart:54-56, EntityBoat:36-38] */
+  }
 }
 
 /* ------------------------------------------------------------------ Entity.setPosition / moveEntity */
@@ -179,6 +191,7 @@ static void entMove(St *s, int ei, double x, double y, double z) {
   e->p[0] = (e->bb.lo[0] + e->bb.hi[0]) / 2.0;
   e->p[1] = e->bb.lo[1] + (double)e->yOffset - 0.0;                          /* - ySize (0) */
   e->p[2] = (e->bb.lo[2] + e->bb.hi[2]) / 2.0;
+  e->colH = x0 != x || z0 != z;                                            /* [Entity:418] */
   e->onGround = y0 != y && y0 < 0.0;
   if (e->onGround) { e->fallDistance = 0.0f; }                               /* updateFallState [Entity:504-513]; Entity.fall does nothing without a rider */
   else if (y < 0.0) e->fallDistance = (float)((double)e->fallDistance - y);
@@ -368,12 +381,65 @@ static void cartUpdate(St *s, int ei) {
   }
   /* [EntityMinecart:491-499]: every other minecart within expand(0.2F, 0, 0.2F) is pushed by this one */
   int idx[MAXENT]; int n = entQuery(s, ei, bbGrow(e->bb, F32(0.2), 0.0, F32(0.2)), idx);
-  for (int i = 0; i < n; i++) cartCollide(s, idx[i], ei);
+  for (int i = 0; i < n; i++) if (s->ents[idx[i]].type != 3) cartCollide(s, idx[i], ei);   /* instanceof EntityMinecart */
   e = &s->ents[ei];
   if (smoke && jrNextInt4(&e->rnd) == 0) {                                   /* [EntityMinecart:505-512] */
     e->fuel--;
     if (e->fuel < 0) { e->pushX = 0.0; e->pushZ = 0.0; }
   }
+}
+
+/* ------------------------------------------------------------------ boat */
+/* Entity.applyEntityCollision [Entity:673-697] on boat `t`, pushed by boat `o` (entityCollisionReduction 0, no riders) */
+/* @ref Java: [Entity:673-703] (no Lean model: linked directly) */
+static void boatCollide(St *s, int ti, int oi) {
+  Ent *t = &s->ents[ti], *o = &s->ents[oi];
+  double d2 = o->p[0] - t->p[0], d4 = o->p[2] - t->p[2];
+  double d6 = fabs(d2) > fabs(d4) ? fabs(d2) : fabs(d4);                    /* MathHelper.abs_max [MathHelper:36-47] */
+  if (!(d6 >= (double)0.01f)) return;
+  d6 = mhSqrtD(d6); d2 /= d6; d4 /= d6;
+  double d8 = 1.0 / d6; if (d8 > 1.0) d8 = 1.0;
+  d2 *= d8; d4 *= d8;
+  d2 *= F32(0.05); d4 *= F32(0.05);
+  d2 *= (double)(1.0f - 0.0f); d4 *= (double)(1.0f - 0.0f);
+  t->m[0] += -d2; t->m[1] += 0.0; t->m[2] += -d4;
+  o->m[0] += d2; o->m[1] += 0.0; o->m[2] += d4;
+}
+/* EntityBoat.onUpdate [EntityBoat:128-318], singleplayer branch, no water (every isAABBInMaterial(water) is false), no rider, no snow block */
+/* @ref Java: [EntityBoat:128-318] (no Lean model: linked directly) */
+static void boatUpdate(St *s, int ei) {
+  Ent *e = &s->ents[ei];
+  /* super.onUpdate() = Entity.onEntityUpdate [Entity:158-234]: no water / lava / fire in the model; posY < -64 kills (the update continues) */
+  if (e->p[1] < -64.0) e->dead = 1;
+  memcpy(e->prev, e->p, sizeof e->prev);
+  double d2 = 0.0;                                                           /* water fraction of 5 slices [EntityBoat:141-153]: always 0 */
+  double d21 = d2 * 2.0 - 1.0;
+  e->m[1] += F32(0.04) * d21;
+  const double vmax = 0.4;
+  if (e->m[0] < -vmax) e->m[0] = -vmax;
+  if (e->m[0] > vmax) e->m[0] = vmax;
+  if (e->m[2] < -vmax) e->m[2] = -vmax;
+  if (e->m[2] > vmax) e->m[2] = vmax;
+  if (e->onGround) { e->m[0] *= 0.5; e->m[1] *= 0.5; e->m[2] *= 0.5; }
+  entMove(s, ei, e->m[0], e->m[1], e->m[2]);
+  e = &s->ents[ei];
+  double d6 = sqrt(e->m[0] * e->m[0] + e->m[2] * e->m[2]);
+  if (d6 > 0.15)                                                             /* splash particles [EntityBoat:231-249]: only Entity.rand draws matter */
+    for (int k = 0; (double)k < 1.0 + d6 * 60.0; k++) { jrNextFloat(&e->rnd); jrNextInt2(&e->rnd); jrNextBool(&e->rnd); }
+  if (!e->colH || !(d6 > 0.15)) { e->m[0] *= F32(0.99); e->m[1] *= F32(0.95); e->m[2] *= F32(0.99); }
+  else e->dead = 1;                                                          /* breaks; plank / stick drops ignored [H] */
+  double d29 = (double)e->yaw;                                               /* rotation [EntityBoat:267-294] */
+  double d32 = e->prev[0] - e->p[0], d34 = e->prev[2] - e->p[2];
+  if (d32 * d32 + d34 * d34 > 0.001) d29 = (double)(float)(jatan2(d34, d32) * 180.0 / 3.141592653589793);
+  double d14 = d29 - (double)e->yaw;
+  while (d14 >= 180.0) d14 -= 360.0;
+  while (d14 < -180.0) d14 += 360.0;
+  if (d14 > 20.0) d14 = 20.0;
+  if (d14 < -20.0) d14 = -20.0;
+  e->yaw = (float)((double)e->yaw + d14);
+  e->yaw = fmodf(e->yaw, 360.0f);                                            /* setRotation [Entity:123-126] */
+  int idx[MAXENT]; int n = entQuery(s, ei, bbGrow(e->bb, F32(0.2), 0.0, F32(0.2)), idx);
+  for (int i = 0; i < n; i++) if (s->ents[idx[i]].type == 3) boatCollide(s, idx[i], ei);   /* instanceof EntityBoat [EntityBoat:295-303] */
 }
 
 /* ------------------------------------------------------------------ TileEntityPiston.func_31010_a [TileEntityPiston:74-98] */
@@ -398,7 +464,7 @@ static void entUpdatePhase(St *s) {
     if (!e->dead) {
       /* updateEntityWithOptionalForce [World:1198-1261]: all chunks exist */
       e->prevYaw = e->yaw;                                                     /* [World:1206] */
-      if (e->added) cartUpdate(s, i);
+      if (e->added) { if (e->type == 3) boatUpdate(s, i); else cartUpdate(s, i); }
       e = &s->ents[i];
       if (!(e->p[0] == e->p[0]) || !(e->p[1] == e->p[1]) || !(e->p[2] == e->p[2])) OOSW(s, "NaN position");
       int i3 = mhFloor(e->p[0] / 16.0), j3 = mhFloor(e->p[1] / 16.0), k3 = mhFloor(e->p[2] / 16.0);
@@ -409,14 +475,14 @@ static void entUpdatePhase(St *s) {
 }
 
 /* ------------------------------------------------------------------ driver hooks: parsing and printing */
-static const char *KIND[3] = {"minecart", "chest_minecart", "furnace_minecart"};
+static const char *KIND[4] = {"minecart", "chest_minecart", "furnace_minecart", "boat"};
 typedef struct { int type; double p[3], m[3]; int fuel; double pushX, pushZ; long seed; } EntLine;
 static EntLine ELINES[MAXENT]; static int NEL;
 /* @ref C-only [H]: parses `entity ...` start lines (driver) */
 static void entParse(char **tok, int n) {   /* entity <kind> x y z mx my mz [fuel= pushx= pushz= seed=] */
   if (n < 8 || NEL >= MAXENT) { fprintf(stderr, "bad entity line\n"); exit(2); }
   EntLine *l = &ELINES[NEL++]; memset(l, 0, sizeof *l); l->type = -1;
-  for (int i = 0; i < 3; i++) if (!strcmp(tok[1], KIND[i])) l->type = i;
+  for (int i = 0; i < 4; i++) if (!strcmp(tok[1], KIND[i])) l->type = i;
   if (l->type < 0) { fprintf(stderr, "UNSUPPORTED entity %s\n", tok[1]); exit(3); }
   for (int a = 0; a < 3; a++) { l->p[a] = atof(tok[2 + a]); l->m[a] = atof(tok[5 + a]); }
   for (int k = 8; k < n; k++) {
@@ -432,7 +498,9 @@ static void entInit(St *s) {
     EntLine *l = &ELINES[i];
     if (s->nent >= MAXENT) OVF(s);
     Ent *e = &s->ents[s->nent++]; memset(e, 0, sizeof *e);
-    e->type = (uint8_t)l->type; e->width = 0.98f; e->height = 0.7f; e->yOffset = e->height / 2.0f;
+    e->type = (uint8_t)l->type;
+    if (l->type == 3) { e->width = 1.5f; e->height = 0.6f; } else { e->width = 0.98f; e->height = 0.7f; }   /* [EntityBoat:19-24] [EntityMinecart:37-42] */
+    e->yOffset = e->height / 2.0f;
     setPosition(e, l->p[0], l->p[1] + (double)e->yOffset, l->p[2]);
     e->prev[0] = l->p[0]; e->prev[1] = l->p[1]; e->prev[2] = l->p[2];
     e->m[0] = l->m[0]; e->m[1] = l->m[1]; e->m[2] = l->m[2];

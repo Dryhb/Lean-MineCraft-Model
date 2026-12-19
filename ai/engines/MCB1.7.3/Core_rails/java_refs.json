@@ -1,16 +1,16 @@
 {
  "summary": {
   "lean_refs": 135,
-  "direct_refs": 110,
-  "mapped": 110,
+  "direct_refs": 112,
+  "mapped": 112,
   "none": 135,
   "unmapped": 0,
   "java_checked": true,
   "java_unresolved": [],
-  "c_functions": 116,
+  "c_functions": 121,
   "lean_mapped": 0,
-  "java_direct": 89,
-  "c_only": 27,
+  "java_direct": 91,
+  "c_only": 30,
   "unmapped_functions": [],
   "errors": []
  },
@@ -2840,8 +2840,8 @@
    "c": [
     [
      "engine/bent.h",
-     91,
-     95
+     97,
+     101
     ]
    ]
   },
@@ -2857,8 +2857,8 @@
    "c": [
     [
      "engine/bent.h",
-     97,
-     97
+     103,
+     103
     ]
    ]
   },
@@ -2874,8 +2874,8 @@
    "c": [
     [
      "engine/bent.h",
-     100,
-     107
+     106,
+     113
     ]
    ]
   },
@@ -2891,8 +2891,8 @@
    "c": [
     [
      "engine/bent.h",
-     111,
-     114
+     117,
+     120
     ]
    ]
   },
@@ -2908,8 +2908,8 @@
    "c": [
     [
      "engine/bent.h",
-     125,
-     140
+     131,
+     146
     ]
    ]
   },
@@ -2925,8 +2925,8 @@
    "c": [
     [
      "engine/bent.h",
-     142,
-     145
+     148,
+     153
     ]
    ]
   },
@@ -2942,8 +2942,8 @@
    "c": [
     [
      "engine/bent.h",
-     147,
-     156
+     155,
+     168
     ]
    ]
   },
@@ -2959,8 +2959,8 @@
    "c": [
     [
      "engine/bent.h",
-     160,
-     165
+     172,
+     177
     ]
    ]
   },
@@ -2976,8 +2976,8 @@
    "c": [
     [
      "engine/bent.h",
-     167,
-     196
+     179,
+     209
     ]
    ]
   },
@@ -2993,8 +2993,8 @@
    "c": [
     [
      "engine/bent.h",
-     202,
-     223
+     215,
+     236
     ]
    ]
   },
@@ -3010,8 +3010,8 @@
    "c": [
     [
      "engine/bent.h",
-     225,
-     255
+     238,
+     268
     ]
    ]
   },
@@ -3027,8 +3027,8 @@
    "c": [
     [
      "engine/bent.h",
-     257,
-     377
+     270,
+     390
     ]
    ]
   },
@@ -3044,8 +3044,8 @@
    "c": [
     [
      "engine/bent.h",
-     381,
-     391
+     447,
+     457
     ]
    ]
   },
@@ -3061,8 +3061,8 @@
    "c": [
     [
      "engine/bent.h",
-     395,
-     409
+     461,
+     475
     ]
    ]
   },
@@ -3078,8 +3078,8 @@
    "c": [
     [
      "engine/bent.h",
-     430,
-     442
+     496,
+     510
     ]
    ]
   },
@@ -3095,8 +3095,42 @@
    "c": [
     [
      "engine/bent.h",
-     430,
-     442
+     496,
+     510
+    ]
+   ]
+  },
+  {
+   "key": "java EntityBoat:128-318 EntityBoat.onUpdate (singleplayer, no water, no rider): Entity.onEntityUpdate -64 kill, gravity, 0.4 cap, move, break on horizontal hit at > 0.15, yaw clamped to +-20 per tick, boat-boat pushes",
+   "lean": null,
+   "class": "EntityBoat",
+   "lines": "128-318",
+   "label": "EntityBoat.onUpdate (singleplayer, no water, no rider): Entity.onEntityUpdate -64 kill, gravity, 0.4 cap, move, break on horizontal hit at > 0.15, yaw clamped to +-20 per tick, boat-boat pushes",
+   "java": true,
+   "path": "net/minecraft/src/EntityBoat.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/bent.h",
+     410,
+     443
+    ]
+   ]
+  },
+  {
+   "key": "java Entity:673-703 Entity.applyEntityCollision (boat pushed by boat)",
+   "lean": null,
+   "class": "Entity",
+   "lines": "673-703",
+   "label": "Entity.applyEntityCollision (boat pushed by boat)",
+   "java": true,
+   "path": "net/minecraft/src/Entity.java",
+   "status": "mapped",
+   "c": [
+    [
+     "engine/bent.h",
+     395,
+     407
     ]
    ]
   }
@@ -4126,11 +4160,44 @@
    "doc": "Random.nextInt(4) (bound is a power of two)"
   },
   {
-   "c": "fdHi",
+   "c": "jrNextFloat",
+   "file": "engine/bent.h",
+   "lines": [
+    23,
+    23
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "java.util.Random.nextFloat draw (next(24)); value unused (boat splash particles [EntityBoat:231-249])"
+  },
+  {
+   "c": "jrNextInt2",
    "file": "engine/bent.h",
    "lines": [
     25,
     25
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "java.util.Random.nextInt(2) draw (next(31), power-of-two bound); value unused (boat splash particles)"
+  },
+  {
+   "c": "jrNextBool",
+   "file": "engine/bent.h",
+   "lines": [
+    27,
+    27
+   ],
+   "lean": null,
+   "kind": "C-only",
+   "doc": "java.util.Random.nextBoolean draw (next(1)); value unused (boat splash particles)"
+  },
+  {
+   "c": "fdHi",
+   "file": "engine/bent.h",
+   "lines": [
+    31,
+    31
    ],
    "lean": null,
    "kind": "C-only",
@@ -4140,8 +4207,8 @@
    "c": "fdLo",
    "file": "engine/bent.h",
    "lines": [
-    27,
-    27
+    33,
+    33
    ],
    "lean": null,
    "kind": "C-only",
@@ -4151,8 +4218,8 @@
    "c": "jatan",
    "file": "engine/bent.h",
    "lines": [
-    34,
-    59
+    40,
+    65
    ],
    "lean": null,
    "kind": "C-only",
@@ -4162,8 +4229,8 @@
    "c": "jatan2",
    "file": "engine/bent.h",
    "lines": [
-    61,
-    87
+    67,
+    93
    ],
    "lean": null,
    "kind": "C-only",
@@ -4173,8 +4240,8 @@
    "c": "bbExpandCoord",
    "file": "engine/bent.h",
    "lines": [
-    91,
-    95
+    97,
+    101
    ],
    "lean": null,
    "kind": "java",
@@ -4184,8 +4251,8 @@
    "c": "bbGrow",
    "file": "engine/bent.h",
    "lines": [
-    97,
-    97
+    103,
+    103
    ],
    "lean": null,
    "kind": "java",
@@ -4195,8 +4262,8 @@
    "c": "bbCalc",
    "file": "engine/bent.h",
    "lines": [
-    100,
-    107
+    106,
+    113
    ],
    "lean": null,
    "kind": "java",
@@ -4206,8 +4273,8 @@
    "c": "chunkAddEntity",
    "file": "engine/bent.h",
    "lines": [
-    111,
-    114
+    117,
+    120
    ],
    "lean": null,
    "kind": "java",
@@ -4217,8 +4284,8 @@
    "c": "entCmp",
    "file": "engine/bent.h",
    "lines": [
-    116,
-    121
+    122,
+    127
    ],
    "lean": null,
    "kind": "C-only",
@@ -4228,8 +4295,8 @@
    "c": "entQuery",
    "file": "engine/bent.h",
    "lines": [
-    125,
-    140
+    131,
+    146
    ],
    "lean": null,
    "kind": "java",
@@ -4239,8 +4306,8 @@
    "c": "detectorHasCart",
    "file": "engine/bent.h",
    "lines": [
-    142,
-    145
+    148,
+    153
    ],
    "lean": null,
    "kind": "java",
@@ -4250,8 +4317,8 @@
    "c": "collisionBoxes",
    "file": "engine/bent.h",
    "lines": [
-    147,
-    156
+    155,
+    168
    ],
    "lean": null,
    "kind": "java",
@@ -4261,8 +4328,8 @@
    "c": "setPosition",
    "file": "engine/bent.h",
    "lines": [
-    160,
-    165
+    172,
+    177
    ],
    "lean": null,
    "kind": "java",
@@ -4272,8 +4339,8 @@
    "c": "entMove",
    "file": "engine/bent.h",
    "lines": [
-    167,
-    196
+    179,
+    209
    ],
    "lean": null,
    "kind": "java",
@@ -4283,8 +4350,8 @@
    "c": "cartRailPos",
    "file": "engine/bent.h",
    "lines": [
-    202,
-    223
+    215,
+    236
    ],
    "lean": null,
    "kind": "java",
@@ -4294,8 +4361,8 @@
    "c": "cartCollide",
    "file": "engine/bent.h",
    "lines": [
-    225,
-    255
+    238,
+    268
    ],
    "lean": null,
    "kind": "java",
@@ -4305,8 +4372,30 @@
    "c": "cartUpdate",
    "file": "engine/bent.h",
    "lines": [
-    257,
-    377
+    270,
+    390
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "boatCollide",
+   "file": "engine/bent.h",
+   "lines": [
+    395,
+    407
+   ],
+   "lean": null,
+   "kind": "java",
+   "doc": null
+  },
+  {
+   "c": "boatUpdate",
+   "file": "engine/bent.h",
+   "lines": [
+    410,
+    443
    ],
    "lean": null,
    "kind": "java",
@@ -4316,8 +4405,8 @@
    "c": "pistonTEPushEntities",
    "file": "engine/bent.h",
    "lines": [
-    381,
-    391
+    447,
+    457
    ],
    "lean": null,
    "kind": "java",
@@ -4327,8 +4416,8 @@
    "c": "entUpdatePhase",
    "file": "engine/bent.h",
    "lines": [
-    395,
-    409
+    461,
+    475
    ],
    "lean": null,
    "kind": "java",
@@ -4338,8 +4427,8 @@
    "c": "entParse",
    "file": "engine/bent.h",
    "lines": [
-    416,
-    428
+    482,
+    494
    ],
    "lean": null,
    "kind": "C-only",
@@ -4349,8 +4438,8 @@
    "c": "entInit",
    "file": "engine/bent.h",
    "lines": [
-    430,
-    442
+    496,
+    510
    ],
    "lean": null,
    "kind": "java",
@@ -4360,8 +4449,8 @@
    "c": "hexd",
    "file": "engine/bent.h",
    "lines": [
-    444,
-    444
+    512,
+    512
    ],
    "lean": null,
    "kind": "C-only",
@@ -4371,8 +4460,8 @@
    "c": "entDump",
    "file": "engine/bent.h",
    "lines": [
-    446,
-    456
+    514,
+    524
    ],
    "lean": null,
    "kind": "C-only",

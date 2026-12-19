@@ -5,6 +5,7 @@
   python3 tests/wsim_check.py rails N SEED [ticks]     N floor scenarios with rail networks, levers, pistons
   python3 tests/wsim_check.py lines N SEED [ticks]     N rolling-cart scenarios on rail lines (powered / detector / slopes / obstacles)
   python3 tests/wsim_check.py carts N SEED [ticks]     N entity scenarios: the 3 minecart types on rails / derailed, pistons pushing carts
+  python3 tests/wsim_check.py boats N SEED [ticks]     N floor scenarios with boats (fast / falling / colliding) mixed with minecarts
   ORACLE_ONLY=1: run only the Java oracle (report JAVA-ERROR traces and sanity counters)
 
 Both sides print the same canonical trace (blocks, tile entities, pending ticks, entities; doubles as raw hex bits); the traces must be
@@ -103,6 +104,25 @@ def carts_scenario(rng):
     return start, trig
 
 
+def boats_scenario(rng):
+    """rails_scenario floor (rails, pistons, levers, obstacles) with boats (often fast: >= 0.15 into a wall breaks them, boat-boat
+    pushes, falls) mixed with minecarts (solid boat boxes, detector rails ignore boats)."""
+    start, trig = rails_scenario(rng)
+    W = max(int(l.split()[0]) for l in start) + 1
+    v = lambda a: '%.3f' % rng.uniform(-a, a)
+    for _ in range(rng.randint(1, 6)):
+        if rng.random() < 0.7:
+            x, z = rng.randrange(W) + rng.random(), rng.randrange(W) + rng.random()
+            start.append('entity boat %.4f %.4f %.4f %s %s %s seed=%d' % (x, Y0 + 1 + rng.choice([0.0, 0.0, 0.0625, 0.5, 2.3]), z,
+                         v(rng.choice([0.1, 0.4, 0.6])), rng.choice(['0', v(0.3)]), v(rng.choice([0.1, 0.4, 0.6])), rng.randrange(1000)))
+        else:
+            t = rng.choice(['minecart', 'chest_minecart', 'furnace_minecart'])
+            x, z = rng.randrange(W) + rng.choice([0.5, rng.random()]), rng.randrange(W) + rng.choice([0.5, rng.random()])
+            ex = ' fuel=%d pushx=%s pushz=%s seed=%d' % (rng.choice([0, 40]), v(1), v(1), rng.randrange(1000)) if t == 'furnace_minecart' else ''
+            start.append('entity %s %.4f %.4f %.4f %s 0 %s%s' % (t, x, Y0 + 1, z, v(0.4), v(0.4), ex))
+    return start, trig
+
+
 def lines_scenario(rng):
     """straight / bent rail lines on a stone floor with powered / detector rails, slopes, a lever, carts rolling, obstacles and a piston."""
     L = rng.choice([8, 12, 16]); start = ['%d %d %d stone' % (x, Y0, z) for x in range(-1, L + 1) for z in range(-1, 4)]
@@ -141,7 +161,7 @@ def write_case(i, mode, start, trig):
 
 def main():
     mode, n, seed = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); ticks = int(sys.argv[4]) if len(sys.argv) > 4 else 12
-    gen = {'random': random_scenario, 'rails': rails_scenario, 'carts': carts_scenario, 'lines': lines_scenario}[mode]
+    gen = {'random': random_scenario, 'rails': rails_scenario, 'carts': carts_scenario, 'lines': lines_scenario, 'boats': boats_scenario}[mode]
     rng = random.Random(seed); cases = []
     for i in range(n):
         st, tr = gen(rng); s, t = write_case(i, mode, st, tr); cases.append((i, s, t))

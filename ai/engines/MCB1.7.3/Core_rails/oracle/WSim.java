@@ -9,7 +9,7 @@
 //
 // Usage: WSim start.txt trigger.txt maxTicks   -> canonical trace on stdout.   WSim --batch list.txt   (`start trigger ticks outfile` per line)
 // start.txt: `x y z <block> [meta=N]` | `entity <kind> x y z mx my mz [fuel=N pushx=D pushz=D seed=N]`   (kind: minecart, chest_minecart,
-//   furnace_minecart; position = EntityMinecart(world, x, y, z, type) constructor argument, i.e. rail-surface y)
+//   furnace_minecart, boat; position = EntityMinecart(world, x, y, z, type) / EntityBoat(world, x, y, z) constructor argument)
 // trigger.txt: poke x y z <block> [meta=N] (setBlockAndMetadataWithNotify) | pulse x y z [meta=N] (lever, meta|8, removed with
 //   setBlockWithNotify(0) after the first tick) | use x y z (Block.blockActivated: lever / trapdoor) | update x y z (onNeighborBlockChange
 //   with neighbour id 0) | noauto
@@ -87,13 +87,15 @@ public class WSim {
     c.blocks[(x & 15) << 11 | (z & 15) << 7 | y] = (byte) id;
     c.data.setNibble(x & 15, y, z & 15, meta);
   }
-  static final String[] KINDS = {"minecart", "chest_minecart", "furnace_minecart"};
+  static final String[] KINDS = {"minecart", "chest_minecart", "furnace_minecart", "boat"};
   static void addEntity(String[] t) throws Exception {
-    int type = -1; for (int i = 0; i < 3; i++) if (KINDS[i].equals(t[1])) type = i;
+    int type = -1; for (int i = 0; i < 4; i++) if (KINDS[i].equals(t[1])) type = i;
     if (type < 0) throw new RuntimeException("unsupported entity " + t[1]);
-    EntityMinecart e = new EntityMinecart(W, Double.parseDouble(t[2]), Double.parseDouble(t[3]), Double.parseDouble(t[4]), type);
+    double x = Double.parseDouble(t[2]), y = Double.parseDouble(t[3]), z = Double.parseDouble(t[4]);
+    Entity e = type == 3 ? new EntityBoat(W, x, y, z) : new EntityMinecart(W, x, y, z, type);
     e.motionX = Double.parseDouble(t[5]); e.motionY = Double.parseDouble(t[6]); e.motionZ = Double.parseDouble(t[7]);
-    e.fuel = Integer.parseInt(kv(t, 8, "fuel", "0")); e.pushX = Double.parseDouble(kv(t, 8, "pushx", "0")); e.pushZ = Double.parseDouble(kv(t, 8, "pushz", "0"));
+    if (e instanceof EntityMinecart) { EntityMinecart m = (EntityMinecart) e;
+      m.fuel = Integer.parseInt(kv(t, 8, "fuel", "0")); m.pushX = Double.parseDouble(kv(t, 8, "pushx", "0")); m.pushZ = Double.parseDouble(kv(t, 8, "pushz", "0")); }
     setf(e, Entity.class, "rand", new Random(Long.parseLong(kv(t, 8, "seed", "0"))));
     W.entityJoinedWorld(e);
   }
@@ -123,12 +125,12 @@ public class WSim {
     for (Object e : W.loadedTileEntityList) { TileEntity te = (TileEntity) e; o.append("L ").append(te.xCoord).append(' ').append(te.yCoord).append(' ').append(te.zCoord).append(' ').append(teStr(te)).append('\n'); }
     for (Object e : (TreeSet<NextTickListEntry>) getf(W, World.class, "scheduledTickTreeSet")) { NextTickListEntry k = (NextTickListEntry) e;
       o.append("K ").append(k.xCoord).append(' ').append(k.yCoord).append(' ').append(k.zCoord).append(' ').append(nameOf(k.blockID)).append(' ').append(k.scheduledTime).append('\n'); }
-    for (Object e : W.loadedEntityList) { EntityMinecart c = (EntityMinecart) e;
-      o.append("E ").append(KINDS[c.minecartType]).append(' ').append(hexd(c.posX)).append(' ').append(hexd(c.posY)).append(' ').append(hexd(c.posZ)).append(' ')
+    for (Object e : W.loadedEntityList) { Entity c = (Entity) e; int kind = c instanceof EntityBoat ? 3 : ((EntityMinecart) c).minecartType;
+      o.append("E ").append(KINDS[kind]).append(' ').append(hexd(c.posX)).append(' ').append(hexd(c.posY)).append(' ').append(hexd(c.posZ)).append(' ')
        .append(hexd(c.motionX)).append(' ').append(hexd(c.motionY)).append(' ').append(hexd(c.motionZ)).append(' ').append(c.onGround ? 1 : 0).append(' ')
        .append(hexf((Float) getf(c, Entity.class, "fallDistance"))).append(" yaw=").append(hexf(c.rotationYaw)).append(' ')
-       .append(((Boolean) getf(c, EntityMinecart.class, "field_856_i")) ? 1 : 0);
-      if (c.minecartType == 2) o.append(" | fuel=").append(c.fuel).append(" push=").append(hexd(c.pushX)).append(',').append(hexd(c.pushZ));
+       .append(kind == 3 ? 0 : ((Boolean) getf(c, EntityMinecart.class, "field_856_i")) ? 1 : 0);
+      if (kind == 2) { EntityMinecart m = (EntityMinecart) c; o.append(" | fuel=").append(m.fuel).append(" push=").append(hexd(m.pushX)).append(',').append(hexd(m.pushZ)); }
       o.append('\n'); }
     return o.toString();
   }
