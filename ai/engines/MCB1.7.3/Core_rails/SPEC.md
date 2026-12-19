@@ -74,6 +74,25 @@ soul sand (box height 0.875, slows `motionX/Z` by 0.4), glass, glowstone, stone:
 - `Entity.moveEntity` [253-497]: Y, then X, then Z against `World.getCollidingBoundingBoxes` [World:878-916] (cells x, z, y; blocks then entities within
   0.25); no step-up; `posY = minY + yOffset`; motion zeroed on blocked axes; `onEntityCollidedWithBlock` loop (detector rail, soul sand).
 - Chunk entity lists: 8 vertical sections of 16 blocks, query order chunk x, chunk z, section, insertion order [Chunk:350-389, World:1899-1933].
+- `getEntitiesWithinAABB(EntityMinecart.class)` (detector rail) and the `instanceof EntityMinecart` push loop ignore boats.
+
+## Rotation [EntityMinecart:465-490; EntityBoat:267-294; World:1206; Entity:123-126] [P']
+- `World.updateEntityWithOptionalForce` sets `prevRotationYaw = rotationYaw` before `onUpdate` [World:1206]; `setRotation` stores `yaw % 360.0F`.
+- Minecart: if the horizontal move (`prevPos - pos`) has squared length > 0.001, `yaw = (float)(atan2(dz, dx) * 180 / PI)`, + 180 if the flip flag
+  `field_856_i` is set; if the change since `prevRotationYaw`, wrapped to [-180, 180), is >= 170 or < -170: yaw += 180 and the flag toggles. Pitch = 0.
+- Boat: target `(float)(atan2(dz, dx) * 180 / PI)` (or the current yaw if it did not move), change wrapped to [-180, 180) and clamped to +-20 per
+  tick, `yaw = (float)(yaw + change)`. No flip flag.
+- `Math.atan2` on Java 8 delegates to `StrictMath.atan2` (fdlibm 5.3), not libm: ported as `jatan` / `jatan2`. Yaw never feeds back into motion
+  (only riders, rendering, saving, multiplayer smoothing read it).
+
+## Entities: boats [EntityBoat:1-354; Entity:158-234, 673-703] [P']
+- Size 1.5 x 0.6, `yOffset = 0.3`; `getBoundingBox` returns its box, so a boat is solid to every moving entity (added twice by
+  `getCollidingBoundingBoxes`: as `getBoundingBox` and as the mover's `getCollisionBox`, harmless) [World:878-916].
+- `onUpdate` (singleplayer, no rider, no water): `Entity.onEntityUpdate` (no water / lava / fire here; `posY < -64` kills, the update still runs);
+  water fraction of 5 slices = 0, so `motionY += 0.04F * -1`; clamp 0.4 on x / z; halve on ground; `moveEntity`; splash-particle loop when the
+  horizontal speed > 0.15 (only `Entity.rand` draws); if collided horizontally AND horizontal speed after the move > 0.15 the boat dies (drops
+  ignored), else drag `0.99F / 0.95F / 0.99F`; rotation (above); every other boat within `expand(0.2F, 0, 0.2F)` gets `Entity.applyEntityCollision`
+  (`abs_max` distance >= 0.01F, `sqrt_double` float, push 0.05F each way); the snow-clearing loop has no effect (no snow in the set).
 
 ## 1.8.9 vs b1.7.3
 | topic | 1.8.9 | b1.7.3 |
@@ -88,5 +107,6 @@ soul sand (box height 0.875, slows `motionX/Z` by 0.4), glass, glowstone, stone:
 | quasi-connectivity | 5 faces of `pos.up()` [BlockPistonBase:89-111] | y+2 and the 4 sideways cells at y+1 [BlockPistonBase:95-122] |
 | piston entity push | `launchWithSlimeBlock`, slime launches [TileEntityPiston:58-131] | `func_31010_a`, plain `moveEntity` only [TileEntityPiston:74-98] |
 | rails | `BlockRailBase.Rail`, activator rail, `RailLogic` limits 8 [BlockRailBase:134-136] | `RailLogic` / `BlockRail`, no activator rail, limit < 8 [BlockRail:159-252; RailLogic:1-354] |
-| minecart | speed cap 2.0, hopper cart, rotation | no cap, 3 carts (+ furnace fuel RNG), bugged cart-cart push [EntityMinecart:185-513, 667-739] |
+| minecart | speed cap 2.0, hopper cart, yaw read by cart-cart collision | no cap, 3 carts (+ furnace fuel RNG), bugged cart-cart push; yaw (+ flip flag) only cosmetic [EntityMinecart:185-513, 465-490, 667-739] |
+| boat | (not in the MC1.8 model) | on land: breaks on a horizontal hit with > 0.15 speed left, yaw +-20 per tick, boat-only pushes [EntityBoat:128-318] |
 | power block | redstone block available | lever (added to this model as the only trigger source) [BlockLever:158-231] |

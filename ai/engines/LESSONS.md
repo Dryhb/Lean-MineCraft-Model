@@ -155,5 +155,9 @@ piston toDestroy (first live with leaves = POPPED), entities in repeat detection
 - The tool-output compressor elides repeated text: when comparing traces use `cmp` / md5 and small python summaries, never eyeball long diffs.
 - Beta minecarts: no speed cap, `MathHelper.sqrt_double` returns a float, cart-cart push uses `prevPosX` by mistake, furnace fuel draws `Entity.rand` (seed it in both
   oracle and C: the 48-bit LCG is 5 lines). 125-cell sponge notification means pistons 3 blocks away update.
+- Java 8 `Math.atan2` is fdlibm (`StrictMath`), not libm: port e_atan2.c / s_atan.c and test it alone against the JVM on ~400k inputs (special
+  values too). Swapping in libm `atan2` gave no difference in 300 oracle runs, so only the direct test proves the port.
+- Boats without water still have real behaviour (gravity, break rule, yaw steps, solid box). A mutation that removes one of two identical box
+  additions cannot be detected: check that a mutation changes semantics before counting it as a "survivor".
 - Workflow that worked: oracle first, smoke trace, then the C engine in one pass from the source with `@ref` comments; the random generators found every bug
   within the first 100 scenarios; add a `lines` generator (long rail lines with powered rails, slopes and obstacles) for entity code.

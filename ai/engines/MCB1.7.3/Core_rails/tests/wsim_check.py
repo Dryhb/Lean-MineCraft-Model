@@ -130,13 +130,12 @@ def lines_scenario(rng):
     for x in range(L):
         r = rng.random()
         if r < 0.05 and x > 2:   # step up: stone below the next rail, ascending rail before it
-            start.append('%d %d %d stone' % (x + 1, y, zr)); start.append('%d %d %d rail meta=2' % (x, y, zr)); y += 1; start.append('%d %d %d stone' % (x, y - 1, zr)) if False else None
+            start.append('%d %d %d stone' % (x + 1, y, zr)); start.append('%d %d %d rail meta=2' % (x, y, zr)); y += 1
             continue
         k = rng.choice(['rail', 'rail', 'powered_rail', 'powered_rail', 'detector_rail']); m = 1 | (8 if k != 'rail' and rng.random() < 0.5 else 0)
         start.append('%d %d %d %s meta=%d' % (x, y, zr, k, m))
         if rng.random() < 0.07: start.append('%d %d %d %s' % (x, y + 1, zr, rng.choice(['glass', 'fence', 'soul_sand'])))
         if rng.random() < 0.08: start.append('%d %d %d %s' % (x, y - 1 + 0, zr + 1, 'lever meta=%d' % rng.choice([5 | 8, 5])))
-    start = [l for l in start if True]
     if rng.random() < 0.5: start.append('%d %d %d %s meta=%d' % (L, Y0 + 1, zr, rng.choice(['stone', 'fence', 'glass']), 0))
     if rng.random() < 0.5: start.append('%d %d %d %s meta=%d' % (rng.randrange(L), Y0 + 1, zr + 1, rng.choice(['piston', 'sticky_piston']), rng.choice([2, 3, 5, 4])))
     for _ in range(rng.randint(1, 4)):

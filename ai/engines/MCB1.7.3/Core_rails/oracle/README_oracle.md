@@ -10,6 +10,6 @@
 ## How it works
 `WSim.FWorld` extends the real `World` (stub `ISaveHandler`, in-memory chunk provider `EmptyGen` creating empty 128-high chunks on demand, `EntityItem`
 spawns dropped, lighting calls no-ops). One tick = `Minecraft.runTick`: `updateEntities()`, world time + 1, `TickUpdates(false)`. Start blocks are written
-straight into the chunk arrays (no updates); entities are built with `new EntityMinecart(world, x, y, z, type)`, motion set, `Entity.rand = new Random(seed)`.
+straight into the chunk arrays (no updates); entities are built with `new EntityMinecart(world, x, y, z, type)` / `new EntityBoat(world, x, y, z)`, motion set, `Entity.rand = new Random(seed)`.
 Block bounds that blocks mutate are reset before each run. A Java exception becomes the single line `JAVA-ERROR ...`; the checker requires the C engine
 to report `ABORT 253` for those runs.
