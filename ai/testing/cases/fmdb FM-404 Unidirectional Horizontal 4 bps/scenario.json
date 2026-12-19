@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-404 Unidirectional Horizontal 4 bps",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 1,
+   "z": 1,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 100,
+ "notes": "imported from fmdb FM-404 (no source url). fmdb 26.3 C engine: v=(0,0,-2) T=10.",
+ "auto_observers": false
+}

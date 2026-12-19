@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1351 Diagonal Unidirectional Horizontal 2 bps",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 1,
+   "z": 2,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 140,
+ "notes": "imported from fmdb FM-1351 (https://youtu.be/e0ImP0L46rI). fmdb 26.3 C engine: v=(-1,0,-1) T=20.",
+ "auto_observers": false
+}

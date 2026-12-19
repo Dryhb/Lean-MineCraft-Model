@@ -94,3 +94,10 @@ ai/flat/c/umpost
 ai/testing/shapes/post/
 # server harness: split archive of the (Mojang-derived) build/ folder
 ai/server_harness/*/build.7z*
+
+# --- video decks: code excerpts are stored inline (Mojang source), recordings ---
+ai/testing/slides/decks/
+ai/testing/slides/recordings/
+
+# PL1 long-run binary (build output of c/build.sh)
+ai/research/pl1_run/c/umlong

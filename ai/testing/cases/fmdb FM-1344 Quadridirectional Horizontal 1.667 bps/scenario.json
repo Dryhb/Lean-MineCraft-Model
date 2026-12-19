@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1344 Quadridirectional Horizontal 1.667 bps",
+ "triggers": [
+  {
+   "x": 2,
+   "y": 2,
+   "z": 13,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 108,
+ "notes": "imported from fmdb FM-1344 (https://youtu.be/Q3Af8AgDuuo). fmdb 26.3 C engine: v=(-1,0,0) T=12; v=(0,0,-1) T=12; v=(0,0,1) T=12; v=(1,0,0) T=12.",
+ "auto_observers": false
+}

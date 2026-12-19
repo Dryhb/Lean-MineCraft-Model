@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-360 Unidirectional Horizontal 1.667 bps",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 1,
+   "z": 8,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 108,
+ "notes": "imported from fmdb FM-360 (https://youtu.be/tn4U80Bskmk). fmdb 26.3 C engine: v=(0,0,1) T=12.",
+ "auto_observers": false
+}

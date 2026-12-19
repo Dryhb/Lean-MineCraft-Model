@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1261 Unidirectional Horizontal 0.323 bps",
+ "triggers": [
+  {
+   "x": 3,
+   "y": 1,
+   "z": 6,
+   "kind": "pulse"
+  }
+ ],
+ "max_ticks": 308,
+ "notes": "imported from fmdb FM-1261 (https://youtu.be/e3zWK-lN39U). fmdb 26.3 C engine: v=(0,0,-1) T=62. Blocks mapped as fmdb does for 26.3: cobblestone -> sandstone.",
+ "auto_observers": false
+}

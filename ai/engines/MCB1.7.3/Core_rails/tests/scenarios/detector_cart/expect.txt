@@ -1,0 +1,6 @@
+# detector rail: a minecart on it sets bit 8 and schedules a 20-tick re-check; it clears once the cart has left
+0 B 3 61 0 detector_rail 1
+!0 K 
+10 B 3 61 0 detector_rail 9
+10 K 3 61 0 detector_rail
+40 B 3 61 0 detector_rail 1

@@ -1,0 +1,2 @@
+0 60 0 stone
+0 61 0 stone_slab meta=0

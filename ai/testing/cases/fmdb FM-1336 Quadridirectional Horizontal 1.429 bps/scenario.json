@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1336 Quadridirectional Horizontal 1.429 bps",
+ "triggers": [
+  {
+   "x": 3,
+   "y": 2,
+   "z": 8,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 116,
+ "notes": "imported from fmdb FM-1336 (https://youtu.be/38XP_7hGeeM). fmdb 26.3 C engine: v=(-1,0,0) T=14; v=(0,0,-1) T=14; v=(0,0,1) T=14; v=(1,0,0) T=14.",
+ "auto_observers": false
+}

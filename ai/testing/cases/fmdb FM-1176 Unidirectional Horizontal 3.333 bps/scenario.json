@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1176 Unidirectional Horizontal 3.333 bps",
+ "triggers": [
+  {
+   "x": 3,
+   "y": 1,
+   "z": 1,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 100,
+ "notes": "imported from fmdb FM-1176 (https://youtu.be/LSvQJTreuCg). fmdb 26.3 C engine: v=(1,0,0) T=6.",
+ "auto_observers": false
+}

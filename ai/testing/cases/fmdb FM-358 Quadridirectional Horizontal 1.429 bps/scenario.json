@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-358 Quadridirectional Horizontal 1.429 bps",
+ "triggers": [
+  {
+   "x": 4,
+   "y": 2,
+   "z": 6,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 116,
+ "notes": "imported from fmdb FM-358 (https://discord.com/channels/770358260905148416/988255571666952262/1026739146078826516). fmdb 26.3 C engine: v=(-1,0,0) T=14; v=(0,0,-1) T=14; v=(0,0,1) T=14; v=(1,0,0) T=14. Blocks mapped as fmdb does for 26.3: cobblestone -> sandstone.",
+ "auto_observers": false
+}

@@ -140,3 +140,24 @@ piston toDestroy (first live with leaves = POPPED), entities in repeat detection
 - Scenario start files must name every property (`extended=0`, `sticky=0`, `powered=0`): the oracle fills defaults, the C
   driver refuses, and run_scenarios.py then reports "run count C 0".
 - Keep oracle batches small and niced (`nice -n 19`, one JVM, <= 200 runs): the user's PC lags otherwise.
+
+## 15. Beta 1.7.3 (MCB1.7.3/Core_rails, 2026-12-19)
+- **No server jar**: Beta singleplayer ran `World` inside the client. Use the client jar remapped to MCP names (RetroMCP b1.7 mappings, `Remap.java`);
+  the headless oracle needs only a `World` subclass with a stub `ISaveHandler` and an in-memory `IChunkProvider` (chunks `new Chunk(w, new byte[32768], x, z)`);
+  Block / Item static init works without LWJGL. The folder is `MCB1.7.3`, `model.json` version `"b1.7.3"` (`make_engines_page.py` compares case-insensitively and sorts
+  betas below releases); `javarefs.py` takes `_src` = `ai/Other_MC_version/src_b173` (class names are unique under `net/minecraft`).
+- Tick order is the **client's**: `updateEntities()` before `tick()` (entities and tile entities first, then scheduled ticks). There is no block-event queue:
+  `playNoteAt` runs `Block.playBlock` immediately, so pistons move inside `onNeighborBlockChange` (use the per-Block-instance `field_31048_b` flag exactly).
+- `Chunk.setBlockID` keeps the old metadata during `onBlockRemoval` and runs `onBlockAdded` with the local id even if a nested change replaced the cell: a rail written
+  over a lever whose removal pops it ends in a Java `NullPointerException` (`RailLogic.<init>`): report 253, and let the checker require the match.
+- The decompile loses some synthetic helpers (`BlockRail.isPoweredBlockRail`, `this.rail`): read the stack trace (`WSIM_TRACE=1`) and the bytecode semantics, not the
+  decompiled call. Method names are partly unmapped (`func_31043_h`, `field_31048_b`): keep the MCP-style names in comments.
+- The tool-output compressor elides repeated text: when comparing traces use `cmp` / md5 and small python summaries, never eyeball long diffs.
+- Beta minecarts: no speed cap, `MathHelper.sqrt_double` returns a float, cart-cart push uses `prevPosX` by mistake, furnace fuel draws `Entity.rand` (seed it in both
+  oracle and C: the 48-bit LCG is 5 lines). 125-cell sponge notification means pistons 3 blocks away update.
+- Java 8 `Math.atan2` is fdlibm (`StrictMath`), not libm: port e_atan2.c / s_atan.c and test it alone against the JVM on ~400k inputs (special
+  values too). Swapping in libm `atan2` gave no difference in 300 oracle runs, so only the direct test proves the port.
+- Boats without water still have real behaviour (gravity, break rule, yaw steps, solid box). A mutation that removes one of two identical box
+  additions cannot be detected: check that a mutation changes semantics before counting it as a "survivor".
+- Workflow that worked: oracle first, smoke trace, then the C engine in one pass from the source with `@ref` comments; the random generators found every bug
+  within the first 100 scenarios; add a `lines` generator (long rail lines with powered rails, slopes and obstacles) for entity code.

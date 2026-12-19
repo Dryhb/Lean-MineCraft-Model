@@ -25,11 +25,14 @@ def load(path):
     for p in m['entry_points']:
         if 'name' not in p or 'description' not in p: fail(path, f'entry point {p!r} needs name and description')
     vdir = os.path.basename(os.path.dirname(os.path.dirname(path)))
-    if vdir != 'MC' + m['version']: fail(path, f"version {m['version']!r} does not match folder {vdir}")
+    if vdir.lower() != 'mc' + m['version'].lower():   # beta versions: folder MCB1.7.3, version "b1.7.3"
+        fail(path, f"version {m['version']!r} does not match folder {vdir}")
     return m
 
 def vkey(v):
-    return [int(x) if x.isdigit() else x for x in v[2:].split('.')]
+    # MC1.8 < MC1.12 < MC26.3 numerically; beta folders (MCB1.7.3) sort below every release
+    beta = v[2:3] in ('B', 'b')
+    return (0 if beta else 1, [int(x) if x.isdigit() else 0 for x in v[3 if beta else 2:].split('.')])
 
 versions = sorted((d for d in os.listdir(ENG) if d.startswith('MC') and os.path.isdir(os.path.join(ENG, d))),
                   key=vkey, reverse=True)

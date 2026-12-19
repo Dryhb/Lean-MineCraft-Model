@@ -1,0 +1,6 @@
+# the lever (pulse) is removed after tick 1: the piston extended in tick 0 (event executed immediately) and retracts in tick 1 while the pushed stones are still moving (beta quirk: head cell cleared at once)
+0 B 0 61 0 piston 13
+1 B 0 61 0 piston_extension 5 | piston piston meta=5 dir=5 ext=0 head=1
+2 B 2 61 0 piston_extension 0 | piston stone meta=0 dir=5 ext=1 head=0 prog=3f800000
+4 B 0 61 0 piston 5
+!4 L 

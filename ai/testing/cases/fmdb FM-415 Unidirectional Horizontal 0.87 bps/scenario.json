@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-415 Unidirectional Horizontal 0.87 bps",
+ "triggers": [
+  {
+   "x": 2,
+   "y": 1,
+   "z": 0,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 152,
+ "notes": "imported from fmdb FM-415 (no source url). fmdb 26.3 C engine: v=(0,0,-1) T=23.",
+ "auto_observers": false
+}

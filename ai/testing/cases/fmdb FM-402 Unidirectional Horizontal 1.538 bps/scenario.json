@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-402 Unidirectional Horizontal 1.538 bps",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 0,
+   "z": 2,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 112,
+ "notes": "imported from fmdb FM-402 (no source url). fmdb 26.3 C engine: v=(0,0,-1) T=13.",
+ "auto_observers": false
+}

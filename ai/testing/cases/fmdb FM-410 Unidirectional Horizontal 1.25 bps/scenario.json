@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-410 Unidirectional Horizontal 1.25 bps",
+ "triggers": [
+  {
+   "x": -1,
+   "y": 0,
+   "z": 2,
+   "kind": "pulse"
+  }
+ ],
+ "max_ticks": 124,
+ "notes": "imported from fmdb FM-410 (no source url). fmdb 26.3 C engine: v=(0,0,-1) T=16.",
+ "auto_observers": false
+}

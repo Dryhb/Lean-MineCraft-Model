@@ -159,17 +159,17 @@ class Viewer3D(QMainWindow):
         s.target = None
         if target and os.path.exists(target):   # no end.litematic (case without a target end state): view the trace alone
             import litematic; s.target = normalize({(x, y, z): n + ('[' + ','.join('%s=%s' % kv for kv in sorted(p.items())) + ']' if p else '') for x, y, z, n, p in litematic.read(target)})[0]
-        s.t, s.k = 0, None; s.sel = None; s.path = None; s.tracking = False; s._ready = False; s.first = True
+        s.t, s.k = 0, None; s.sel = None; s.path = None; s.tracking = False; s._ready = False; s.first = True; s.overlay = True; s.cam = None
         s.setWindowTitle('UM 3D viewer - ' + title)
         s.web = QWebEngineView(); s.bridge = _Bridge(); s.chan = QWebChannel(); s.chan.registerObject('bridge', s.bridge)
         s.web.page().setWebChannel(s.chan); s.bridge.ready.connect(s._on_ready); s.bridge.click.connect(s.on_click)
         s.bridge.wheeled.connect(s.on_wheel); s.bridge.pan.connect(lambda: (s.follow.setChecked(False), setattr(s, 'tracking', False)))
         w = QWidget(); s.setCentralWidget(w); v = QVBoxLayout(w); v.setContentsMargins(2, 2, 2, 2)
-        s.bar = QHBoxLayout(); v.addLayout(s.bar)
+        s.bar = QHBoxLayout(); v.addLayout(s.bar); s.navs = []   # navs: tick/action buttons (embed(controls='ticks'))
         for t, tip, c in (('|<', 'start (tick 0, before the trigger)', lambda: s.go(0, 0)), ('<< tick', 'previous tick (Left)', lambda: s.tick(-1)),
                           ('< action', 'previous action (Shift+Left)', lambda: s.action(-1)), ('action >', 'next action (Shift+Right)', lambda: s.action(1)),
                           ('tick >>', 'next tick (Right)', lambda: s.tick(1)), ('Play', 'play/pause ticks', s.play)):
-            b = QPushButton(t); b.setToolTip(tip); b.clicked.connect(c); s.bar.addWidget(b)
+            b = QPushButton(t); b.setToolTip(tip); b.clicked.connect(c); s.bar.addWidget(b); s.navs.append(b)
         s.tps = QDoubleSpinBox(); s.tps.setRange(0.1, 1000); s.tps.setDecimals(1); s.tps.setSuffix(' tps'); s.tps.setValue(4.0); s.tps.setToolTip('play speed: ticks per second (current default = old 250 ms timer)')
         s.tpsmax = QCheckBox('max'); s.tpsmax.setToolTip('play as fast as possible (timer interval 0)'); s.bar.addWidget(s.tps); s.bar.addWidget(s.tpsmax)
         s.lab = QLabel(); s.lab.setTextInteractionFlags(Qt.TextSelectableByMouse); s.bar.addWidget(s.lab, 1)
@@ -196,6 +196,17 @@ class Viewer3D(QMainWindow):
         for k, c in (('Left', lambda: s.tick(-1)), ('Right', lambda: s.tick(1)), ('Shift+Left', lambda: s.action(-1)), ('Shift+Right', lambda: s.action(1))):
             QShortcut(QKeySequence(k), s, activated=c)
         s.resize(1150, 800); s.web.load(QUrl.fromLocalFile(os.path.join(HERE, 'page.html')))
+
+    def embed(s, controls='full', overlay=True):
+        """use as a child widget of another window (slides presenter): its own key shortcuts off (the host handles keys).
+        controls: 'none', 'ticks' (tick/action buttons, play, tick label, timeline) or 'full' (whole toolbar + timeline);
+        overlay text only if `overlay`. Call after setParent(host); may be called again to change controls/overlay."""
+        s.setWindowFlags(Qt.Widget)
+        for sc in s.findChildren(QShortcut): sc.setEnabled(False)
+        for i in range(s.bar.count()):
+            w = s.bar.itemAt(i).widget()
+            if w: w.setVisible(controls == 'full' or controls == 'ticks' and (w in s.navs or w is s.lab))
+        s.tl.setVisible(controls != 'none'); s.overlay = overlay; s.show_()
 
     # ---- navigation
     def set_frames(s, frames):
@@ -225,7 +236,17 @@ class Viewer3D(QMainWindow):
     def set_frame(s, i): s.go(i, None)
     def set_highlight(s, p): s.hl = tuple(p) if p else None; s.show_()
 
-    def _on_ready(s): s._ready = True; s.js('setFast(%s)' % ('true' if s.fast.isChecked() else 'false')); s.show_()
+    def _on_ready(s): s._ready = True; s.js('setFast(%s)' % ('true' if s.fast.isChecked() else 'false')); s.show_(); s._apply_cam()
+    def get_camera(s, cb):
+        """cb({'target', 'rot', 'dist', 'follow'}) with the current camera (asynchronous: read from the page)."""
+        def got(r):   # nested JS arrays do not cross runJavaScript: they come back as JSON text
+            if r: t, rot, dist = json.loads(r); cb({'target': t, 'rot': rot, 'dist': dist, 'follow': s.follow.isChecked()})
+        if s._ready: s.web.page().runJavaScript('JSON.stringify(getCamera())', 0, got)
+    def set_camera(s, cam):
+        """restore a get_camera() result (now, or once the page is ready); with follow on, the target keeps following the machine."""
+        s.cam = cam; s.follow.setChecked(bool(cam.get('follow'))); s._apply_cam()
+    def _apply_cam(s):
+        if s.cam: s.js('setCamera(%s)' % json.dumps({'rot': s.cam['rot'], 'dist': s.cam['dist'], 'target': None if s.cam.get('follow') else s.cam['target']}))
     def js(s, code):
         if s._ready: s.web.page().runJavaScript(code)
 
@@ -257,7 +278,7 @@ class Viewer3D(QMainWindow):
                                                   '   phase: ' + s.sc.phase(s.t, k) if s.sc.phase(s.t, k) else '')
         txt = head + ('\nlast: ' + describe(last) if last else '') + (('\ntrigger: %d %d %d' % s.hl) if s.hl and s.trig.isChecked() else '') + dl
         txt += ('\nselected: %d %d %d  %s' % (*sp, w.get(sp, 'air')) if sp else '') + ('   [tracking]' if s.tracking else '') + ('   [follow]' if s.follow.isChecked() else '')
-        s.js('setText(%s)' % json.dumps(txt)); s.lab.setText(head); s.tl.set(s.sc.n, s.t); s.update_side()
+        s.js('setText(%s)' % json.dumps(txt if s.overlay else '')); s.lab.setText(head); s.tl.set(s.sc.n, s.t); s.update_side()
 
     # ---- selection, side panel
     def selpos(s):

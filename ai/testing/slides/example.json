@@ -1,0 +1,231 @@
+{
+ "version": 1,
+ "slides": [
+  {
+   "background": "#101820",
+   "items": [
+    {
+     "id": "bea159f445cd43e5a006ab292b6d8a8a",
+     "type": "text",
+     "x": 160,
+     "y": 380,
+     "step": 0,
+     "w": 1600,
+     "h": 200,
+     "text": "# Ultimate_Model\nA Lean model of Minecraft pistons, and a brute-force search",
+     "size": 56,
+     "color": "#f0f0f0",
+     "align": "center",
+     "font": ""
+    },
+    {
+     "id": "e51cfffac15942e0bbe2c9a3601bed5b",
+     "type": "arrow",
+     "x": 700,
+     "y": 760,
+     "step": 1,
+     "w": 520,
+     "h": 0,
+     "stroke": "#e8a33d",
+     "width": 8
+    },
+    {
+     "id": "9490cd661af845ff9ea42705c52ba11b",
+     "type": "rect",
+     "x": 200,
+     "y": 700,
+     "step": 1,
+     "w": 400,
+     "h": 120,
+     "fill": "#4a90d9",
+     "stroke": "#1d4f8a",
+     "width": 4,
+     "radius": 12
+    },
+    {
+     "id": "06fab28c14044edab83b8e9c98d4afb7",
+     "type": "ellipse",
+     "x": 1300,
+     "y": 690,
+     "step": 1,
+     "w": 140,
+     "h": 140,
+     "fill": "#e8a33d",
+     "stroke": "#8a5a12",
+     "width": 4
+    }
+   ]
+  },
+  {
+   "background": "#ffffff",
+   "items": [
+    {
+     "id": "d40a5ad5c7bf430ab1069ad680475e5b",
+     "type": "text",
+     "x": 80,
+     "y": 40,
+     "step": 0,
+     "w": 1700,
+     "h": 100,
+     "text": "## Part 1: the Lean model",
+     "size": 48,
+     "color": "#202020",
+     "align": "left",
+     "font": ""
+    },
+    {
+     "id": "c7b35fce3f5b4107807d3374dc3690ed",
+     "type": "code",
+     "x": 80,
+     "y": 160,
+     "step": 0,
+     "w": 1760,
+     "h": 420,
+     "lang": "lean",
+     "code": "/-- MAIN THEOREM (Myren, push limit 12, no 0-tick): every valid non-empty flying machine with period T\n    and displacement v satisfies 13·|v|₁ ≤ 4·T, i.e. speed ≤ 4/13 blocks/gt = 80/13 b/s. -/\ntheorem speed_bound : SpeedBoundI Inv'' := speed_bound_of mvPhases mvEvent",
+     "header": "Final.lean",
+     "ref": "ai/lean/UM/Speed/Final.lean:34-36",
+     "size": 26,
+     "theme": "one-dark",
+     "linenos": true,
+     "start": 34,
+     "fit": true
+    },
+    {
+     "id": "bfade5e557c8457c9113c9c291a5f537",
+     "type": "latex",
+     "x": 460,
+     "y": 640,
+     "step": 1,
+     "w": 1000,
+     "h": 200,
+     "tex": "13\\,|v|_1 \\leq 4\\,T \\quad\\Rightarrow\\quad \\mathrm{speed} \\leq \\frac{80}{13}\\ \\mathrm{b/s}",
+     "color": "#202020",
+     "usetex": false,
+     "align": "center"
+    },
+    {
+     "id": "ccc643bfdf574682a9817e80f14a1ab0",
+     "type": "latex",
+     "x": 460,
+     "y": 860,
+     "step": 2,
+     "w": 1000,
+     "h": 160,
+     "tex": "\\begin{aligned} a &= b \\\\ c &= d \\end{aligned}",
+     "color": "#202020",
+     "usetex": true,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "background": "#f4f4f4",
+   "items": [
+    {
+     "id": "d5f99fc81b404d82982fa038239654f1",
+     "type": "code",
+     "x": 40,
+     "y": 40,
+     "step": 0,
+     "w": 900,
+     "h": 480,
+     "lang": "c",
+     "code": "/* umflat.c: UNTRUSTED speed prototype. A line-by-line C transcription of the Lean model\n   (ai/lean/UM/{Basic,Block,State,Resolver,HashOrder,Engine,Tick}.lean) plus the pin-hole driver of\n   ai/lean/UM/BruteMain.lean (simulate / keep / unrank). Flat state: fixed grid, fixed arrays, no allocation per tick.\n   Purpose: measure the speed a flat engine reaches and cross-check outcome bytes against `umbrute`.\n   NOT a proof artefact: results only count once a Lean flat engine is proved equal to UM.serverTick.\n\n   Each function keeps the Lean name and the fuel argument `n` (n = 0 -> outOfFuel). Any `setOos` aborts the\n   attempt with longjmp: the Lean driver returns code 253 at the next loop check, nothing else is observed.\n   Extra code 254 (not in Lean): the prototype's fixed box/arrays overflowed (must never appear in a cross-check).\n\n   usage: umflat series k newmask lmax tmax y0 s1 J lo hi   -> one outcome byte per raw index on stdout (binary)\n          umflat series k newmask lmax tmax y0 s1 B seed n  -> time n random unpruned attempts                    */\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <setjmp.h>\n#include <time.h>\n\n/* ------------------------------------------------------------------ Basic */\nenum { D_DOWN, D_UP, D_NORTH, D_SOUTH, D_WEST, D_EAST };\n\nstatic const int AXIS[6] = {1, 1, 2, 2, 0, 0};                 /* x=0 y=1 z=2 */\nstatic const uint8_t UPDATE_ORDER[6] = {D_WEST, D_EAST, D_DOWN, D_UP, D_NORTH, D_SOUTH};\nstatic const uint8_t SHAPE_ORDER[6] = {D_WEST, D_EAST, D_NORTH, D_SOUTH, D_DOWN, D_UP};\nstatic inline int opp(int d) { return d ^ 1; }\n\ntypedef struct { int32_t x, y, z; } P3;   /* absolute block position (BlockPos) */\n/* Inside the engine a position is its index in the box grid: x fastest, then z, then y. relative(d, k) = p + k*OFF[d].\n   Safe because every written cell keeps a margin of MG cells to the box faces (checked in cmut, else code 254) and the",
+     "header": "umflat.c",
+     "ref": "",
+     "size": 26,
+     "theme": "monokai",
+     "linenos": false,
+     "start": 1,
+     "fit": true
+    },
+    {
+     "id": "b1be97ba9e7140478674bb846eee88e9",
+     "type": "code",
+     "x": 980,
+     "y": 40,
+     "step": 0,
+     "w": 900,
+     "h": 480,
+     "lang": "python",
+     "code": "#!/usr/bin/env python3\n\"\"\"run_case.py <name>: decode litematics, run the umtest binary (call build() first) (auto observer-fire runs + manual pokes), write result.json, trace.json.\"\"\"\nimport sys, os, json, re, subprocess, time\nHERE = os.path.dirname(os.path.abspath(__file__))\nsys.path.insert(0, os.path.join(HERE, 'tools'))\nimport decode, litematic, speed\n\nLEAN = os.path.join(HERE, '..', 'lean')\nBIN = os.path.join(LEAN, '.lake', 'build', 'bin', 'umtest')\n\ndef build():\n    \"\"\"`lake build umtest` once; run() then calls the binary directly (safe to run many cases in parallel).\"\"\"\n    p = subprocess.run(['lake', 'build', 'umtest'], cwd=LEAN, capture_output=True, text=True)\n    if p.returncode: raise RuntimeError('lake build failed:\\n' + (p.stdout + p.stderr)[-2000:])\n\ndef shift(sc, sb):\n    \"\"\"Lean coords = start-schematic coords + shift; optional scenario \"origin\": [x,y,z] = world coords of start's min corner\n    (hash order depends on them).\"\"\"\n    if sc.get('origin') and sb: return tuple(sc['origin'][i] - min(b[i] for b in sb) for i in range(3))\n    return (0, 0, 0)\n\ndef find_trigger(d, sc, sb):\n    \"\"\"no end schematic and no trigger: the watcher's search picks the trigger giving the shortest non-zero period and stores it in scenario.json.\"\"\"\n    import watcher\n    r = watcher.search({(b[0], b[1], b[2]): (b[3], b[4]) for b in sb}, budget=15)\n    if not r['best']: return sc\n    k, x, y, z = r['best'][0]; sc = dict(sc, triggers=[{'x': x, 'y': y, 'z': z, 'kind': k} if k in ('fire', 'update') else {'x': x, 'y': y, 'z': z, 'block': k}], auto_observers=False)\n    json.dump(sc, open(os.path.join(d, 'scenario.json'), 'w'), indent=1); return sc\n\ndef period_verdict(d, res):",
+     "header": "",
+     "ref": "",
+     "size": 26,
+     "theme": "friendly",
+     "linenos": false,
+     "start": 1,
+     "fit": true
+    },
+    {
+     "id": "a1c8061f059d43ca8396a57f701fa0a3",
+     "type": "code",
+     "x": 40,
+     "y": 560,
+     "step": 0,
+     "w": 900,
+     "h": 480,
+     "lang": "java",
+     "code": "// DumpBoxes: C header with the exact collision boxes (addCollisionBoxToList at the origin, isActualState = true, big query box)\n// of every state of the model's block set (moving piston excluded: its boxes come from the tile entity), and MathHelper's\n// SIN_TABLE / ASINE_TAB / COS_TAB as raw bits. Usage: run.sh DumpBoxes > ../c/engine/boxes12.h\nimport java.util.*; import java.lang.reflect.*;\nimport net.minecraft.block.*; import net.minecraft.block.state.IBlockState; import net.minecraft.init.*;\nimport net.minecraft.util.math.*;\npublic class DumpBoxes {\n  static String h(double d) { return \"0x\" + Long.toHexString(Double.doubleToRawLongBits(d)) + \"ULL\"; }\n  public static void main(String[] a) throws Exception {\n    java.io.PrintStream o = System.out; Bootstrap.register(); System.setOut(o);\n    WSim.W = WSim.newWorld();\n    AxisAlignedBB big = new AxisAlignedBB(-8, -8, -8, 8, 8, 8);\n    o.println(\"/* GENERATED by oracle/DumpBoxes.java from the vanilla 1.12.2 jar: collision boxes per state (at the origin) and MathHelper tables. */\");\n    o.println(\"typedef struct { const char *st; int n; unsigned long long b[4][6]; } BoxRow;\");\n    o.println(\"static const BoxRow BOXROWS[] = {\");\n    int rows = 0;\n    for (String n : DumpProps.SET) { if (n.equals(\"piston_extension\")) continue; Block b = Block.getBlockFromName(n);\n      for (IBlockState s : b.getBlockState().getValidStates()) {\n        String ss = WSim.stateStr(s);\n        if (n.equals(\"sandstone\") && !ss.contains(\"type=sandstone\")) continue;\n        if (ss.contains(\"variant=\") && !(ss.contains(\"variant=oak\") || ss.contains(\"variant=cobblestone\") || ss.contains(\"variant=sand \"))\n            && !ss.endsWith(\"variant=sand\")) continue;\n        if (n.equals(\"anvil\") && !ss.contains(\"damage=0\")) continue;\n        List<AxisAlignedBB> l = new ArrayList<>();\n        s.addCollisionBoxToList(WSim.W, BlockPos.ORIGIN, big, l, null, true);\n        StringBuilder r = new StringBuilder(\"{\\\"\" + ss + \"\\\",\" + l.size() + \",{\");\n        for (AxisAlignedBB x : l) r.append(\"{\" + h(x.minX) + \",\" + h(x.minY) + \",\" + h(x.minZ) + \",\" + h(x.maxX) + \",\" + h(x.maxY) + \",\" + h(x.maxZ) + \"},\");\n        o.println(r + \"}},\"); rows++;\n      } }\n    o.println(\"};\\n#define NBOXROWS \" + rows);",
+     "header": "DumpBoxes.java",
+     "ref": "",
+     "size": 26,
+     "theme": "one-dark",
+     "linenos": false,
+     "start": 1,
+     "fit": true
+    },
+    {
+     "id": "3c983ed8aa2b48959a265d896e637b18",
+     "type": "text",
+     "x": 980,
+     "y": 600,
+     "step": 0,
+     "w": 860,
+     "h": 400,
+     "text": "Drop a screenshot here (drag an image file onto the canvas).",
+     "size": 40,
+     "color": "#606060",
+     "align": "left",
+     "font": ""
+    }
+   ]
+  },
+  {
+   "background": "#202028",
+   "items": [
+    {
+     "id": "80198c629b0d48249004c29e4f83eee4",
+     "type": "text",
+     "x": 80,
+     "y": 40,
+     "step": 0,
+     "w": 1700,
+     "h": 100,
+     "text": "## Part 2: brute force",
+     "size": 48,
+     "color": "#ffffff",
+     "align": "left",
+     "font": ""
+    },
+    {
+     "id": "8f90583c060444ee8d91942b4dbe4637",
+     "type": "view3d",
+     "x": 160,
+     "y": 180,
+     "step": 0,
+     "w": 1600,
+     "h": 840,
+     "path": "../cases/1/trace.json",
+     "tick": 0,
+     "autoplay": true,
+     "tps": 4.0,
+     "controls": "ticks",
+     "overlay": false,
+     "fast": false
+    }
+   ]
+  }
+ ]
+}

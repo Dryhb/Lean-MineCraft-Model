@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-453 Unidirectional Vertical 0.667 bps",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 5,
+   "z": 0,
+   "kind": "fire"
+  }
+ ],
+ "max_ticks": 180,
+ "notes": "imported from fmdb FM-453 (https://youtu.be/EU_4QeRMyUQ). fmdb 26.3 C engine: v=(0,1,0) T=30.",
+ "auto_observers": false
+}

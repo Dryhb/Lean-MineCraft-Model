@@ -50,6 +50,7 @@ Install once: `python3 -m venv testing/.venv && testing/.venv/bin/pip install py
 - Textured 3D viewer `render3d/view3d.py` (deepslate WebGL in QtWebEngine, as vscode-nbt; assets via `render3d/fetch_assets.py`, Mojang assets local use only):
   slider/play for traces, click a block -> `blockClicked(x,y,z,state)` (Trigger dialog: click selects that block). Falls back to matplotlib `viewer.py`.
   Known: trigger outline not visible yet, moving_piston invisible.
+- Slides for the project video (code, LaTeX, images, live 3D views): `start_slides.sh`, see `slides/README.md`.
 - `testing/.venv/bin/python testing/gui.py`: case table (verdict colours, live refresh), Add test, Add test batch
   (pick `<n>s.litematic` + `<n>e.litematic` files; popup shows pairs/unpaired, name prefix, max ticks, run-after; cases `<prefix><n>`),
   Remove (confirm, deletes folder; Del), Rename (folder + scenario.json; F2), Run selected (F5)/all (QThread), Statistics,

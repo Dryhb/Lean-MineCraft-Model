@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1350 Unidirectional Vertical 2.222 bps",
+ "triggers": [
+  {
+   "x": 0,
+   "y": 3,
+   "z": 0,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 100,
+ "notes": "imported from fmdb FM-1350 (https://youtu.be/lzY6wiXc314). fmdb 26.3 C engine: v=(0,1,0) T=9.",
+ "auto_observers": false
+}

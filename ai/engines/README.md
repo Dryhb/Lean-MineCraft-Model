@@ -7,7 +7,7 @@ Layout:
         README.md                      human notes: build, run, validation, limits
         c/                             C sources of the engine + drivers
 
-- `<version>`: `MC` + game version (`MC26.3`, `MC1.12`, `MC1.8`). A version folder without model folders
+- `<version>`: `MC` + game version (`MC26.3`, `MC1.12`, `MC1.8`; betas `MCB1.7.3` with version string `"b1.7.3"`). A version folder without model folders
   (only a README.md) is shown as "planned" on the catalogue page.
 - `<model>`: one set of simulated game features (e.g. pistons/slime only vs. with rails/minecarts). Different
   feature sets of the same version are different models; a model built from another sets `derived_from`.

@@ -1,0 +1,14 @@
+{
+ "triggers": [
+  {
+   "x": 4,
+   "y": 3,
+   "z": 0,
+   "block": "redstone_block"
+  }
+ ],
+ "notes": "",
+ "name": "47",
+ "max_ticks": 20,
+ "auto_observers": false
+}

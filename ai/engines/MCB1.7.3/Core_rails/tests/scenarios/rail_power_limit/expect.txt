@@ -1,0 +1,5 @@
+# powered rail power travels at most 8 rails beyond the first powered one (BlockRail.func_27044_a depth limit)
+0 B 0 61 0 powered_rail 9
+0 B 8 61 0 powered_rail 9
+0 B 9 61 0 powered_rail 1
+0 B 15 61 0 powered_rail 1

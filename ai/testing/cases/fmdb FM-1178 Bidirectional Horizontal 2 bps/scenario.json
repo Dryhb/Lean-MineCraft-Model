@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-1178 Bidirectional Horizontal 2 bps",
+ "triggers": [
+  {
+   "x": 2,
+   "y": 0,
+   "z": 2,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 100,
+ "notes": "imported from fmdb FM-1178 (https://youtu.be/j2ROeFIQlng). fmdb 26.3 C engine: v=(0,0,-1) T=10; v=(0,0,1) T=10.",
+ "auto_observers": false
+}

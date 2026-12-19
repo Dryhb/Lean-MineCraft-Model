@@ -1,0 +1,14 @@
+{
+ "name": "fmdb FM-987 Unidirectional Horizontal 5 bps",
+ "triggers": [
+  {
+   "x": 1,
+   "y": 1,
+   "z": 0,
+   "kind": "update"
+  }
+ ],
+ "max_ticks": 108,
+ "notes": "imported from fmdb FM-987 (https://discord.com/channels/770358260905148416/808761783677616219/1246716522857103407). fmdb 26.3 C engine: v=(0,0,3) T=12. Blocks mapped as fmdb does for 26.3: orange_glazed_terracotta -> cyan_glazed_terracotta.",
+ "auto_observers": false
+}
