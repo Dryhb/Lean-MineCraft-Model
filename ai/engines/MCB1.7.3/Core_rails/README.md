@@ -1,0 +1,54 @@
+# MCB1.7.3 / Core_rails
+
+C engine for **Minecraft Beta 1.7.3** (started and completed 2026-12-19): pistons, sticky pistons, rails, powered rails, detector rails,
+minecarts (empty, chest, furnace), fences, glass, soul sand, sponge, trapdoors, stone slabs, wooden stairs, glowstone, stone, and a lever as the
+only power source. Status: working: bit-exact against the real Beta 1.7.3 code on generated scenarios (headless `World`, not a live client). [P']
+
+Source and ground truth:
+- Beta had **no server jar**: singleplayer ran the whole `World` inside the client. Source = the client jar `ai/Other_MC_version/client_b1_7_3.jar`
+  (sha1 43db9b49...), remapped to MCP names (RetroMCP b1.7 mappings) as `mcp_map_b173/client_mcp.jar`, decompiled to
+  `ai/Other_MC_version/src_b173/net/minecraft/src` (git-ignored). Every `[Class:lines]` ref is checked there (`javarefs.py`: 0 unmapped, 0 unresolved).
+- Ground truth: the real classes run headless by `oracle/WSim.java` (a `World` subclass with an in-memory chunk provider). See `oracle/README_oracle.md`.
+
+## Blocks (19 ids)
+air, stone (1), sponge (19), glass (20), powered_rail (27), detector_rail (28), sticky_piston (29), piston (33), piston_head (34),
+piston_extension (36, only produced by pistons), double_stone_slab (43), stone_slab (44, meta 0 = stone), wooden_stairs (53), rail (66), lever (69),
+fence (85), soul_sand (88), glowstone (89), trapdoor (96). Metadata uses the Beta 4-bit values (`meta=N`).
+Entities: `minecart`, `chest_minecart`, `furnace_minecart` (`EntityMinecart` types 0, 1, 2).
+**Not in Beta 1.7.3**: the **activator rail** (added in 1.5): dropped. The **lever** is an addition to the requested list: the only way to get power
+(no redstone dust / torches / blocks in the set); it is the `pulse` trigger block.
+
+## Input syntax (same trace format as `MC1.8/Core_tnt`)
+`umcases start.txt trigger.txt maxTicks` (`sh c/build.sh` builds `c/umcases`).
+- start.txt: `x y z <block> [meta=N]` (placed silently, no updates, first line wins; `piston_extension` cannot be placed) and
+  `entity <minecart|chest_minecart|furnace_minecart> x y z mx my mz [fuel=N pushx=D pushz=D seed=N]`. Keep `y` within 1..126.
+- trigger.txt (run before the tick-0 dump): `poke x y z <block> [meta=N]` (`setBlockAndMetadataWithNotify`), `pulse x y z [meta=N]` (a **lever** with bit 8
+  set, default `meta=5`, removed with `setBlockWithNotify(0)` after tick 1: the Beta short pulse), `use x y z` (`blockActivated`: lever / trapdoor),
+  `update x y z` (`onNeighborBlockChange` from air), `noauto`.
+- Trace per tick: `T t`; `B x y z name meta [| piston <stored> meta= dir= ext= head= prog=<float bits> last=<float bits> [noworld] [inv]]` (box = coordinates
+  +-16, sorted y, z, x); `L` tile entities in `loadedTileEntityList` order; `K` scheduled ticks in set order; `E kind px py pz mx my mz` (doubles as raw hex
+  bits) `onGround fallDistanceBits [| fuel= push=]`.
+
+## Layout
+- `c/engine/bengine.h`: block engine (world setters, recursive neighbour updates, power, scheduled ticks, tile entities, pistons, rails / `RailLogic`,
+  other blocks, `clientTick`). `c/engine/bent.h`: AABB collision, `Entity.moveEntity`, minecart, piston entity push, entity phase, entity lines.
+  `c/drv_cases.c`: driver. `java_refs_map.json` / `java_refs.json`: every C function linked to Java lines (89) or documented C-only (23).
+- `tests/wsim_check.py` (`random|rails|carts|lines N SEED [ticks]`), `tests/run_scenarios.py` + `tests/scenarios/*` (8 named scenarios with expectations:
+  `qc`, `short_pulse`, `rail_power_limit`, `detector_cart`, `furnace_push`, `double_slab`, `trapdoor_power`, `sponge_removal`).
+- `SPEC.md`: code-reading notes with refs and the **1.8.9 vs b1.7.3** table.
+
+## Validation (2026-12-19) [P']
+Both sides print the same trace and the traces must be byte-identical; see `model.json` `validation` for the counts and the mutation checks.
+
+## Out of scope (-> `ABORT 253`) and assumptions
+- 253: `RailLogic` constructed on a cell that is no longer a rail (Java `NullPointerException`, e.g. a rail written over a lever whose removal pops it); tile entity
+  access with `y` outside 0..127; a tile entity without world in `updateEntity`; update recursion deeper than 1500. 254: fixed box (96^3, margin 6) / capacity overflow.
+- [H] Item drops are ignored (the oracle drops `EntityItem`s); `World.rand` is a zero source (nothing in the block set draws from it); minecart yaw / pitch
+  never feed back into the physics and are not in the trace; minecart `Entity.rand` is a per-cart seeded `java.util.Random` (`seed=`), exact LCG; no players,
+  mobs, fluids, random block ticks, lighting; all chunks exist; entities always tick; no `y` below 0 / above 127 for blocks.
+- No power sources except the lever and the detector rail; no redstone dust, torches, repeaters, buttons, plates, TNT, sand.
+
+## Main differences vs 1.8.9 (details: SPEC.md)
+No block-event queue (pistons act inside the neighbour update, so a 1-tick pulse changes what is dropped); different tick order (entities, then block ticks);
+linear 13-cell piston scan with raw moving-block writes, `func_31041_f` quasi-connectivity (y+2, sideways at y+1); no slime, no activator rail;
+`Chunk.setBlockID` keeps old metadata during `onBlockRemoval`; sponge removal notifies 5x5x5 cells; minecart without speed cap, bugged cart-cart push.

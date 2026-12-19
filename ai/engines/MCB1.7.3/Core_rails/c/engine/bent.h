@@ -1,0 +1,374 @@
+/* bent.h: entities of MCB1.7.3/Core_rails, transcribed from b1.7.3 (refs = lines of ai/Other_MC_version/src_b173/net/minecraft/src):
+   AxisAlignedBB [AxisAlignedBB:1-227], World.getCollidingBoundingBoxes [World:878-916], getEntitiesWithinAABB* [World:1899-1933],
+   Entity.moveEntity [Entity:253-497], EntityMinecart.onUpdate [EntityMinecart:185-513] (+ func_514_g / applyEntityCollision),
+   TileEntityPiston.func_31010_a [TileEntityPiston:74-98], World.updateEntities entity part [World:1094-1146, 1198-1261], chunk entity lists
+   [Chunk:350-389, 476-497]. The only entity in this model is EntityMinecart (types 0 empty, 1 chest, 2 furnace); EntityItem drops are
+   ignored [H] (the oracle drops them in World.entityJoinedWorld). Rotation (yaw / pitch) never feeds back into the physics: not modelled.
+   Random: Entity.rand of a minecart is a java.util.Random; only the furnace cart draws (nextInt(4)): implemented with the exact LCG, seeded from
+   the start file (the oracle seeds the same way). */
+#define F32(x) ((double)(x##f))
+/* @ref Java: [MathHelper:27-30] (no Lean model: linked directly) */
+static inline int mhFloor(double v) { int i = (int)v; return v < (double)i ? i - 1 : i; }
+/* @ref Java: [MathHelper:18-20] (no Lean model: linked directly) */
+static inline double mhSqrtD(double v) { return (double)(float)sqrt(v); }
+/* java.util.Random LCG (48 bit) */
+/* @ref C-only [H]: java.util.Random seed scrambling */
+static inline int64_t jrSeed(int64_t seed) { return (seed ^ 0x5DEECE66DLL) & ((1LL << 48) - 1); }
+/* @ref C-only [H]: java.util.Random.next(bits) */
+static inline int jrNext(int64_t *st, int bits) { *st = (*st * 0x5DEECE66DLL + 0xBLL) & ((1LL << 48) - 1); return (int)(int32_t)(uint32_t)(*st >> (48 - bits)); }
+/* @ref C-only [H]: Random.nextInt(4) (bound is a power of two) */
+static inline int jrNextInt4(int64_t *st) { return (int)((4 * (int64_t)jrNext(st, 31)) >> 31); }
+
+/* ------------------------------------------------------------------ AxisAlignedBB */
+/* @ref Java: [AxisAlignedBB:56-88] (no Lean model: linked directly) */
+static inline AABB bbExpandCoord(AABB b, double x, double y, double z) {   /* addCoord [AxisAlignedBB:56-88] */
+  double d[3] = {x, y, z};
+  for (int a = 0; a < 3; a++) { if (d[a] < 0.0) b.lo[a] += d[a]; if (d[a] > 0.0) b.hi[a] += d[a]; }
+  return b;
+}
+/* @ref Java: [AxisAlignedBB:90-98] (no Lean model: linked directly) */
+static inline AABB bbGrow(AABB b, double x, double y, double z) { return bbMk(b.lo[0] - x, b.lo[1] - y, b.lo[2] - z, b.hi[0] + x, b.hi[1] + y, b.hi[2] + z); }   /* expand [90-98] */
+/* calculateX/Y/ZOffset [AxisAlignedBB:104-180]: `t` = the obstacle (this), `o` = the moving box */
+/* @ref Java: [AxisAlignedBB:104-180] (no Lean model: linked directly) */
+static double bbCalc(const AABB *t, const AABB *o, double off, int a) {
+  int b = (a + 1) % 3, c = (a + 2) % 3;
+  if (o->hi[b] <= t->lo[b] || o->lo[b] >= t->hi[b]) return off;
+  if (o->hi[c] <= t->lo[c] || o->lo[c] >= t->hi[c]) return off;
+  if (off > 0.0 && o->hi[a] <= t->lo[a]) { double d = t->lo[a] - o->hi[a]; if (d < off) off = d; }
+  if (off < 0.0 && o->lo[a] >= t->hi[a]) { double d = t->hi[a] - o->lo[a]; if (d > off) off = d; }
+  return off;
+}
+
+/* ------------------------------------------------------------------ chunk entity lists */
+/* @ref Java: [Chunk:350-373] (no Lean model: linked directly) */
+static void chunkAddEntity(St *s, Ent *e) {
+  int k = mhFloor(e->p[1] / 16.0); if (k < 0) k = 0; if (k >= 8) k = 7;
+  e->added = 1; e->cc[0] = mhFloor(e->p[0] / 16.0); e->cc[1] = k; e->cc[2] = mhFloor(e->p[2] / 16.0); e->seq = ++s->entSeq;
+}
+/* @ref C-only [H]: order of the chunk entity lists: chunk x, chunk z, y section, insertion order */
+static int entCmp(const Ent *a, const Ent *b) {
+  if (a->cc[0] != b->cc[0]) return a->cc[0] < b->cc[0] ? -1 : 1;
+  if (a->cc[2] != b->cc[2]) return a->cc[2] < b->cc[2] ? -1 : 1;
+  if (a->cc[1] != b->cc[1]) return a->cc[1] < b->cc[1] ? -1 : 1;
+  return a->seq < b->seq ? -1 : a->seq > b->seq;
+}
+/* World.getEntitiesWithinAABBExcludingEntity [World:1899-1915] / getEntitiesWithinAABB(EntityMinecart) [World:1917-1933]: chunk x, chunk z,
+   section, insertion order; every entity here is a minecart. excl = index or -1 */
+/* @ref Java: [World:1899-1933] (no Lean model: linked directly) */
+static int entQuery(St *s, int excl, AABB q, int *out) {
+  int x0 = mhFloor((q.lo[0] - 2.0) / 16.0), x1 = mhFloor((q.hi[0] + 2.0) / 16.0), z0 = mhFloor((q.lo[2] - 2.0) / 16.0), z1 = mhFloor((q.hi[2] + 2.0) / 16.0);
+  int y0 = mhFloor((q.lo[1] - 2.0) / 16.0), y1 = mhFloor((q.hi[1] + 2.0) / 16.0);
+  if (y0 < 0) y0 = 0;
+  if (y1 >= 8) y1 = 7;
+  int n = 0;
+  for (int i = 0; i < s->nent; i++) {
+    const Ent *e = &s->ents[i];
+    if (!e->added || i == excl || e->cc[0] < x0 || e->cc[0] > x1 || e->cc[2] < z0 || e->cc[2] > z1 || e->cc[1] < y0 || e->cc[1] > y1) continue;
+    if (!bbHits(&e->bb, &q)) continue;
+    int k = n++;
+    while (k > 0 && entCmp(&s->ents[out[k - 1]], e) > 0) { out[k] = out[k - 1]; k--; }
+    out[k] = i;
+  }
+  return n;
+}
+/* @ref Java: [BlockDetectorRail:52-80] (no Lean model: linked directly) */
+static int detectorHasCart(St *s, int x, int y, int z) {
+  AABB q = bbMk((double)((float)x + 0.125f), (double)y, (double)((float)z + 0.125f), (double)((float)(x + 1) - 0.125f), (double)y + 0.25, (double)((float)(z + 1) - 0.125f));
+  int idx[MAXENT]; return entQuery(s, -1, q, idx) > 0;
+}
+/* @ref Java: [World:878-916] (no Lean model: linked directly) */
+static void collisionBoxes(St *s, int ei, AABB q, BoxList *l) {
+  l->n = 0;
+  int x0 = mhFloor(q.lo[0]), x1 = mhFloor(q.hi[0] + 1.0), y0 = mhFloor(q.lo[1]), y1 = mhFloor(q.hi[1] + 1.0), z0 = mhFloor(q.lo[2]), z1 = mhFloor(q.hi[2] + 1.0);
+  for (int x = x0; x < x1; x++) for (int z = z0; z < z1; z++) for (int y = y0 - 1; y < y1; y++) {
+    int id = getId(s, x, y, z);
+    if (id != 0) blockColliding(s, id, x, y, z, &q, l);
+  }
+  int idx[MAXENT]; int n = entQuery(s, ei, bbGrow(q, 0.25, 0.25, 0.25), idx);
+  for (int i = 0; i < n; i++) { const Ent *o = &s->ents[idx[i]]; if (bbHits(&q, &o->bb)) addBox(s, l, o->bb); }   /* EntityMinecart.getCollisionBox returns the other's bb [EntityMinecart:54-56] */
+}
+
+/* ------------------------------------------------------------------ Entity.setPosition / moveEntity */
+/* @ref Java: [Entity:128-135] (no Lean model: linked directly) */
+static void setPosition(Ent *e, double x, double y, double z) {
+  e->p[0] = x; e->p[1] = y; e->p[2] = z;
+  float w2 = e->width / 2.0f, h = e->height;
+  double yy = (y - (double)e->yOffset) + 0.0;                                /* + ySize (0) */
+  e->bb = bbMk(x - (double)w2, yy, z - (double)w2, x + (double)w2, yy + (double)h, z + (double)w2);
+}
+/* @ref Java: [Entity:253-497] (no Lean model: linked directly) */
+static void entMove(St *s, int ei, double x, double y, double z) {
+  Ent *e = &s->ents[ei];
+  double x0 = x, y0 = y, z0 = z;
+  static BoxList L; BoxList *l = &L;
+  collisionBoxes(s, ei, bbExpandCoord(e->bb, x, y, z), l);
+  e = &s->ents[ei];
+  for (int k = 0; k < l->n; k++) y = bbCalc(&l->b[k], &e->bb, y, 1);
+  e->bb.lo[1] += y; e->bb.hi[1] += y;
+  for (int k = 0; k < l->n; k++) x = bbCalc(&l->b[k], &e->bb, x, 0);
+  e->bb.lo[0] += x; e->bb.hi[0] += x;
+  for (int k = 0; k < l->n; k++) z = bbCalc(&l->b[k], &e->bb, z, 2);
+  e->bb.lo[2] += z; e->bb.hi[2] += z;
+  e->p[0] = (e->bb.lo[0] + e->bb.hi[0]) / 2.0;
+  e->p[1] = e->bb.lo[1] + (double)e->yOffset - 0.0;                          /* - ySize (0) */
+  e->p[2] = (e->bb.lo[2] + e->bb.hi[2]) / 2.0;
+  e->onGround = y0 != y && y0 < 0.0;
+  if (e->onGround) { e->fallDistance = 0.0f; }                               /* updateFallState [Entity:504-513]; Entity.fall does nothing without a rider */
+  else if (y < 0.0) e->fallDistance = (float)((double)e->fallDistance - y);
+  if (x0 != x) e->m[0] = 0.0;
+  if (y0 != y) e->m[1] = 0.0;
+  if (z0 != z) e->m[2] = 0.0;
+  /* doBlockCollisions [Entity:461-478]: x, y, z loops */
+  int ax = mhFloor(e->bb.lo[0] + 0.001), ay = mhFloor(e->bb.lo[1] + 0.001), az = mhFloor(e->bb.lo[2] + 0.001);
+  int bx = mhFloor(e->bb.hi[0] - 0.001), by = mhFloor(e->bb.hi[1] - 0.001), bz = mhFloor(e->bb.hi[2] - 0.001);
+  for (int cx = ax; cx <= bx; cx++) for (int cy = ay; cy <= by; cy++) for (int cz = az; cz <= bz; cz++) {
+    int id = getId(s, cx, cy, cz);
+    if (id == B_DRAIL) detectorCollide(s, cx, cy, cz);                       /* [BlockDetectorRail:23-30] */
+    else if (id == B_SOULSAND) { s->ents[ei].m[0] *= 0.4; s->ents[ei].m[2] *= 0.4; }   /* [BlockSoulSand:15-18] */
+  }
+}
+
+/* ------------------------------------------------------------------ minecart */
+static const int MATRIX[10][2][3] = {{{0, 0, -1}, {0, 0, 1}}, {{-1, 0, 0}, {1, 0, 0}}, {{-1, -1, 0}, {1, 0, 0}}, {{-1, 0, 0}, {1, -1, 0}},
+  {{0, 0, -1}, {0, -1, 1}}, {{0, -1, -1}, {0, 0, 1}}, {{0, 0, 1}, {1, 0, 0}}, {{0, 0, 1}, {-1, 0, 0}}, {{0, 0, -1}, {-1, 0, 0}}, {{0, 0, -1}, {1, 0, 0}}};   /* [EntityMinecart:15-26] */
+/* @ref Java: [EntityMinecart:556-615] (no Lean model: linked directly) */
+static int cartRailPos(St *s, double x, double y, double z, double *o) {
+  (void)y;
+  int i = mhFloor(x), j = mhFloor(o[3]), k = mhFloor(z);
+  if (isRailAt(s, i, j - 1, k)) j--;
+  int id = getId(s, i, j, k);
+  if (!isRailId(id)) return 0;
+  int m = getMeta(s, i, j, k);
+  if (id == B_PRAIL || id == B_DRAIL) m &= 7;
+  const int (*a)[3] = MATRIX[m];
+  double d13 = 0.0;
+  double d15 = (double)i + 0.5 + (double)a[0][0] * 0.5, d17 = (double)j + 0.5 + (double)a[0][1] * 0.5, d19 = (double)k + 0.5 + (double)a[0][2] * 0.5;
+  double d21 = (double)i + 0.5 + (double)a[1][0] * 0.5, d23 = (double)j + 0.5 + (double)a[1][1] * 0.5, d25 = (double)k + 0.5 + (double)a[1][2] * 0.5;
+  double d27 = d21 - d15, d29 = (d23 - d17) * 2.0, d31 = d25 - d19;
+  if (d27 == 0.0) { x = (double)i + 0.5; d13 = z - (double)k; }
+  else if (d31 == 0.0) { z = (double)k + 0.5; d13 = x - (double)i; }
+  else { double d33 = x - d15, d35 = z - d19; d13 = (d33 * d27 + d35 * d31) * 2.0; }
+  x = d15 + d27 * d13; double yy = d17 + d29 * d13; z = d19 + d31 * d13;
+  if (d29 < 0.0) yy++;
+  if (d29 > 0.0) yy += 0.5;
+  o[0] = x; o[1] = yy; o[2] = z;
+  return 1;
+}
+/* @ref Java: [EntityMinecart:667-739] (no Lean model: linked directly) */
+static void cartCollide(St *s, int ti, int oi) {
+  Ent *t = &s->ents[ti], *o = &s->ents[oi];
+  double d2 = o->p[0] - t->p[0], d4 = o->p[2] - t->p[2], d6 = d2 * d2 + d4 * d4;
+  if (!(d6 >= (double)1.0E-4f)) return;
+  d6 = mhSqrtD(d6); d2 /= d6; d4 /= d6;
+  double d8 = 1.0 / d6; if (d8 > 1.0) d8 = 1.0;
+  d2 *= d8; d4 *= d8;
+  d2 *= F32(0.1); d4 *= F32(0.1);
+  d2 *= (double)(1.0f - 0.0f); d4 *= (double)(1.0f - 0.0f);                  /* entityCollisionReduction 0 */
+  d2 *= 0.5; d4 *= 0.5;
+  double d10 = o->p[0] - t->p[0], d12 = o->p[2] - t->p[2];
+  double d14 = d10 * o->m[2] + d12 * o->prev[0];                             /* the b1.7.3 bug: prevPosX instead of motionX */
+  d14 *= d14;
+  if (d14 > 5.0) return;
+  double d16 = o->m[0] + t->m[0], d18 = o->m[2] + t->m[2];
+  if (o->type == 2 && t->type != 2) {
+    t->m[0] *= F32(0.2); t->m[2] *= F32(0.2);
+    t->m[0] += o->m[0] - d2; t->m[1] += 0.0; t->m[2] += o->m[2] - d4;
+    o->m[0] *= F32(0.7); o->m[2] *= F32(0.7);
+  } else if (o->type != 2 && t->type == 2) {
+    o->m[0] *= F32(0.2); o->m[2] *= F32(0.2);
+    o->m[0] += t->m[0] + d2; o->m[1] += 0.0; o->m[2] += t->m[2] + d4;
+    t->m[0] *= F32(0.7); t->m[2] *= F32(0.7);
+  } else {
+    d16 /= 2.0; d18 /= 2.0;
+    t->m[0] *= F32(0.2); t->m[2] *= F32(0.2);
+    t->m[0] += d16 - d2; t->m[1] += 0.0; t->m[2] += d18 - d4;
+    o->m[0] *= F32(0.2); o->m[2] *= F32(0.2);
+    o->m[0] += d16 + d2; o->m[1] += 0.0; o->m[2] += d18 + d4;
+  }
+}
+/* @ref Java: [EntityMinecart:185-513] (no Lean model: linked directly) */
+static void cartUpdate(St *s, int ei) {
+  Ent *e = &s->ents[ei];
+  memcpy(e->prev, e->p, sizeof e->prev);
+  e->m[1] -= F32(0.04);
+  int x = mhFloor(e->p[0]), y = mhFloor(e->p[1]), z = mhFloor(e->p[2]);
+  if (isRailAt(s, x, y - 1, z)) y--;
+  const double vmax = 0.4, slope = 0.0078125;
+  int smoke = 0;
+  int id = getId(s, x, y, z);
+  if (isRailId(id)) {
+    double v10[4]; v10[3] = e->p[1]; int h10 = cartRailPos(s, e->p[0], e->p[1], e->p[2], v10);
+    int meta = getMeta(s, x, y, z);
+    e->p[1] = (double)y;
+    int boost = 0, brake = 0;
+    if (id == B_PRAIL) { boost = (meta & 8) != 0; brake = !boost; }
+    if (id == B_PRAIL || id == B_DRAIL) meta &= 7;
+    if (meta >= 2 && meta <= 5) e->p[1] = (double)(y + 1);
+    if (meta == 2) e->m[0] -= slope;
+    if (meta == 3) e->m[0] += slope;
+    if (meta == 4) e->m[2] += slope;
+    if (meta == 5) e->m[2] -= slope;
+    const int (*a)[3] = MATRIX[meta];
+    double d15 = (double)(a[1][0] - a[0][0]), d17 = (double)(a[1][2] - a[0][2]);
+    double d19 = sqrt(d15 * d15 + d17 * d17);
+    double d21 = e->m[0] * d15 + e->m[2] * d17;
+    if (d21 < 0.0) { d15 = -d15; d17 = -d17; }
+    double d23 = sqrt(e->m[0] * e->m[0] + e->m[2] * e->m[2]);
+    e->m[0] = d23 * d15 / d19; e->m[2] = d23 * d17 / d19;
+    if (brake) {
+      double d25 = sqrt(e->m[0] * e->m[0] + e->m[2] * e->m[2]);
+      if (d25 < 0.03) { e->m[0] *= 0.0; e->m[1] *= 0.0; e->m[2] *= 0.0; }
+      else { e->m[0] *= 0.5; e->m[1] *= 0.0; e->m[2] *= 0.5; }
+    }
+    double d57 = 0.0;
+    double d27 = (double)x + 0.5 + (double)a[0][0] * 0.5, d29 = (double)z + 0.5 + (double)a[0][2] * 0.5;
+    double d31 = (double)x + 0.5 + (double)a[1][0] * 0.5, d33 = (double)z + 0.5 + (double)a[1][2] * 0.5;
+    d15 = d31 - d27; d17 = d33 - d29;
+    if (d15 == 0.0) { e->p[0] = (double)x + 0.5; d57 = e->p[2] - (double)z; }
+    else if (d17 == 0.0) { e->p[2] = (double)z + 0.5; d57 = e->p[0] - (double)x; }
+    else { double d35 = e->p[0] - d27, d37 = e->p[2] - d29; d57 = (d35 * d15 + d37 * d17) * 2.0; }
+    e->p[0] = d27 + d15 * d57; e->p[2] = d29 + d17 * d57;
+    setPosition(e, e->p[0], e->p[1] + (double)e->yOffset, e->p[2]);
+    double v59 = e->m[0], v60 = e->m[2];
+    if (v59 < -vmax) v59 = -vmax;
+    if (v59 > vmax) v59 = vmax;
+    if (v60 < -vmax) v60 = -vmax;
+    if (v60 > vmax) v60 = vmax;
+    entMove(s, ei, v59, 0.0, v60);
+    e = &s->ents[ei];
+    if (a[0][1] != 0 && mhFloor(e->p[0]) - x == a[0][0] && mhFloor(e->p[2]) - z == a[0][2]) setPosition(e, e->p[0], e->p[1] + (double)a[0][1], e->p[2]);
+    else if (a[1][1] != 0 && mhFloor(e->p[0]) - x == a[1][0] && mhFloor(e->p[2]) - z == a[1][2]) setPosition(e, e->p[0], e->p[1] + (double)a[1][1], e->p[2]);
+    if (e->type == 2) {
+      double d61 = mhSqrtD(e->pushX * e->pushX + e->pushZ * e->pushZ);
+      if (d61 > 0.01) {
+        smoke = 1; e->pushX /= d61; e->pushZ /= d61;
+        double d41 = 0.04;
+        e->m[0] *= F32(0.8); e->m[1] *= 0.0; e->m[2] *= F32(0.8);
+        e->m[0] = e->m[0] + e->pushX * d41; e->m[2] = e->m[2] + e->pushZ * d41;
+      } else { e->m[0] *= F32(0.9); e->m[1] *= 0.0; e->m[2] *= F32(0.9); }
+    }
+    e->m[0] *= F32(0.96); e->m[1] *= 0.0; e->m[2] *= F32(0.96);
+    double v62[4]; v62[3] = e->p[1]; int h62 = cartRailPos(s, e->p[0], e->p[1], e->p[2], v62);
+    if (h62 && h10) {
+      double d40 = (v10[1] - v62[1]) * 0.05;
+      d23 = sqrt(e->m[0] * e->m[0] + e->m[2] * e->m[2]);
+      if (d23 > 0.0) { e->m[0] = e->m[0] / d23 * (d23 + d40); e->m[2] = e->m[2] / d23 * (d23 + d40); }
+      setPosition(e, e->p[0], v62[1], e->p[2]);
+    }
+    int nx = mhFloor(e->p[0]), nz = mhFloor(e->p[2]);
+    if (nx != x || nz != z) { d23 = sqrt(e->m[0] * e->m[0] + e->m[2] * e->m[2]); e->m[0] = d23 * (double)(nx - x); e->m[2] = d23 * (double)(nz - z); }
+    if (e->type == 2) {
+      double d42 = mhSqrtD(e->pushX * e->pushX + e->pushZ * e->pushZ);
+      if (d42 > 0.01 && e->m[0] * e->m[0] + e->m[2] * e->m[2] > 0.001) {
+        e->pushX /= d42; e->pushZ /= d42;
+        if (e->pushX * e->m[0] + e->pushZ * e->m[2] < 0.0) { e->pushX = 0.0; e->pushZ = 0.0; }
+        else { e->pushX = e->m[0]; e->pushZ = e->m[2]; }
+      }
+    }
+    if (boost) {
+      double d65 = sqrt(e->m[0] * e->m[0] + e->m[2] * e->m[2]);
+      if (d65 > 0.01) { double d44 = 0.06; e->m[0] = e->m[0] + e->m[0] / d65 * d44; e->m[2] = e->m[2] + e->m[2] / d65 * d44; }
+      else if (meta == 1) {
+        if (isNormalCube(s, x - 1, y, z)) e->m[0] = 0.02;
+        else if (isNormalCube(s, x + 1, y, z)) e->m[0] = -0.02;
+      } else if (meta == 0) {
+        if (isNormalCube(s, x, y, z - 1)) e->m[2] = 0.02;
+        else if (isNormalCube(s, x, y, z + 1)) e->m[2] = -0.02;
+      }
+    }
+  } else {
+    if (e->m[0] < -vmax) e->m[0] = -vmax;
+    if (e->m[0] > vmax) e->m[0] = vmax;
+    if (e->m[2] < -vmax) e->m[2] = -vmax;
+    if (e->m[2] > vmax) e->m[2] = vmax;
+    if (e->onGround) { e->m[0] *= 0.5; e->m[1] *= 0.5; e->m[2] *= 0.5; }
+    entMove(s, ei, e->m[0], e->m[1], e->m[2]);
+    e = &s->ents[ei];
+    if (!e->onGround) { e->m[0] *= F32(0.95); e->m[1] *= F32(0.95); e->m[2] *= F32(0.95); }
+  }
+  /* [EntityMinecart:491-499]: every other minecart within expand(0.2F, 0, 0.2F) is pushed by this one */
+  int idx[MAXENT]; int n = entQuery(s, ei, bbGrow(e->bb, F32(0.2), 0.0, F32(0.2)), idx);
+  for (int i = 0; i < n; i++) cartCollide(s, idx[i], ei);
+  e = &s->ents[ei];
+  if (smoke && jrNextInt4(&e->rnd) == 0) {                                   /* [EntityMinecart:505-512] */
+    e->fuel--;
+    if (e->fuel < 0) { e->pushX = 0.0; e->pushZ = 0.0; }
+  }
+}
+
+/* ------------------------------------------------------------------ TileEntityPiston.func_31010_a [TileEntityPiston:74-98] */
+/* @ref Java: [TileEntityPiston:74-98] (no Lean model: linked directly) */
+static void pistonTEPushEntities(St *s, int id, float v1, float v2) {
+  TE *t = &s->tes[id];
+  if (!t->ext) v1 = v1 - 1.0f; else v1 = 1.0f - v1;
+  AABB bb;
+  if (!pistonMovingBox(s, t->sid, t->x, t->y, t->z, v1, t->facing, &bb)) return;
+  int idx[MAXENT]; int n = entQuery(s, -1, bb, idx);
+  if (n == 0) return;
+  int f = t->facing;
+  for (int i = 0; i < n; i++)                                                /* the list is copied first (field_31018_m) */
+    entMove(s, idx[i], (double)(v2 * (float)PX[f]), (double)(v2 * (float)PY[f]), (double)(v2 * (float)PZ[f]));
+}
+
+/* ------------------------------------------------------------------ entity phase [World:1094-1146, 1198-1261] */
+/* @ref Java: [World:1094-1146] (no Lean model: linked directly) */
+static void entUpdatePhase(St *s) {
+  for (int i = 0; i < s->nent; i++) {
+    Ent *e = &s->ents[i];
+    if (!e->dead) {
+      /* updateEntityWithOptionalForce [World:1198-1261]: all chunks exist */
+      if (e->added) cartUpdate(s, i);
+      e = &s->ents[i];
+      if (!(e->p[0] == e->p[0]) || !(e->p[1] == e->p[1]) || !(e->p[2] == e->p[2])) OOSW(s, "NaN position");
+      int i3 = mhFloor(e->p[0] / 16.0), j3 = mhFloor(e->p[1] / 16.0), k3 = mhFloor(e->p[2] / 16.0);
+      if (!e->added || e->cc[0] != i3 || e->cc[1] != j3 || e->cc[2] != k3) chunkAddEntity(s, e);   /* removeEntityAtIndex + addEntity: moves to the end of the list */
+    }
+    if (s->ents[i].dead) { memmove(s->ents + i, s->ents + i + 1, sizeof(Ent) * (size_t)(s->nent - i - 1)); s->nent--; i--; }
+  }
+}
+
+/* ------------------------------------------------------------------ driver hooks: parsing and printing */
+static const char *KIND[3] = {"minecart", "chest_minecart", "furnace_minecart"};
+typedef struct { int type; double p[3], m[3]; int fuel; double pushX, pushZ; long seed; } EntLine;
+static EntLine ELINES[MAXENT]; static int NEL;
+/* @ref C-only [H]: parses `entity ...` start lines (driver) */
+static void entParse(char **tok, int n) {   /* entity <kind> x y z mx my mz [fuel= pushx= pushz= seed=] */
+  if (n < 8 || NEL >= MAXENT) { fprintf(stderr, "bad entity line\n"); exit(2); }
+  EntLine *l = &ELINES[NEL++]; memset(l, 0, sizeof *l); l->type = -1;
+  for (int i = 0; i < 3; i++) if (!strcmp(tok[1], KIND[i])) l->type = i;
+  if (l->type < 0) { fprintf(stderr, "UNSUPPORTED entity %s\n", tok[1]); exit(3); }
+  for (int a = 0; a < 3; a++) { l->p[a] = atof(tok[2 + a]); l->m[a] = atof(tok[5 + a]); }
+  for (int k = 8; k < n; k++) {
+    if (!strncmp(tok[k], "fuel=", 5)) l->fuel = atoi(tok[k] + 5);
+    else if (!strncmp(tok[k], "pushx=", 6)) l->pushX = atof(tok[k] + 6);
+    else if (!strncmp(tok[k], "pushz=", 6)) l->pushZ = atof(tok[k] + 6);
+    else if (!strncmp(tok[k], "seed=", 5)) l->seed = atol(tok[k] + 5);
+  }
+}
+/* @ref Java: [EntityMinecart:37-78] [World:818-840] (no Lean model: linked directly) */
+static void entInit(St *s) {
+  for (int i = 0; i < NEL; i++) {
+    EntLine *l = &ELINES[i];
+    if (s->nent >= MAXENT) OVF(s);
+    Ent *e = &s->ents[s->nent++]; memset(e, 0, sizeof *e);
+    e->type = (uint8_t)l->type; e->width = 0.98f; e->height = 0.7f; e->yOffset = e->height / 2.0f;
+    setPosition(e, l->p[0], l->p[1] + (double)e->yOffset, l->p[2]);
+    e->prev[0] = l->p[0]; e->prev[1] = l->p[1]; e->prev[2] = l->p[2];
+    e->m[0] = l->m[0]; e->m[1] = l->m[1]; e->m[2] = l->m[2];
+    e->fuel = l->fuel; e->pushX = l->pushX; e->pushZ = l->pushZ; e->rnd = jrSeed(l->seed);
+    chunkAddEntity(s, e);
+  }
+}
+/* @ref C-only [H]: raw hex bits of a double (trace format) */
+static void hexd(double d, char *o) { uint64_t b; memcpy(&b, &d, 8); sprintf(o, "%llx", (unsigned long long)b); }
+/* @ref C-only [H]: trace lines of entities (driver) */
+static void entDump(St *s) {
+  for (int i = 0; i < s->nent; i++) {
+    const Ent *e = &s->ents[i]; char h[6][24];
+    for (int a = 0; a < 3; a++) { hexd(e->p[a], h[a]); hexd(e->m[a], h[3 + a]); }
+    uint32_t fd; memcpy(&fd, &e->fallDistance, 4);
+    printf("E %s %s %s %s %s %s %s %d %x", KIND[e->type], h[0], h[1], h[2], h[3], h[4], h[5], e->onGround, fd);
+    if (e->type == 2) { hexd(e->pushX, h[0]); hexd(e->pushZ, h[1]); printf(" | fuel=%d push=%s,%s", e->fuel, h[0], h[1]); }
+    printf("\n");
+  }
+}

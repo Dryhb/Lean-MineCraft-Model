@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="OFF"><Appenders><Console name="E" target="SYSTEM_ERR"/></Appenders><Loggers><Root level="off"><AppenderRef ref="E"/></Root></Loggers></Configuration>

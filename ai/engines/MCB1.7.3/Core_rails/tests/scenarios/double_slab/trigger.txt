@@ -1,0 +1,1 @@
+poke 0 62 0 stone_slab meta=0

@@ -1,0 +1,5 @@
+# quasi-connectivity: a powered lever on a stone block 3 above the piston powers it on the next update; the piston event runs at once (no block-event queue in b1.7.3)
+0 B 0 61 0 piston 13
+0 B 1 61 0 piston_extension 5 | piston piston_head
+0 L 2 61 0 piston stone
+!0 K 

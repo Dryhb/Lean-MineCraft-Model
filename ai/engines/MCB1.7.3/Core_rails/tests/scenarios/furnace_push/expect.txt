@@ -1,0 +1,5 @@
+# a furnace minecart with a push vector drives forward and shoves the other two carts along the rail
+0 E furnace_minecart
+0 E minecart
+5 E furnace_minecart
+40 E chest_minecart

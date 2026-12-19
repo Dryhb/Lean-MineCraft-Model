@@ -1,0 +1,133 @@
+{
+ "id": "MCB1.7.3/Core_rails",
+ "version": "b1.7.3",
+ "name": "Core rails for Minecraft Beta 1.7.3: pistons, rails, minecarts, trapdoors, sponge, slabs",
+ "status": "working",
+ "summary": "C transcription of the Beta 1.7.3 client code (singleplayer World: immediate block events inside neighbour updates, recursive W E D U N S notifications, 128-high id+metadata world, scheduled ticks capped at 1000, tile-entity piston, linear 13-block piston scan, RailLogic, powered/detector rails, three minecart types with the Beta collision bug, lever as the only power source). Checked tick by tick against the real Beta 1.7.3 classes run headless (oracle WSim).",
+ "blocks": [
+  "air",
+  "stone",
+  "sponge",
+  "glass",
+  "powered_rail",
+  "detector_rail",
+  "sticky_piston",
+  "piston",
+  "piston_head",
+  "piston_extension",
+  "double_stone_slab",
+  "stone_slab",
+  "wooden_stairs",
+  "rail",
+  "lever",
+  "fence",
+  "soul_sand",
+  "glowstone",
+  "trapdoor"
+ ],
+ "features": [
+  {
+   "name": "Pistons / sticky pistons: immediate events, 12-block push, quasi-connectivity, block dropping on short pulses",
+   "supported": true,
+   "note": "BlockPistonBase func_31043_h / func_31041_f / func_31047_i / playBlock; no block-event queue in Beta; raw moving-block writes; TileEntityPiston updateEntity with progress 0.5 steps"
+  },
+  {
+   "name": "Scheduled ticks (NextTickListEntry cap 1000, time+id order), recursive neighbour updates, Chunk.setBlockID metadata order",
+   "supported": true,
+   "note": "tick = updateEntities, world time + 1, TickUpdates(false) [Minecraft:1136-1141]"
+  },
+  {
+   "name": "World tile-entity lists (pending list while processing, invalid TEs)",
+   "supported": true,
+   "note": "only TileEntityPiston exists in the block set"
+  },
+  {
+   "name": "Rails: RailLogic shapes, slopes, popping, powered-rail line power (limit < 8), detector rail with minecarts",
+   "supported": true,
+   "note": "detector: collision trigger + 20-tick recheck; BlockRail override makes rails pushable by pistons"
+  },
+  {
+   "name": "Minecarts: empty, chest, furnace",
+   "supported": true,
+   "note": "no speed cap in Beta, bugged cart-cart push (prevPosX), furnace fuel via per-cart seeded java.util.Random; yaw not in the trace [H]"
+  },
+  {
+   "name": "Pistons moving entities",
+   "supported": true,
+   "note": "TileEntityPiston.func_31010_a moveEntity (no slime launch in Beta)"
+  },
+  {
+   "name": "Fence, glass, soul sand (0.4 slow), stone, glowstone, sponge (125-cell notification), trapdoor (power + support), stone slab / double slab merge, wooden stairs",
+   "supported": true,
+   "note": "collision boxes follow the Beta classes"
+  },
+  {
+   "name": "Lever (only power source)",
+   "supported": true,
+   "note": "addition to the requested list: pulse / use triggers; mobility 1 (destroyed by pistons)"
+  },
+  {
+   "name": "Activator rail",
+   "supported": false,
+   "note": "does not exist in Beta 1.7.3 (added in 1.5)"
+  },
+  {
+   "name": "Item drops, mobs, players, fluids, redstone dust / torches, random ticks",
+   "supported": false,
+   "note": "drops ignored [H]; not in the block set"
+  }
+ ],
+ "limits": [
+  "Assumptions: no players, mobs, fluids, random block ticks or lighting; all chunks exist; entities always tick; World.rand is a zero source and item drops are ignored [H].",
+  "Minecart yaw / pitch never feed back into the physics and are not traced [H]; minecart Entity.rand is a per-cart seeded java.util.Random (seed=) with the exact 48-bit LCG.",
+  "Out of scope -> 253: RailLogic built on a cell that is no longer a rail (NullPointerException in Java), tile-entity access with y outside 0..127, tile entity without world in updateEntity, update recursion deeper than 1500.",
+  "Fixed C box (96^3, margin 6) and capacities (8192 scheduled ticks, 65536 tile entities, 16384 list entries, 128 entities): overflow -> 254. Block y must stay in 1..126.",
+  "Validated against the real Beta 1.7.3 classes on generated scenarios only (headless World, not a live client)."
+ ],
+ "entry_points": [
+  {
+   "name": "umcases (drv_cases.c)",
+   "description": "umcases start.txt trigger.txt maxTicks: canonical per-tick trace (blocks, TEs, tile-entity list, pending ticks, entities), same format as oracle/WSim.java"
+  },
+  {
+   "name": "build.sh",
+   "description": "builds c/umcases"
+  },
+  {
+   "name": "tests/wsim_check.py",
+   "description": "C vs real Beta 1.7.3 code: random | rails | carts | lines N SEED [ticks]; ORACLE_ONLY=1 for the Java side alone"
+  },
+  {
+   "name": "tests/run_scenarios.py",
+   "description": "8 named scenarios (qc, short_pulse, rail_power_limit, detector_cart, furnace_push, double_slab, trapdoor_power, sponge_removal) with expectations, run on both C and Java"
+  },
+  {
+   "name": "oracle/run.sh",
+   "description": "runs a harness (WSim) on the remapped Beta 1.7.3 client jar (Java 8)"
+  }
+ ],
+ "validation": [
+  "oracle WSim (real Beta 1.7.3 World / Chunk / block / entity code): 0 differences in 3400 scenarios of the final code: 700 random block cubes (40 gt), 700 rail floors with levers and pistons (40 gt), 700 floors with minecarts of all 3 types (40 gt), 700 rolling-cart rail lines with powered/detector rails, slopes and obstacles (60 gt), 300 random cubes (80 gt), 300 cart floors (80 gt); earlier smaller runs (about 1500 scenarios) also 0 differences",
+  "Java crashes are matched: a rail written over a lever whose removal pops it makes RailLogic.<init> throw a NullPointerException in Java; the C engine reports ABORT 253 there (3 such scenarios in the development runs, all matched)",
+  "run_scenarios.py 8/8 (quasi-connectivity, 1-gt pulse, 9-rail power limit, detector rail with a cart, furnace cart pushing two carts, slab merge, lever-powered trapdoor, sponge removal reach)",
+  "mutation checks fail as expected: sponge notification range 2 -> 1 (named scenario + 5 generated cases), detector tick delay 20 -> 19 (1 scenario + 79 cases), powered-rail brake factor 0.5 -> 0.6 (90 cases), lever mobility 1 -> 0 (8 cases); compared against the verified C engine on 444 saved scenarios"
+ ],
+ "java_refs": "Beta 1.7.3 transcription, no Lean model (\"_no_lean\"): every C function is linked directly to ai/Other_MC_version/src_b173 lines (\"_java\", 89 functions / 110 refs) or documented C-only (23); the 135 Lean refs (26.3) are marked none. javarefs.py: 0 unmapped, 0 errors, 0 unresolved ranges.",
+ "files": [
+  "c/build.sh",
+  "c/drv_cases.c",
+  "c/engine/bengine.h",
+  "c/engine/bent.h",
+  "oracle/run.sh",
+  "oracle/WSim.java",
+  "oracle/log4j2-quiet.xml",
+  "oracle/README_oracle.md",
+  "tests/wsim_check.py",
+  "tests/run_scenarios.py",
+  "java_refs_map.json",
+  "java_refs.json",
+  "SPEC.md"
+ ],
+ "derived_from": "MC1.8/Core_tnt",
+ "updated": "2026-12-19"
+}
